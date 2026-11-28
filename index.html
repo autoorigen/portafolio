@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juan Manuel Palacios · Portafolio</title>
+<meta name="description" content="Portafolio de Juan Manuel Palacios Giraldo: administración y soporte de tiendas WordPress y WooCommerce, pagos para Colombia y desarrollo web en formación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, honesto, de taller técnico; nada inflado.
+   IDEA: una hoja de especificaciones de ingeniería: cada proyecto es una ficha técnica con su estado real.
+   PICTURE: una ventana de navegador con una tienda y su checkout, conectada por una ruta de envío a una caja: de la logística al comercio electrónico.
+   COLOUR and TYPE: cobalto #1240e0 como franja dominante, blanco, negro, zonas #eef2ff; noche #0a0d18. Space Grotesk 600 + Inter.
+   LAYOUT: franja de título, cuadrícula densa de paneles alineados, una columna en móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf7);--muted:light-dark(#4a5068,#9aa3c0);
+--zone:light-dark(#eef2ff,#121833);--line:light-dark(#d5dcf5,#232b4d);--cobalt:#1240e0;--cobalt-ink:light-dark(#1240e0,#7d98ff);
+--ok:light-dark(#0d7a3e,#5fd394);--wip:light-dark(#9a5b00,#f2b84b);--todo:light-dark(#6b6f80,#9aa3c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+h3{font-size:21px}
+a{color:var(--cobalt-ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cobalt-ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.zone{background:var(--zone)}
+.lead{color:var(--muted);max-width:66ch;margin:0 0 28px}
+
+/* Navegación */
+nav{position:sticky;top:0;z-index:5;background:var(--cobalt);color:#fff}
+nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav strong{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-right:auto}
+nav a{color:#fff;text-decoration:none;font-size:15px;padding:10px 2px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{text-decoration:underline}
+
+/* Portada */
+.hero{background:var(--cobalt);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,52px)}
+.hero .role{font-size:19px;margin:14px 0 18px;opacity:.95}
+.hero p{max-width:52ch;opacity:.9;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid #fff}
+.btn.solid{background:#fff;color:var(--cobalt)}
+.btn.ghost{color:#fff}
+.pic{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* Sobre mí */
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
+.facts{display:grid;gap:12px;align-content:start}
+.fact{border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--bg)}
+.fact b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px}
+.fact span{color:var(--muted);font-size:15px}
+@media(max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+
+/* Habilidades */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:20px}
+.panel h3{margin-bottom:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.lvl{font-size:13px;font-weight:600;white-space:nowrap}
+.l3{color:var(--ok)}.l2{color:var(--cobalt-ink)}.l1{color:var(--todo)}
+.legend{font-size:14px;color:var(--muted);margin-top:16px}
+
+/* Proyectos */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.card header{padding:18px 20px;border-bottom:1px solid var(--line);background:var(--zone)}
+.card header p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.card dl{margin:0;padding:6px 20px 18px;flex:1}
+.card dt{font-size:13px;font-weight:600;color:var(--muted);margin-top:14px}
+.card dd{margin:2px 0 0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.s-ok{color:var(--ok)}.s-wip{color:var(--wip)}
+.card footer{padding:14px 20px;border-top:1px solid var(--line)}
+
+/* Casos */
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.steps{margin:12px 0 0;padding-left:22px}
+.steps li{margin:6px 0;font-size:15px}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.split div{border-radius:6px;padding:10px 12px;font-size:14px;background:var(--zone)}
+.split b{display:block;font-size:13px}
+@media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}}
+
+/* Trayectoria */
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:16px 0;border-top:1px solid var(--line)}
+.timeline time{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;white-space:nowrap}
+.timeline p{margin:2px 0 0;color:var(--muted);font-size:15px}
+@media(max-width:600px){.timeline li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* Contacto */
+.contact{background:var(--cobalt);color:#fff}
+.contact .lead{color:#fff;opacity:.9}
+.contact ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.contact li{border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:14px 16px}
+.contact li b{display:block;font-size:13px;opacity:.85}
+.note{font-size:13px;opacity:.85;margin-top:18px}
+footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones">
+  <div class="wrap">
+    <strong>Juan Manuel Palacios</strong>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#habilidades">Habilidades</a>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#casos">Casos</a>
+    <a href="#trayectoria">Trayectoria</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+</nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Juan Manuel Palacios Giraldo</h1>
+      <p class="role">Especialista junior en WordPress y WooCommerce</p>
+      <p>Construyo y administro tiendas en línea reales. Vengo de la logística y la administración, así que entiendo lo que hay detrás de cada pedido: inventario, pagos y clientes.</p>
+      <div class="btns">
+        <a class="btn solid" href="#proyectos">Ver proyectos</a>
+        <a class="btn ghost" href="hoja-de-vida.pdf">Hoja de vida (PDF)</a>
+      </div>
+    </div>
+    <svg class="pic" viewBox="0 0 560 400" role="img" aria-label="Ilustración: una caja de envío conectada por una ruta a una tienda en línea con su checkout y medios de pago">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ecff"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#a86b32"/></linearGradient>
+        <g id="prod">
+          <rect width="70" height="62" rx="6" fill="#dfe6ff"/>
+          <rect x="8" y="8" width="54" height="30" rx="4" fill="#9fb3ff"/>
+          <rect x="8" y="44" width="38" height="5" rx="2.5" fill="#0b1a66" opacity=".55"/>
+          <rect x="8" y="53" width="22" height="5" rx="2.5" fill="#1240e0"/>
+        </g>
+      </defs>
+      <!-- sombra -->
+      <ellipse cx="330" cy="372" rx="200" ry="14" fill="#0a1f80" opacity=".35"/>
+      <!-- ventana del navegador -->
+      <rect x="150" y="40" width="380" height="320" rx="12" fill="url(#g1)"/>
+      <rect x="150" y="40" width="380" height="34" rx="12" fill="#0b1a66"/>
+      <rect x="150" y="60" width="380" height="14" fill="#0b1a66"/>
+      <circle cx="172" cy="57" r="5" fill="#ff6b6b"/><circle cx="188" cy="57" r="5" fill="#ffd24a"/><circle cx="204" cy="57" r="5" fill="#45d483"/>
+      <rect x="224" y="49" width="200" height="16" rx="8" fill="#22338a"/>
+      <!-- grilla de productos -->
+      <use href="#prod" x="170" y="92"/><use href="#prod" x="250" y="92"/>
+      <use href="#prod" x="170" y="166"/><use href="#prod" x="250" y="166"/>
+      <use href="#prod" x="170" y="240"/><use href="#prod" x="250" y="240"/>
+      <!-- checkout -->
+      <rect x="336" y="92" width="176" height="248" rx="8" fill="#ffffff" stroke="#c7d2fb"/>
+      <rect x="352" y="108" width="80" height="9" rx="4.5" fill="#0b1a66"/>
+      <rect x="352" y="128" width="144" height="7" rx="3.5" fill="#c7d2fb"/>
+      <rect x="352" y="142" width="120" height="7" rx="3.5" fill="#c7d2fb"/>
+      <g font-family="Inter,sans-serif" font-size="12" font-weight="600">
+        <rect x="352" y="164" width="144" height="30" rx="6" fill="#eef2ff" stroke="#1240e0"/>
+        <circle cx="368" cy="179" r="5" fill="#1240e0"/><text x="380" y="183" fill="#0b1a66">Mercado Pago</text>
+        <rect x="352" y="200" width="144" height="30" rx="6" fill="#ffffff" stroke="#c7d2fb"/>
+        <circle cx="368" cy="215" r="5" fill="none" stroke="#7a86b8" stroke-width="1.5"/><text x="380" y="219" fill="#0b1a66">PSE</text>
+        <rect x="352" y="236" width="144" height="30" rx="6" fill="#ffffff" stroke="#c7d2fb"/>
+        <circle cx="368" cy="251" r="5" fill="none" stroke="#7a86b8" stroke-width="1.5"/><text x="380" y="255" fill="#0b1a66">PayPal</text>
+        <rect x="352" y="290" width="144" height="34" rx="6" fill="#1240e0"/>
+        <text x="424" y="311" fill="#ffffff" text-anchor="middle">Pagar</text>
+      </g>
+      <!-- ruta de envío -->
+      <path d="M92 300 C 120 230, 120 170, 168 150" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 7" opacity=".85"/>
+      <!-- caja -->
+      <g transform="translate(30 290)">
+        <polygon points="0,22 62,0 124,22 62,44" fill="#e2ae73"/>
+        <polygon points="0,22 62,44 62,100 0,78" fill="url(#g2)"/>
+        <polygon points="124,22 62,44 62,100 124,78" fill="#8e5a29"/>
+        <polygon points="31,11 93,33 93,48 31,26" fill="#f4d9b4" opacity=".9"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<section id="sobre-mi" class="band">
+  <div class="wrap about">
+    <div>
+      <h2>De la logística al comercio electrónico</h2>
+      <p class="lead">Soy tecnólogo en Logística Empresarial del SENA. Trabajé en logística, ventas y administración, y desde hace unos años llevo esa experiencia a la web.</p>
+      <p>Hoy administro y doy soporte a tiendas WooCommerce en operación: configuro productos y pagos, pruebo el checkout y diagnostico errores. Aprendo con proyectos reales, documento lo que resuelvo y uso asistentes de IA como herramienta de investigación. Estoy fortaleciendo HTML, CSS y JavaScript; esta página es parte de ese proceso.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>2 tiendas en línea</b><span>Suave Lirio y La Tienda del Discípulo, en WordPress y WooCommerce</span></div>
+      <div class="fact"><b>Pagos para Colombia</b><span>Mercado Pago, PSE y PayPal: configuración, pruebas y diagnóstico</span></div>
+      <div class="fact"><b>Desde 2018</b><span>Experiencia en logística, ventas y administración de negocios</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="habilidades" class="band zone">
+  <div class="wrap">
+    <h2>Habilidades</h2>
+    <p class="lead">Cada habilidad muestra el nivel real en el que la uso hoy.</p>
+    <div class="skills" id="skills"></div>
+    <p class="legend"><span class="l3">Práctico</span>: lo he hecho en sitios reales · <span class="l2">Guiado</span>: lo hago con documentación o apoyo · <span class="l1">En formación</span>: lo estoy aprendiendo</p>
+  </div>
+</section>
+
+<section id="proyectos" class="band">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <p class="lead">Sitios y sistemas reales, con su estado actual tal como está.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section id="casos" class="band zone">
+  <div class="wrap">
+    <h2>Casos de estudio</h2>
+    <p class="lead">Cómo investigo, diagnostico y resuelvo. Separo lo implementado de lo investigado y lo pendiente.</p>
+    <div class="cases">
+      <article class="panel">
+        <h3>Mercado Pago para Colombia</h3>
+        <p>La Tienda del Discípulo vende a Colombia y al exterior. PayPal cubría lo internacional; hacía falta un medio de pago local sin romper el checkout.</p>
+        <ol class="steps">
+          <li><b>Investigación:</b> Checkout Pro frente a Checkout API, PSE y recomendaciones del proveedor.</li>
+          <li><b>Diagnóstico:</b> errores de transacción en el campo transaction_amount y conflictos entre plugins de pago.</li>
+          <li><b>Pruebas:</b> productos y valores de prueba en el checkout de WooCommerce.</li>
+          <li><b>Aprendizaje:</b> una pasarela se revisa por capas: cuenta, plugin, configuración de la tienda y datos de la orden.</li>
+        </ol>
+        <div class="split">
+          <div><b class="s-ok">Implementado</b>PayPal; Mercado Pago configurado</div>
+          <div><b style="color:var(--cobalt-ink)">Investigado</b>Checkout Pro, Checkout API, PSE</div>
+          <div><b class="s-wip">Pendiente</b>Prueba aprobada documentada</div>
+        </div>
+      </article>
+      <article class="panel">
+        <h3>Auditoría SEO de dos tiendas</h3>
+        <p>Revisión on-page de las portadas de Suave Lirio y La Tienda del Discípulo para corregir lo básico antes de medir.</p>
+        <ol class="steps">
+          <li><b>Hallazgos:</b> un título de portada demasiado largo, una metadescripción ausente y otra repetida en varios campos.</li>
+          <li><b>Propuesta:</b> títulos de 50 a 60 caracteres con marca, metadescripciones de 140 a 160 y encabezados ordenados.</li>
+          <li><b>Medición:</b> Search Console antes y después del cambio, publicando solo cifras reales.</li>
+        </ol>
+        <div class="split">
+          <div><b class="s-ok">Implementado</b>Site Kit de Google instalado</div>
+          <div><b style="color:var(--cobalt-ink)">Investigado</b>Auditoría on-page de portadas</div>
+          <div><b class="s-wip">Pendiente</b>Aplicar cambios y medir</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="trayectoria" class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Trayectoria</h2>
+      <ol class="timeline">
+        <li><time>2023 – hoy</time><div><b>Administrador · Autoorigen</b><p>Taller automotriz familiar. Lidero su presencia digital: marca, sitio web y plataforma de gestión.</p></div></li>
+        <li><time>2020 – 2023</time><div><b>Administrador · Pentapal</b><p>Administración y operación.</p></div></li>
+        <li><time>2018 – 2020</time><div><b>Asesor comercial · Jhonjacar</b><p>Atención al cliente y proceso de venta.</p></div></li>
+        <li><time>2018</time><div><b>Asistente logístico · Empresa Ucayali</b><p>Práctica en logística.</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Formación</h2>
+      <ol class="timeline">
+        <li><time>Tecnólogo</time><div><b>Logística Empresarial</b><p>SENA</p></div></li>
+        <li><time>Técnico</time><div><b>Logística Empresarial</b><p>CEFIT, en alianza con el SENA</p></div></li>
+        <li><time>Bachiller</time><div><b>Técnico en Logística Empresarial</b><p>Colegio Jomar José Manuel Restrepo Vélez</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="band contact">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <p class="lead">Busco un rol junior en administración web, soporte de comercio electrónico o desarrollo web.</p>
+    <ul>
+      <li><b>Correo</b><a href="mailto:autoorigen@gmail.com" style="color:#fff">autoorigen@gmail.com</a></li>
+      <li><b>Teléfono y WhatsApp</b>312 203 3506</li>
+      <li><b>GitHub</b><a href="https://github.com/autoorigen" style="color:#fff">github.com/autoorigen</a></li>
+      <li><b>Hoja de vida</b><a href="hoja-de-vida.pdf" style="color:#fff">Descargar en PDF</a></li>
+    </ul>
+    <p class="note">Primera versión del portafolio · noviembre de 2026.</p>
+  </div>
+</section>
+
+<footer class="site"><div class="wrap">Sitio en HTML, CSS y JavaScript, sin frameworks · Juan Manuel Palacios Giraldo.</div></footer>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const skills = [
+    {g:'WordPress y e-commerce', items:[['WordPress','Práctico'],['WooCommerce','Práctico'],['Elementor y WPBakery','Práctico'],['Mercado Pago, PayPal, PSE','Guiado']]},
+    {g:'Soporte y herramientas', items:[['Linux, terminal y SSH','Práctico'],['Diagnóstico con curl y API REST','Guiado'],['Git y GitHub','Guiado'],['Hosting (Hostinger)','Guiado'],['SEO on-page','Guiado']]},
+    {g:'En formación', items:[['HTML y CSS','Guiado'],['JavaScript','En formación'],['Python y Flask','En formación']]}
+  ];
+  const cls = {'Práctico':'l3','Guiado':'l2','En formación':'l1'};
+  document.getElementById('skills').innerHTML = skills.map(s =>
+    `<div class="panel"><h3>${esc(s.g)}</h3>${s.items.map(([n,l]) =>
+      `<div class="row"><span>${esc(n)}</span><span class="lvl ${cls[l]}">${esc(l)}</span></div>`).join('')}</div>`).join('');
+
+  const projects = [
+    {name:'Suave Lirio', what:'Tienda en línea de accesorios en satín, hecha en Medellín.',
+     problem:'La marca necesitaba vender en línea en Colombia con un catálogo claro y contacto directo.',
+     role:'Desarrollo del sitio: estructura del catálogo por rutinas de día y de noche, precios en COP, promociones, WhatsApp y formulario. Proyecto versionado en GitHub.',
+     tech:['WordPress','Elementor','WooCommerce','Hostinger','GitHub'], status:['s-ok','En línea, con mejoras en curso'],
+     link:['suavelirio.com','https://suavelirio.com']},
+    {name:'La Tienda del Discípulo', what:'Tienda de libros en PDF y en formato físico.',
+     problem:'Un comercio real que necesita pagos confiables para Colombia y el exterior, y entrega digital sin fricción.',
+     role:'Administración y soporte: productos digitales y físicos, inventario, precios, moneda, checkout, pasarelas de pago y diagnóstico de plugins con curl y la API REST.',
+     tech:['WordPress','WooCommerce','WPBakery','Mercado Pago','PayPal'], status:['s-ok','En operación'],
+     link:['latiendadeldiscipulo.com','https://latiendadeldiscipulo.com']},
+    {name:'Plataforma Autoorigen', what:'Sistema web para un taller automotriz.',
+     problem:'El taller necesitaba agendar citas y mostrar a cada cliente el historial de su vehículo.',
+     role:'Definí los requisitos del negocio y construí el sistema con asistencia de IA: citas, historial por vehículo con código de acceso, panel administrativo y API REST para una app de mecánicos.',
+     tech:['Python','Flask','SQLite','Socket.IO','PWA'], status:['s-wip','En desarrollo'],
+     link:['Repositorio en GitHub','https://github.com/autoorigen/autoorigen1.0']}
+  ];
+  document.getElementById('cards').innerHTML = projects.map(p => `
+    <article class="card">
+      <header><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p></header>
+      <dl>
+        <dt>Problema</dt><dd>${esc(p.problem)}</dd>
+        <dt>Mi participación</dt><dd>${esc(p.role)}</dd>
+        <dt>Tecnologías</dt><dd class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</dd>
+        <dt>Estado</dt><dd><span class="status ${p.status[0]}">${esc(p.status[1])}</span></dd>
+      </dl>
+      <footer><a href="${esc(p.link[1])}" target="_blank" rel="noopener">${esc(p.link[0])}</a></footer>
+    </article>`).join('');
+}
+</script>
+</body>
+</html>
