@@ -212,7 +212,7 @@ footer{color:var(--dim);font-size:13px;font-family:var(--f-mono);letter-spacing:
 <div class="wrap">
 <header class="top">
   <div><a class="back" href="../../#proyectos">← Portafolio de Juan Manuel</a></div>
-  <div class="visor" aria-hidden="true"><canvas id="visor"></canvas><div class="vtxt" id="vtxt">P0123 · P0223 · P2135 · P1122 — MODO EMERGENCIA ACTIVO</div></div>
+  <div class="visor" aria-hidden="true"><canvas id="visor"></canvas><div class="vtxt" id="vtxt" style="color:var(--ok);text-shadow:0 0 8px var(--ok)">HISTORIAL P0123 · P0223 · P2135 · P1122 — CÓDIGOS BORRADOS · RALENTÍ NORMAL</div></div>
   <div class="titlebar">
     <div>
       <div class="sub">Nissan Tiida Emotion 2008 · motor 1.8 L · ISO 9141-2</div>
@@ -220,7 +220,7 @@ footer{color:var(--dim);font-size:13px;font-family:var(--f-mono);letter-spacing:
     </div>
     <div class="sub">Escaneo OBD2 · 24 nov 2026 · ELM327 v2.1</div>
   </div>
-  <div class="solved">Caso resuelto: esta consola guarda el diagnóstico tal como se vivió. El escaneo final confirmó ralentí estable en ~700 rpm y ningún código. Descarga el escáner: <a href="obdscan.py" style="color:#3fe6ff">obdscan.py</a></div>
+  <div class="solved">Caso resuelto: esta consola guarda el diagnóstico tal como se vivió. El escaneo final confirmó ralentí estable en ~700 rpm y ningún código. Código del escáner: <a href="https://github.com/autoorigen/portafolio/blob/main/proyectos/consola-tiida/obdscan.py" target="_blank" rel="noopener" style="color:#3fe6ff">obdscan.py</a></div>
 </header>
 
 <nav class="tabs" aria-label="Secciones">
@@ -231,22 +231,23 @@ footer{color:var(--dim);font-size:13px;font-family:var(--f-mono);letter-spacing:
 <section id="estado">
   <div class="status">
     <div class="panel alarm">
-      <div class="mil" aria-hidden="true">
-        <svg width="54" height="40" viewBox="0 0 54 40"><path d="M10 12h8l3-4h12l3 4h6v6h4v-4h4v14h-4v-4h-4v8H22l-5-5h-7v-4H6v6H2V13h4v4h4z" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <div class="mil" aria-hidden="true" style="border-color:var(--ok);background:radial-gradient(circle,rgba(89,240,194,.3),rgba(89,240,194,.04) 65%);box-shadow:0 0 30px rgba(89,240,194,.4),inset 0 0 20px rgba(89,240,194,.25);animation:none">
+        <svg width="54" height="40" viewBox="0 0 54 40"><path d="M10 12h8l3-4h12l3 4h6v6h4v-4h4v14h-4v-4h-4v8H22l-5-5h-7v-4H6v6H2V13h4v4h4z" fill="none" stroke="#59f0c2" stroke-width="2.4" stroke-linejoin="round"/></svg>
       </div>
       <div style="min-width:0;flex:1 1 260px">
-        <span class="chip c-fail">Check Engine encendida</span>
-        <h3 style="margin-top:8px">Falla en el cuerpo de aceleración</h3>
-        <p>Los dos sensores que miden la apertura de la mariposa dan voltaje fuera de rango. La computadora apagó el control del acelerador y dejó el motor en modo de emergencia: poca fuerza y ralentí fijo.</p>
+        <span class="chip c-ok">Check Engine apagada · sin códigos</span>
+        <h3 style="margin-top:8px;color:var(--ok)">Ralentí normalizado</h3>
+        <p style="color:var(--ok)"><b>Estado actual (escaneo de confirmación):</b> ralentí estable en 690–710 rpm, mariposa en 2.0 %, aire 1.9–2.0 g/s, chispa +5°, sensor de oxígeno oscilando y sin códigos. Falta vigilar que la corrección de combustible a largo plazo (+11.7 %) baje en los próximos días.</p>
+        <p style="margin-top:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta)">Cómo se llegó aquí</p>
+        <p><b>La falla:</b> los dos sensores que miden la apertura de la mariposa daban voltaje fuera de rango. La computadora apagó el control del acelerador y dejó el motor en modo de emergencia: poca fuerza y ralentí fijo.</p>
         <p style="color:var(--chrome)"><b>Prueba hecha:</b> se reconectó el conector y se borraron los códigos. Con la llave en ON no volvieron, pero al arrancar el motor regresaron los 4 de inmediato.</p>
         <p style="color:var(--chrome)"><b>Último escaneo:</b> se borraron otra vez y, con el motor encendido, no regresaron. Pero el ralentí sube y baja entre 1400 y 2500 rpm y la mariposa sigue fija en 5.9 %. Siguiente paso: el reaprendizaje guiado de abajo.</p>
         <p style="color:var(--warn)"><b>Diagnóstico final:</b> el reaprendizaje se hizo y no corrigió nada. El ralentí sigue entre 1440 y 2560 rpm, la mariposa fija en 5.5–5.9 % y entra unas 3 veces más aire del normal (8–11 g/s contra 2.5–3.5 g/s). Hay que cambiar el cuerpo de aceleración y repetir el reaprendizaje.</p>
-        <p style="color:var(--ok)"><b>Escaneo de confirmación:</b> ralentí estable en 690–710 rpm, mariposa en 2.0 %, aire 1.9–2.0 g/s, chispa +5°, sensor de oxígeno oscilando y sin códigos. El ralentí volvió a la normalidad. Falta vigilar que la corrección de combustible a largo plazo (+11.7 %) baje en los próximos días.</p>
-      </div>
+              </div>
     </div>
     <div class="panel gauges">
-      <div class="g"><span class="k">Códigos</span><span class="v c-fail">4</span><span class="n">confirmados y pendientes</span></div>
-      <div class="g"><span class="k">Ralentí</span><span class="v c-warn">952</span><span class="n">rpm promedio · normal ~700</span></div>
+      <div class="g"><span class="k">Códigos</span><span class="v c-ok">0</span><span class="n">antes 4 (confirmados y pendientes)</span></div>
+      <div class="g"><span class="k">Ralentí</span><span class="v c-ok">~700</span><span class="n">rpm estables · antes 1440–2560</span></div>
       <div class="g"><span class="k">Carga</span><span class="v c-ok">14.3 V</span><span class="n">alternador cargando bien</span></div>
       <div class="g"><span class="k">Motor</span><span class="v c-ok">95 °C</span><span class="n">temperatura normal</span></div>
     </div>

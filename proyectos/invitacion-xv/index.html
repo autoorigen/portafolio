@@ -8,7 +8,11 @@
 <meta name="description" content="Valentina Ríos Mejía te invita a celebrar sus XV Años · 12 de junio de 2027">
 <meta property="og:title" content="Mis XV Años · Valentina Ríos Mejía">
 <meta property="og:description" content="Una noche irrepetible y un universo de sueños esperando brillar. Sábado 12 de junio de 2027 · 7:00 PM">
-<meta property="og:image" content="foto.jpg">
+<meta property="og:image" content="https://autoorigen.github.io/portafolio/proyectos/invitacion-xv/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://autoorigen.github.io/portafolio/proyectos/invitacion-xv/">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
@@ -29,13 +33,13 @@
     --plata-grad:linear-gradient(135deg,#8e949e 0%,#f4f6f9 28%,#b8bec7 50%,#ffffff 70%,#9aa1ab 100%);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:clip}
   body{
     font-family:"Raleway",system-ui,sans-serif;
     color:var(--texto);
     background:radial-gradient(ellipse at 50% 0%,#2a2530 0%,#0d0b10 55%,var(--negro) 100%) fixed;
     background-color:var(--negro);
-    overflow-x:hidden;
+    overflow-x:clip;
     line-height:1.6;
   }
   img{max-width:100%;display:block}
@@ -300,7 +304,8 @@
     <p class="hero-frase">Una noche irrepetible y un universo de sueños esperando brillar</p>
     <div class="foto">
       <div class="foto-in">
-        <img src="foto.jpg" alt="Valentina" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sin-foto',textContent:'XV'}))">
+        <!-- Para usar una foto real: <img src="foto.jpg" alt="Valentina"> -->
+        <div class="sin-foto">XV</div>
       </div>
     </div>
     <a class="boton" href="#cuenta">Descubre más</a>

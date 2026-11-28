@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juan Manuel Palacios · Portafolio</title>
 <meta name="description" content="Portafolio de Juan Manuel Palacios Giraldo: administración y soporte de tiendas WordPress y WooCommerce, pagos para Colombia y desarrollo web en formación.">
+<meta property="og:title" content="Juan Manuel Palacios · Portafolio">
+<meta property="og:description" content="Especialista junior en WordPress y WooCommerce. Tiendas en línea, pagos para Colombia y proyectos web reales.">
+<meta property="og:image" content="https://autoorigen.github.io/portafolio/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://autoorigen.github.io/portafolio/">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +45,7 @@ nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:10
 nav strong{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-right:auto}
 nav a{color:#fff;text-decoration:none;font-size:15px;padding:10px 2px;min-height:44px;display:inline-flex;align-items:center}
 nav a:hover{text-decoration:underline}
+@media(max-width:700px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 16px;padding-block:4px}nav .wrap::-webkit-scrollbar{display:none}nav strong,nav a{flex:none}nav strong{margin-right:8px}}
 
 /* Portada */
 .hero{background:var(--cobalt);color:#fff}
@@ -283,14 +291,14 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
         <div class="obd">
           <div>
             <h3>Escaneo OBD2 de un Nissan Tiida 2008</h3>
-            <p>Módulo de diagnóstico de la plataforma Autoorigen, probado en un carro real. Con un adaptador ELM327 y un escáner propio en Python leí la computadora del motor desde Linux, encontré una falla del cuerpo de aceleración y seguí la reparación hasta confirmarla. Todo el proceso quedó en una consola visual, con su paso a paso.</p>
+            <p>Módulo de diagnóstico de la plataforma Autoorigen, probado en un carro real. Con un adaptador ELM327 y un escáner en Python que desarrollé con asistencia de IA, leí la computadora del motor desde Linux, encontré una falla del cuerpo de aceleración y seguí la reparación hasta confirmarla. Todo el proceso quedó en una consola visual, con su paso a paso.</p>
             <div class="kpis">
               <div><b>4 → 0</b>códigos de falla</div>
               <div><b>~700</b>rpm estables <s>1440–2560</s></div>
-              <div><b>Python</b>escáner propio, sin librerías externas</div>
+              <div><b>Python</b>escáner propio, hecho con apoyo de IA</div>
             </div>
             <a class="btn-big" href="proyectos/consola-tiida/">Abrir la consola <span aria-hidden="true">→</span></a>
-            <a class="sublink" href="proyectos/consola-tiida/obdscan.py">Código del escáner</a>
+            <a class="sublink" href="https://github.com/autoorigen/portafolio/blob/main/proyectos/consola-tiida/obdscan.py" target="_blank" rel="noopener">Código del escáner</a>
           </div>
           <a class="peek" href="proyectos/consola-tiida/" aria-label="Vista previa de la consola OBD2: abrirla">
             <div class="peek-bar"><i></i><i></i><i></i>consola-tiida</div>
