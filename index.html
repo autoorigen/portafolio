@@ -407,8 +407,15 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
     const fit = () => { const vw = peek.clientWidth < 600 ? 760 : 1200, k = peek.clientWidth / vw; fr.style.width = vw + 'px'; fr.style.transform = `scale(${k})`; fr.style.height = (peek.clientHeight / k) + 'px'; sync(); };
     const sync = () => {
       let w; try { w = fr.contentWindow; if (!w || !w.document.body) return; } catch (e) { return; }
+      // Empieza a recorrerse solo cuando la vista previa ya se ve completa,
+      // y termina cuando su borde superior llega debajo del menú fijo.
       const r = peek.getBoundingClientRect(), vh = innerHeight;
-      const t = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      const navH = (document.querySelector('nav') || {offsetHeight: 0}).offsetHeight;
+      const pausa = 60; // px de desplazamiento con la vista previa completa y quieta
+      const range = vh - navH - r.height - pausa;
+      const t = range > 0
+        ? Math.min(1, Math.max(0, (vh - r.bottom - pausa) / range))
+        : Math.min(1, Math.max(0, (navH - r.top) / r.height));
       const max = w.document.documentElement.scrollHeight - w.innerHeight;
       w.scrollTo(0, t * max * 0.85);
     };
