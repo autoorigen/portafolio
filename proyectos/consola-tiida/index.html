@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Consola Tiida 1.8</title>
+<meta name="description" content="Módulo de diagnóstico OBD2 de la plataforma Autoorigen: escaneo real de un Nissan Tiida 2008 con un ELM327 y un script en Python.">
+<style>:root{box-sizing:border-box}body{margin:0}.back{display:inline-block;margin-top:14px;font-family:"Share Tech Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3fe6ff;text-decoration:none;border:1px solid #34245a;padding:7px 12px;border-radius:2px}.back:hover{border-color:#3fe6ff}.solved{margin-top:12px;border:1px solid #59f0c2;color:#59f0c2;border-radius:4px;padding:10px 14px;font-size:14px}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: consola de cabina retrofuturista — visor LED arriba, módulos de instrumento apilados sobre un horizonte de rejilla neón */
+:root{
+  --void:#0b0616; --panel:#140b26; --panel2:#1b1033; --line:#34245a;
+  --chrome:#efeaff; --muted:#a397cc; --dim:#6f6497;
+  --cyan:#3fe6ff; --magenta:#ff4fb0; --violet:#9b6bff;
+  --ok:#59f0c2; --warn:#ffb547; --fail:#ff3d6e;
+  --f-display:"Audiowide","Chakra Petch",system-ui,sans-serif;
+  --f-body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Share Tech Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--void)}
+body{color:var(--chrome);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px;
+  overflow-x:hidden;position:relative}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 100%,rgba(255,79,176,.22),transparent 60%),
+             radial-gradient(80% 40% at 50% 0%,rgba(63,230,255,.10),transparent 70%),var(--void)}
+.floor{position:fixed;left:-50%;right:-50%;bottom:-10%;height:45%;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--magenta) 1px,transparent 1px),linear-gradient(90deg,var(--magenta) 1px,transparent 1px);
+  background-size:60px 60px;opacity:.16;transform:perspective(300px) rotateX(62deg);transform-origin:top;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 50%);mask-image:linear-gradient(to bottom,transparent,#000 50%);
+  animation:floor 6s linear infinite}
+@keyframes floor{to{background-position:0 60px}}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:28px}
+
+/* visor */
+header.top{display:grid;gap:18px;padding-top:24px}
+.visor{height:54px;border-radius:27px;background:linear-gradient(180deg,#05020c,#120826);border:1px solid var(--line);
+  box-shadow:inset 0 0 24px rgba(0,0,0,.9),0 0 30px rgba(255,79,176,.15);overflow:hidden;position:relative;display:flex;align-items:center;padding:0 22px}
+.visor canvas{position:absolute;inset:0;width:100%;height:100%}
+.visor .vtxt{position:relative;font-family:var(--f-mono);letter-spacing:.2em;font-size:13px;color:var(--fail);text-shadow:0 0 8px var(--fail);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.titlebar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,6vw,58px);line-height:1;margin:0;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fff 0%,#d9d0ff 45%,#7a5cd6 52%,#ffd1ec 70%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(155,107,255,.45));text-wrap:balance}
+.sub{font-family:var(--f-mono);color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;
+  background:linear-gradient(180deg,var(--void) 70%,transparent);scrollbar-width:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--void)}
+nav.tabs a{flex:0 0 auto;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:2px;background:rgba(20,11,38,.7)}
+nav.tabs a:hover,nav.tabs a:focus-visible{color:var(--cyan);border-color:var(--cyan);outline:none;box-shadow:0 0 12px rgba(63,230,255,.3)}
+
+section{display:grid;gap:16px;scroll-margin-top:64px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--magenta)}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,3vw,28px);margin:0;letter-spacing:.05em;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.panel{background:linear-gradient(180deg,rgba(27,16,51,.92),rgba(20,11,38,.92));border:1px solid var(--line);border-radius:6px;padding:18px;position:relative;min-width:0}
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:6px;pointer-events:none;
+  background:linear-gradient(90deg,var(--cyan),transparent 30%,transparent 70%,var(--magenta)) top/100% 1px no-repeat;opacity:.7}
+
+/* status */
+.status{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:820px){.status{grid-template-columns:1fr}}
+.alarm{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.mil{width:92px;height:92px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,181,71,.35),rgba(255,181,71,.05) 65%);border:2px solid var(--warn);
+  box-shadow:0 0 30px rgba(255,181,71,.5),inset 0 0 20px rgba(255,181,71,.3);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 8px rgba(255,181,71,.2),inset 0 0 6px rgba(255,181,71,.1)}}
+.alarm h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--warn)}
+.alarm p{margin:4px 0 0;color:var(--muted);max-width:52ch}
+.gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.g{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:rgba(11,6,22,.55);display:grid;gap:2px}
+.g .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.g .v{font-family:var(--f-mono);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.g .n{font-size:12px;color:var(--muted)}
+.c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-fail{color:var(--fail)} .c-cyan{color:var(--cyan)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 8px;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+/* map */
+.map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.map{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto}
+.svgbox svg{display:block;width:100%;min-width:640px;height:auto}
+.node{cursor:pointer}
+.node rect,.node circle{transition:filter .2s}
+.node:hover rect,.node:focus rect,.node.sel rect{filter:drop-shadow(0 0 8px currentColor)}
+.node:focus{outline:none}
+.node text{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;fill:var(--chrome);pointer-events:none}
+.node .st{font-size:10px;letter-spacing:.14em}
+.failnode rect{animation:fn 1.1s ease-in-out infinite}
+@keyframes fn{50%{stroke-opacity:.35}}
+.flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.detail h3{margin:6px 0 4px;font-family:var(--f-display);font-weight:400;font-size:20px}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px}
+.detail dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.detail dd{margin:0;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.sim{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:transparent;color:var(--muted);
+  border:0;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--chrome);box-shadow:inset 0 -2px 0 var(--cyan)}
+.seg button.f[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--fail)}
+.seg button:focus-visible{outline:1px solid var(--cyan)}
+label.sl{display:grid;gap:6px;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--magenta)}
+.bars{display:grid;gap:12px}
+.bar{display:grid;gap:4px}
+.bar .row{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.track{height:12px;border:1px solid var(--line);border-radius:2px;background:#0a0514;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;display:block;transition:width .25s,background .25s}
+.track .lim{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fail);opacity:.8}
+.ecu{font-family:var(--f-mono);font-size:13px;border-left:2px solid var(--cyan);padding:8px 12px;background:rgba(11,6,22,.6);min-height:72px}
+.ecu.bad{border-color:var(--fail);color:#ffd0dc}
+
+/* dtc */
+.dtcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:720px){.dtcs{grid-template-columns:1fr}}
+.dtc{display:grid;gap:8px;align-content:start}
+.dtc .code{font-family:var(--f-display);font-size:30px;letter-spacing:.06em;color:var(--fail);text-shadow:0 0 12px rgba(255,61,110,.5)}
+.dtc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dtc h3{margin:0;font-size:16px;font-weight:600}
+.dtc p{margin:0;color:var(--muted);font-size:14px}
+
+/* charts */
+.charts{display:grid;gap:16px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .axis text{font-family:var(--f-mono);font-size:11px;fill:var(--dim)}
+.chart h3{margin:0 0 4px;font-size:16px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chart p{margin:0 0 10px;color:var(--muted);font-size:14px}
+
+/* monitors & plan */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+ul.mon{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.mon li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px}
+ol.plan{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+ol.plan li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:4px;padding:12px;background:rgba(11,6,22,.5)}
+ol.plan li.done{opacity:.55}
+ol.plan input{width:20px;height:20px;accent-color:var(--ok);margin-top:2px}
+ol.plan b{display:block;font-weight:600}
+ol.plan span{color:var(--muted);font-size:14px}
+.tag{font-family:var(--f-mono);font-size:11px;color:var(--magenta);letter-spacing:.14em;text-transform:uppercase}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:0;align-items:stretch}
+.stage{flex:1 1 150px;min-width:0;border:1px solid var(--line);background:rgba(11,6,22,.6);padding:12px;position:relative;display:grid;gap:4px;align-content:start}
+.stage+.stage{border-left:0}
+.stage .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.stage b{font-weight:600}
+.stage span{font-size:13px;color:var(--muted)}
+.stage code{font-family:var(--f-mono);font-size:12px;color:var(--chrome);word-break:break-all}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--magenta));
+  background-size:200% 100%;animation:sweep 2.4s linear infinite}
+@keyframes sweep{to{background-position:-200% 0}}
+pre.raw{margin:0;font-family:var(--f-mono);font-size:12.5px;color:var(--ok);background:#06030d;border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;line-height:1.5}
+.note{font-size:13px;color:var(--dim)}
+/* relearn wizard */
+.rl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.rl{grid-template-columns:1fr}}
+.rl-main{display:grid;gap:14px;justify-items:center;text-align:center}
+.rl-head{display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;flex-wrap:wrap}
+.rl-try{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.rl-core{position:relative;width:min(240px,70vw);aspect-ratio:1;max-width:100%}
+.ring{width:100%;height:100%;display:block}
+#rlArc{transition:stroke-dashoffset .25s linear,stroke .3s;filter:drop-shadow(0 0 8px currentColor)}
+.rl-num{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.rl-num span{font-family:var(--f-display);font-size:clamp(48px,14vw,76px);line-height:1;font-variant-numeric:tabular-nums}
+.rl-num small{font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.rl-act{font-family:var(--f-display);font-size:clamp(20px,4vw,30px);letter-spacing:.03em;text-wrap:balance;line-height:1.2}
+.rl-act.go{color:var(--warn);text-shadow:0 0 14px rgba(255,181,71,.55)}
+.rl-act.alert{color:var(--fail);text-shadow:0 0 14px rgba(255,61,110,.6)}
+.rl-hint{margin:0;color:var(--muted);max-width:52ch;min-height:3em}
+.rl-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{font-family:var(--f-mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;border-radius:3px;cursor:pointer;
+  background:var(--panel2);color:var(--chrome);border:1px solid var(--line)}
+.btn.pri{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 16px rgba(63,230,255,.25)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn:hover,.btn:focus-visible{outline:none;border-color:var(--magenta);color:var(--chrome)}
+.rl-snd{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.rl-snd input{accent-color:var(--cyan)}
+.rl-list{list-style:none;margin:0;display:grid;gap:4px;max-height:560px;overflow:auto}
+.rl-list li{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:3px;font-size:14px;border:1px solid transparent}
+.rl-list li .n{font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.rl-list li .t{font-family:var(--f-mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.rl-list li.grp{grid-template-columns:1fr;font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);padding:10px 10px 2px}
+.rl-list li.now{border-color:var(--cyan);background:rgba(63,230,255,.08)}
+.rl-list li.now .n{color:var(--cyan)}
+.rl-list li.ok{opacity:.45}
+.rl-list li.ok .n::after{content:" ✓";color:var(--ok)}
+footer{color:var(--dim);font-size:13px;font-family:var(--f-mono);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="sky"></div><div class="floor"></div>
+<div class="wrap">
+<header class="top">
+  <div><a class="back" href="../../#proyectos">← Portafolio de Juan Manuel</a></div>
+  <div class="visor" aria-hidden="true"><canvas id="visor"></canvas><div class="vtxt" id="vtxt">P0123 · P0223 · P2135 · P1122 — MODO EMERGENCIA ACTIVO</div></div>
+  <div class="titlebar">
+    <div>
+      <div class="sub">Nissan Tiida Emotion 2008 · motor 1.8 L · ISO 9141-2</div>
+      <h1>Consola Tiida 1.8</h1>
+    </div>
+    <div class="sub">Escaneo OBD2 · 24 nov 2026 · ELM327 v2.1</div>
+  </div>
+  <div class="solved">Caso resuelto: esta consola guarda el diagnóstico tal como se vivió. El escaneo final confirmó ralentí estable en ~700 rpm y ningún código. Descarga el escáner: <a href="obdscan.py" style="color:#3fe6ff">obdscan.py</a></div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <a href="#estado">Estado</a><a href="#reaprendizaje">Reaprendizaje</a><a href="#mapa">Mapa del sistema</a><a href="#acelerador">Cuerpo de aceleración</a>
+  <a href="#codigos">Códigos</a><a href="#datos">Datos en vivo</a><a href="#plan">Qué hacer</a><a href="#enlace">Cómo se obtuvo</a>
+</nav>
+
+<section id="estado">
+  <div class="status">
+    <div class="panel alarm">
+      <div class="mil" aria-hidden="true">
+        <svg width="54" height="40" viewBox="0 0 54 40"><path d="M10 12h8l3-4h12l3 4h6v6h4v-4h4v14h-4v-4h-4v8H22l-5-5h-7v-4H6v6H2V13h4v4h4z" fill="none" stroke="#ffb547" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="min-width:0;flex:1 1 260px">
+        <span class="chip c-fail">Check Engine encendida</span>
+        <h3 style="margin-top:8px">Falla en el cuerpo de aceleración</h3>
+        <p>Los dos sensores que miden la apertura de la mariposa dan voltaje fuera de rango. La computadora apagó el control del acelerador y dejó el motor en modo de emergencia: poca fuerza y ralentí fijo.</p>
+        <p style="color:var(--chrome)"><b>Prueba hecha:</b> se reconectó el conector y se borraron los códigos. Con la llave en ON no volvieron, pero al arrancar el motor regresaron los 4 de inmediato.</p>
+        <p style="color:var(--chrome)"><b>Último escaneo:</b> se borraron otra vez y, con el motor encendido, no regresaron. Pero el ralentí sube y baja entre 1400 y 2500 rpm y la mariposa sigue fija en 5.9 %. Siguiente paso: el reaprendizaje guiado de abajo.</p>
+        <p style="color:var(--warn)"><b>Diagnóstico final:</b> el reaprendizaje se hizo y no corrigió nada. El ralentí sigue entre 1440 y 2560 rpm, la mariposa fija en 5.5–5.9 % y entra unas 3 veces más aire del normal (8–11 g/s contra 2.5–3.5 g/s). Hay que cambiar el cuerpo de aceleración y repetir el reaprendizaje.</p>
+        <p style="color:var(--ok)"><b>Escaneo de confirmación:</b> ralentí estable en 690–710 rpm, mariposa en 2.0 %, aire 1.9–2.0 g/s, chispa +5°, sensor de oxígeno oscilando y sin códigos. El ralentí volvió a la normalidad. Falta vigilar que la corrección de combustible a largo plazo (+11.7 %) baje en los próximos días.</p>
+      </div>
+    </div>
+    <div class="panel gauges">
+      <div class="g"><span class="k">Códigos</span><span class="v c-fail">4</span><span class="n">confirmados y pendientes</span></div>
+      <div class="g"><span class="k">Ralentí</span><span class="v c-warn">952</span><span class="n">rpm promedio · normal ~700</span></div>
+      <div class="g"><span class="k">Carga</span><span class="v c-ok">14.3 V</span><span class="n">alternador cargando bien</span></div>
+      <div class="g"><span class="k">Motor</span><span class="v c-ok">95 °C</span><span class="n">temperatura normal</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="reaprendizaje">
+  <div><div class="eyebrow">Asistente guiado</div><h2>Reaprendizaje del acelerador</h2>
+  <p class="lede">Pulsa Iniciar y sigue la voz del tablero: cada pitido marca el momento exacto de girar la llave o mover el pedal. El temporizador avanza solo; en los pasos que dependen de lo que tú ves, toca el botón para continuar.</p></div>
+  <div class="rl">
+    <div class="panel rl-main">
+      <div class="rl-head"><span class="chip c-cyan" id="rlPhase">Preparación</span><span class="rl-try" id="rlTry">Intento 1</span></div>
+      <div class="rl-core">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="10"/>
+          <circle id="rlArc" cx="100" cy="100" r="88" fill="none" stroke="var(--cyan)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="552.9" stroke-dashoffset="0"/>
+        </svg>
+        <div class="rl-num"><span id="rlSec">—</span><small id="rlUnit">listo</small></div>
+      </div>
+      <div class="rl-act" id="rlAct">Prepara el carro</div>
+      <p class="rl-hint" id="rlHint">Motor caliente, palanca en P o neutro, freno de mano, A/C, luces y radio apagados, volante derecho.</p>
+      <div class="rl-btns">
+        <button class="btn pri" id="rlGo">Iniciar</button>
+        <button class="btn" id="rlNext" hidden>Continuar</button>
+        <button class="btn" id="rlPause" hidden>Pausa</button>
+        <button class="btn ghost" id="rlReset">Reiniciar desde el paso 1</button>
+      </div>
+      <label class="rl-snd"><input type="checkbox" id="rlSound" checked> Sonido</label>
+    </div>
+    <ol class="panel rl-list" id="rlList"></ol>
+  </div>
+</section>
+
+<section id="mapa">
+  <div><div class="eyebrow">Mapa del sistema</div><h2>Dónde está la falla</h2>
+  <p class="lede">Toca cualquier pieza para ver qué hace, cómo la leyó el escáner y qué revisar. La línea punteada es el camino del aire; las líneas finas son los cables hacia la computadora.</p></div>
+  <div class="map">
+    <div class="panel svgbox"><svg id="sys" viewBox="0 0 760 430" role="group" aria-label="Diagrama del motor y sus sensores"></svg></div>
+    <div class="panel detail" id="detail" aria-live="polite"></div>
+  </div>
+  <div class="legend"><span class="chip c-fail">Falla</span><span class="chip c-warn">Revisar</span><span class="chip c-ok">Bien</span><span class="chip c-cyan">Herramienta</span></div>
+</section>
+
+<section id="acelerador">
+  <div><div class="eyebrow">Simulador</div><h2>Cómo trabaja el cuerpo de aceleración</h2>
+  <p class="lede">Mueve el pedal. En modo normal, la computadora abre la mariposa y lee dos sensores que siempre deben concordar. En modo falla verás lo que reportó tu carro: ambos sensores pegados arriba, y la mariposa queda en la posición del resorte.</p></div>
+  <div class="sim">
+    <div class="panel" style="display:grid;gap:14px">
+      <div class="seg" role="group" aria-label="Modo">
+        <button id="mNormal" aria-pressed="false">Normal</button><button id="mFail" class="f" aria-pressed="true">Tu carro</button>
+      </div>
+      <svg id="tb" viewBox="0 0 320 220" style="width:100%;max-width:420px;height:auto" aria-label="Mariposa del acelerador"></svg>
+      <label class="sl" for="pedal">Pedal del acelerador <span id="pedalv">0 %</span>
+        <input id="pedal" type="range" min="0" max="100" value="0"></label>
+    </div>
+    <div class="panel" style="display:grid;gap:14px;align-content:start">
+      <div class="bars">
+        <div class="bar"><div class="row"><span>Apertura de la mariposa</span><span id="angV">—</span></div><div class="track"><i id="angB"></i></div></div>
+        <div class="bar"><div class="row"><span>Sensor 1 (TPS1)</span><span id="s1V">—</span></div><div class="track"><i id="s1B"></i><span class="lim" style="left:94%"></span></div></div>
+        <div class="bar"><div class="row"><span>Sensor 2 (TPS2)</span><span id="s2V">—</span></div><div class="track"><i id="s2B"></i><span class="lim" style="left:94%"></span></div></div>
+      </div>
+      <div class="ecu" id="ecu"></div>
+      <p class="note">Voltajes ilustrativos para entender el principio (0–5 V, la marca roja es el límite alto). El escáner genérico no da los voltajes reales de cada sensor; los códigos P0123 y P0223 indican que ambos quedaron por encima del límite.</p>
+    </div>
+  </div>
+</section>
+
+<section id="codigos">
+  <div><div class="eyebrow">Códigos de falla</div><h2>Lo que guardó la computadora</h2>
+  <p class="lede">Los cuatro aparecen como confirmados y pendientes. Todos apuntan a la misma pieza, así que es una sola falla vista desde cuatro ángulos.</p></div>
+  <div class="dtcs" id="dtcs"></div>
+</section>
+
+<section id="datos">
+  <div><div class="eyebrow">Datos en vivo</div><h2>El ralentí, antes y ahora</h2>
+  <p class="lede">Dos registros de 60 segundos con el motor caliente y sin pisar el acelerador. La franja verde marca el ralentí normal del Tiida 1.8 (unos 700 rpm).</p></div>
+  <div class="charts">
+    <div class="panel chart"><h3>Registro A · ralentí oscilante <span class="chip c-warn">sin códigos aún</span></h3>
+      <p>RPM subiendo y bajando entre 1288 y 2438 cada pocos segundos, con la chispa saltando de +8° a −12°. Era el aviso temprano de la falla.</p>
+      <svg id="chA" viewBox="0 0 720 220"></svg></div>
+    <div class="panel chart"><h3>Registro B · modo emergencia <span class="chip c-fail">4 códigos</span></h3>
+      <p>RPM fijo entre 875 y 1025, chispa clavada en −15° y mezcla sin corrección. La computadora dejó de controlar el acelerador.</p>
+      <svg id="chB" viewBox="0 0 720 220"></svg></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div><div class="eyebrow">Qué hacer</div><h2>Ruta de reparación</h2></div>
+  <div class="two">
+    <div class="panel"><h3 style="margin:0 0 12px;font-size:16px">Autodiagnósticos de emisiones</h3>
+      <ul class="mon">
+        <li>Fallos de encendido <span class="chip c-ok">Completo</span></li>
+        <li>Sistema de combustible <span class="chip c-ok">Completo</span></li>
+        <li>Componentes <span class="chip c-ok">Completo</span></li>
+        <li>Catalizador <span class="chip c-warn">Incompleto</span></li>
+        <li>Sensor de oxígeno <span class="chip c-warn">Incompleto</span></li>
+      </ul>
+      <p class="note" style="margin-top:12px">Los incompletos se terminan solos tras 2–3 días de manejo normal, una vez reparado el acelerador. Suele indicar que la batería se desconectó o se borraron códigos hace poco.</p>
+      <h3 style="margin:18px 0 8px;font-size:16px">Mientras tanto</h3>
+      <p class="note" style="color:var(--muted)">Maneja solo distancias cortas y despacio hasta el taller. Evita autopistas y rebases: el carro no tiene fuerza para acelerar.</p>
+    </div>
+    <ol class="plan" id="planlist"></ol>
+  </div>
+</section>
+
+<section id="enlace">
+  <div><div class="eyebrow">Integración</div><h2>Cómo se obtuvo esta información</h2>
+  <p class="lede">El camino que siguen los datos desde el carro hasta esta consola.</p></div>
+  <div class="pipe">
+    <div class="stage"><span class="k">01 · Carro</span><b>Computadora del motor</b><span>Guarda códigos y publica datos de sensores.</span></div>
+    <div class="stage"><span class="k">02 · Puerto</span><b>Conector OBD2</b><span>Bajo el tablero, lado del conductor. Protocolo ISO 9141-2.</span></div>
+    <div class="stage"><span class="k">03 · Adaptador</span><b>ELM327 v2.1 USB</b><span>Traduce el protocolo del carro a comandos de texto.</span></div>
+    <div class="stage"><span class="k">04 · Linux</span><b>Puerto serie</b><code>/dev/ttyACM0</code><span>115200 baudios</span></div>
+    <div class="stage"><span class="k">05 · Script</span><b>obdscan.py</b><span>Pide modo 01, 03 y 07, decodifica y registra 60 s.</span></div>
+    <div class="stage"><span class="k">06 · Consola</span><b>Esta página</b><span>Interpreta y dibuja los resultados.</span></div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 8px;font-size:16px">Respuesta cruda de la computadora</h3>
+<pre class="raw">&gt; 03      <span style="color:var(--dim)">pedir códigos confirmados</span>
+43 11 22 02 23 01 23    <span style="color:var(--dim)">→ P1122 · P0223 · P0123</span>
+43 21 35 00 00 00 00    <span style="color:var(--dim)">→ P2135</span>
+&gt; 0101    <span style="color:var(--dim)">estado de la luz y monitores</span>
+41 01 84 ..             <span style="color:var(--dim)">→ bit alto = MIL encendida · 4 códigos</span>
+&gt; 0103    <span style="color:var(--dim)">estado del combustible</span>
+41 03 04 00             <span style="color:var(--dim)">→ lazo abierto (modo emergencia)</span></pre>
+    <p class="note" style="margin:10px 0 0">Cada código ocupa 2 bytes: los 2 bits altos dan la letra (P, C, B, U) y el resto los dígitos. Ejemplo: 01 23 → P0123.</p>
+  </div>
+</section>
+
+<footer>Escaneo genérico OBD2: solo lee la computadora del motor. ABS, bolsas de aire y transmisión necesitan un escáner compatible con Nissan.</footer>
+</div>
+
+<script>
+(function(){
+const C={ok:"#59f0c2",warn:"#ffb547",fail:"#ff3d6e",cyan:"#3fe6ff",mag:"#ff4fb0",line:"#34245a",dim:"#6f6497",chrome:"#efeaff",panel:"#1b1033"};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* visor LEDs */
+const cv=document.getElementById("visor"),cx=cv.getContext("2d");
+function visor(t){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}
+  cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);const s=6,cols=Math.floor(w/s),rows=Math.floor(h/s),p=(t/1400)%1;
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i/cols,dist=Math.abs(x-p),a=Math.max(0,.55-dist*4)*(.6+.4*Math.sin(i*.7+j));
+    cx.fillStyle=`rgba(255,61,110,${.06+a})`;cx.fillRect(i*s+1,j*s+1,s-2,s-2)}
+  if(!reduce)requestAnimationFrame(visor)}
+requestAnimationFrame(visor);
+
+/* system map */
+const parts={
+ filtro:{n:"Filtro y toma de aire",x:20,y:40,w:110,h:46,s:"ok",st:"Bien",fn:"Entrada de aire al motor.",read:"Sin códigos relacionados.",chk:"Revisar que la manguera hacia el cuerpo de aceleración no esté rota ni floja."},
+ maf:{n:"Sensor de flujo de aire (MAF)",x:160,y:40,w:120,h:46,s:"ok",st:"Bien",fn:"Mide cuántos gramos de aire entran por segundo.",read:"6.0 g/s en ralentí, valor coherente.",chk:"Nada por ahora."},
+ etc:{n:"Cuerpo de aceleración electrónico",x:310,y:28,w:150,h:70,s:"fail",st:"Falla",fn:"Una mariposa movida por un motor eléctrico abre o cierra el paso de aire. Dos sensores (TPS1 y TPS2) le dicen a la computadora su posición.",read:"P0123 y P0223: ambos sensores con voltaje alto. P2135: no concuerdan. P1122: la computadora desactivó el control.",chk:"Primero el conector y su arnés. Si los códigos vuelven tras borrarlos, se cambia la pieza completa y se hace el reaprendizaje."},
+ con:{n:"Conector y arnés del acelerador",x:330,y:128,w:110,h:40,s:"warn",st:"Medir",fn:"Lleva alimentación de 5 V, tierra y las dos señales de los sensores.",read:"Ya se reconectó y se borraron códigos: volvieron al arrancar el motor. Reconectar no bastó.",chk:"Medir con multímetro: 5 V de alimentación y tierra en el lado del arnés. Si ambos están bien, la falla es el cuerpo de aceleración."},
+ admision:{n:"Múltiple de admisión",x:490,y:40,w:120,h:46,s:"ok",st:"Bien",fn:"Reparte el aire a los 4 cilindros.",read:"Sin códigos relacionados.",chk:"Si tras la reparación el ralentí sigue alto, buscar fugas de vacío aquí."},
+ motor:{n:"Motor 1.8 L",x:600,y:130,w:140,h:80,s:"ok",st:"Bien",fn:"Cuatro cilindros, 1.8 litros.",read:"95 °C, sin fallos de encendido. Ralentí 952 rpm en modo emergencia.",chk:"Nada; el ralentí alto es consecuencia del acelerador."},
+ o2a:{n:"Sensor de oxígeno delantero",x:620,y:262,w:120,h:44,s:"warn",st:"Observar",fn:"Mide si la mezcla va rica o pobre para corregir el combustible.",read:"Se queda en 0.03 V (pobre) sin oscilar. Con la computadora en modo emergencia es esperable.",chk:"Volver a medir después de reparar el acelerador; debe oscilar entre 0.1 y 0.9 V."},
+ cat:{n:"Catalizador",x:440,y:262,w:120,h:44,s:"warn",st:"Prueba incompleta",fn:"Limpia los gases de escape.",read:"Su autodiagnóstico aún no termina.",chk:"Se completa solo manejando unos días tras la reparación."},
+ o2b:{n:"Sensor de oxígeno trasero",x:270,y:262,w:120,h:44,s:"ok",st:"Bien",fn:"Vigila que el catalizador trabaje.",read:"0.04–0.18 V, estable.",chk:"Nada por ahora."},
+ pedal:{n:"Pedal del acelerador",x:20,y:150,w:130,h:46,s:"ok",st:"Bien",fn:"Tiene sus propios dos sensores que informan cuánto pisas.",read:"Sin códigos del pedal.",chk:"Nada; la falla está en la mariposa, no en el pedal."},
+ ecu:{n:"Computadora del motor (ECM)",x:160,y:150,w:140,h:60,s:"warn",st:"Emergencia",fn:"Lee los sensores y controla inyección, chispa y acelerador.",read:"Funciona, pero entró en modo emergencia: chispa fija en −15° y mezcla sin corrección.",chk:"No requiere cambio. Sale del modo emergencia cuando se repara el acelerador y se borran los códigos."},
+ bat:{n:"Batería y alternador",x:20,y:262,w:130,h:44,s:"ok",st:"Bien",fn:"Alimentan todo el sistema eléctrico.",read:"12.8 V apagado y 14.3 V encendido.",chk:"Nada."},
+ obd:{n:"Puerto OBD2 + ELM327",x:20,y:350,w:200,h:50,s:"tool",st:"Conectado",fn:"Por aquí leímos los datos: puerto bajo el tablero, adaptador ELM327 USB hacia la computadora portátil.",read:"/dev/ttyACM0 · 115200 baudios · ISO 9141-2.",chk:"Usarlo de nuevo para borrar códigos y confirmar la reparación."}
+};
+const col=s=>({ok:C.ok,warn:C.warn,fail:C.fail,tool:C.cyan}[s]);
+const svg=document.getElementById("sys"),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const cxp=p=>[p.x+p.w/2,p.y+p.h/2];
+// air path
+el("path",{d:"M130 63H160M280 63H310M460 63H490M610 63H670V130M670 210V284H560M440 284H390",fill:"none",stroke:C.cyan,"stroke-width":2.5,"stroke-opacity":.7,class:"flow"});
+el("text",{x:20,y:24,fill:C.dim,"font-family":"Share Tech Mono","font-size":11,"letter-spacing":".14em"}).textContent="AIRE →";
+el("text",{x:270,y:330,fill:C.dim,"font-family":"Share Tech Mono","font-size":11,"letter-spacing":".14em"}).textContent="← ESCAPE";
+// wires to ECU
+const E=cxp(parts.ecu);
+[["maf",C.dim],["pedal",C.dim],["o2a",C.dim],["o2b",C.dim],["bat",C.dim],["con",C.fail],["obd",C.cyan]].forEach(([k,c])=>{
+  const [x,y]=cxp(parts[k]);el("path",{d:`M${x} ${y}C${(x+E[0])/2} ${y},${(x+E[0])/2} ${E[1]},${E[0]} ${E[1]}`,fill:"none",stroke:c,"stroke-width":k==="con"?2:1,"stroke-opacity":k==="con"?.9:.55,"stroke-dasharray":k==="con"?"3 4":"none"})});
+el("path",{d:"M385 98V128",stroke:C.fail,"stroke-width":2,fill:"none"});
+let sel="etc";
+for(const k in parts){const p=parts[k],c=col(p.s);
+  const g=el("g",{class:"node"+(p.s==="fail"?" failnode":""),tabindex:0,role:"button","aria-label":p.n+": "+p.st,style:"color:"+c});
+  el("rect",{x:p.x,y:p.y,width:p.w,height:p.h,rx:4,fill:"#120a22",stroke:c,"stroke-width":p.s==="fail"?2.5:1.5},g);
+  const words=p.n.split(" ");let l1="",l2="";for(const w of words){if((l1+" "+w).trim().length<=17&&!l2)l1=(l1+" "+w).trim();else l2=(l2+" "+w).trim()}
+  if(l2.length>18)l2=l2.slice(0,17)+"…";
+  el("text",{x:p.x+8,y:p.y+17},g).textContent=l1; if(l2)el("text",{x:p.x+8,y:p.y+31},g).textContent=l2;
+  const st=el("text",{x:p.x+8,y:p.y+p.h-7,class:"st",fill:c},g);st.textContent=p.st.toUpperCase();st.style.fill=c;
+  g.addEventListener("click",()=>show(k));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(k)}});
+  p.g=g}
+function show(k){sel=k;const p=parts[k];for(const j in parts)parts[j].g.classList.toggle("sel",j===k);
+  const cls={ok:"c-ok",warn:"c-warn",fail:"c-fail",tool:"c-cyan"}[p.s];
+  document.getElementById("detail").innerHTML=`<span class="chip ${cls}">${p.st}</span><h3>${p.n}</h3><dl><dt>Función</dt><dd>${p.fn}</dd><dt>Lectura</dt><dd>${p.read}</dd><dt>Revisar</dt><dd>${p.chk}</dd></dl>`}
+show("etc");
+
+/* throttle simulator */
+let mode="fail";const tb=document.getElementById("tb");
+tb.innerHTML=`<defs><linearGradient id="bore" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a1b4a"/><stop offset="1" stop-color="#0d0719"/></linearGradient></defs>
+<rect x="40" y="30" width="240" height="160" rx="10" fill="#120a22" stroke="${C.line}" stroke-width="2"/>
+<circle cx="160" cy="110" r="64" fill="url(#bore)" stroke="#8a7cc0" stroke-width="3"/>
+<g id="plate"><ellipse cx="160" cy="110" rx="60" ry="60" fill="#c9c0ee" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/><line x1="100" y1="110" x2="220" y2="110" stroke="#3a2a5c" stroke-width="4"/></g>
+<rect x="232" y="44" width="40" height="34" rx="3" fill="#1b1033" stroke="${C.cyan}" stroke-width="1.5"/><text x="252" y="65" text-anchor="middle" font-family="Share Tech Mono" font-size="10" fill="${C.cyan}">MOTOR</text>
+<rect id="conn" x="232" y="146" width="40" height="30" rx="3" fill="#1b1033" stroke="${C.fail}" stroke-width="1.5"/><text x="252" y="165" text-anchor="middle" font-family="Share Tech Mono" font-size="10" fill="${C.fail}">TPS</text>
+<text id="airlbl" x="160" y="22" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="${C.dim}">PASO DE AIRE</text>`;
+const plate=tb.querySelector("#plate"),pedal=document.getElementById("pedal");
+const set=(id,pct,c,txt)=>{const b=document.getElementById(id+"B");b.style.width=pct+"%";b.style.background=c;b.style.boxShadow="0 0 10px "+c;document.getElementById(id+"V").textContent=txt};
+function sim(){const p=+pedal.value;document.getElementById("pedalv").textContent=p+" %";
+  let ang,s1,s2,msg,bad;
+  if(mode==="normal"){ang=4+p*.86;s1=.5+ang/90*4;s2=4.5-ang/90*4;bad=false;
+    msg=p<3?"Ralentí: la computadora mantiene la mariposa casi cerrada (~700 rpm). TPS1 y TPS2 concuerdan.":`Pides ${p} % → la computadora abre la mariposa a ${ang.toFixed(0)}°. Los dos sensores se mueven en espejo y confirman la posición.`}
+  else{ang=9;s1=4.85;s2=4.9;bad=true;msg=p<3?"Ambos sensores marcan voltaje alto (P0123, P0223) y no concuerdan (P2135). La computadora apagó el motor de la mariposa (P1122).":`Pisas ${p} %, pero la mariposa no se mueve: el resorte la deja fija en ~9°. Por eso el carro no tiene fuerza y el ralentí queda en ~950 rpm.`}
+  const sy=Math.max(.06,Math.cos(ang*Math.PI/180));plate.setAttribute("transform",`translate(160 110) scale(1 ${sy}) translate(-160 -110)`);
+  set("ang",ang/90*100,bad?C.warn:C.cyan,ang.toFixed(0)+"°");
+  set("s1",s1/5*100,s1>4.7?C.fail:C.ok,s1.toFixed(2)+" V");set("s2",s2/5*100,s2>4.7?C.fail:C.ok,s2.toFixed(2)+" V");
+  const e=document.getElementById("ecu");e.className="ecu"+(bad?" bad":"");e.textContent="ECM › "+msg}
+pedal.addEventListener("input",sim);
+const bN=document.getElementById("mNormal"),bF=document.getElementById("mFail");
+bN.onclick=()=>{mode="normal";bN.setAttribute("aria-pressed","true");bF.setAttribute("aria-pressed","false");sim()};
+bF.onclick=()=>{mode="fail";bF.setAttribute("aria-pressed","true");bN.setAttribute("aria-pressed","false");sim()};
+sim();
+
+/* DTC cards */
+const dtcs=[
+ ["P0123","Sensor 1 de posición: voltaje alto","Falla","La señal del sensor 1 supera el límite. Puede ser el sensor, un cable roto o la tierra del conector."],
+ ["P0223","Sensor 2 de posición: voltaje alto","Falla","Lo mismo en el sensor 2. Que fallen ambos a la vez apunta a algo compartido: conector, tierra o la pieza completa."],
+ ["P2135","Los sensores 1 y 2 no concuerdan","Falla","La computadora compara ambos sensores todo el tiempo. Si no coinciden, no puede confiar en la posición de la mariposa."],
+ ["P1122","Control del acelerador eléctrico (Nissan)","Consecuencia","Código propio de Nissan. La computadora desactivó el motor de la mariposa por seguridad y pasó a modo emergencia."]];
+document.getElementById("dtcs").innerHTML=dtcs.map(d=>`<article class="panel dtc"><div class="hd"><span class="code">${d[0]}</span><span class="chip ${d[2]==="Falla"?"c-fail":"c-warn"}">${d[2]}</span></div><h3>${d[1]}</h3><p>${d[3]}</p></article>`).join("");
+
+/* charts */
+const A={t:[2,5,8,11,14,21,24,27,29,32,35,38,41,48,51,54,57,59,62],r:[2225,1688,2088,2050,1288,2212,1312,2325,1762,1812,2075,1362,2350,1625,1738,2100,1400,2438,1762],a:[-7,6,0,5,2,-7,3,-9,7,0,-4,3,-9,6,0,-9,4,-12,8]};
+const B={t:[3,6,9,12,15,18,21,24,27,30,33,37,40,43,46,49,52,55,58,61],r:[950,925,888,875,962,975,962,912,938,938,938,962,1012,938,938,975,925,1012,988,1025],a:Array(20).fill(-15)};
+function chart(id,D,c){const s=document.getElementById(id),L=52,R=60,T=14,Bm=30,W=720-L-R,H=220-T-Bm;
+  const x=t=>L+t/64*W,y=r=>T+H-r/2600*H,ya=a=>T+H-(a+20)/40*H;let h="";
+  h+=`<rect x="${L}" y="${y(750)}" width="${W}" height="${y(650)-y(750)}" fill="${C.ok}" fill-opacity=".14"/>`;
+  [0,500,1000,1500,2000,2500].forEach(v=>{h+=`<line x1="${L}" x2="${L+W}" y1="${y(v)}" y2="${y(v)}" stroke="${C.line}" stroke-width="1"/><text class="ax" x="${L-8}" y="${y(v)+4}" text-anchor="end" font-family="Share Tech Mono" font-size="11" fill="${C.dim}">${v}</text>`});
+  [-20,0,20].forEach(v=>{h+=`<text x="${L+W+8}" y="${ya(v)+4}" font-family="Share Tech Mono" font-size="11" fill="${C.mag}" fill-opacity=".8">${v>0?"+":""}${v}°</text>`});
+  [0,15,30,45,60].forEach(v=>{h+=`<text x="${x(v)}" y="${T+H+18}" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="${C.dim}">${v}s</text>`});
+  const pa=D.t.map((t,i)=>`${i?"L":"M"}${x(t).toFixed(1)} ${ya(D.a[i]).toFixed(1)}`).join("");
+  h+=`<path d="${pa}" fill="none" stroke="${C.mag}" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity=".85"/>`;
+  const pr=D.t.map((t,i)=>`${i?"L":"M"}${x(t).toFixed(1)} ${y(D.r[i]).toFixed(1)}`).join("");
+  h+=`<path d="${pr}L${x(D.t.at(-1))} ${y(0)}L${x(D.t[0])} ${y(0)}Z" fill="${c}" fill-opacity=".10"/><path d="${pr}" fill="none" stroke="${c}" stroke-width="2.5" style="filter:drop-shadow(0 0 4px ${c})"/>`;
+  D.t.forEach((t,i)=>{h+=`<circle cx="${x(t)}" cy="${y(D.r[i])}" r="2.6" fill="${c}"><title>${t}s · ${D.r[i]} rpm · chispa ${D.a[i]}°</title></circle>`});
+  h+=`<text x="${L+6}" y="${y(700)-6}" font-family="Share Tech Mono" font-size="11" fill="${C.ok}">ralentí normal ~700</text>`;
+  h+=`<text x="${L}" y="10" font-family="Share Tech Mono" font-size="11" fill="${c}">— RPM</text><text x="${L+70}" y="10" font-family="Share Tech Mono" font-size="11" fill="${C.mag}">- - avance de chispa</text>`;
+  s.innerHTML=h}
+chart("chA",A,C.warn);chart("chB",B,C.fail);
+
+/* plan */
+const steps=[
+ ["Conector · hecho","Reconectar el cuerpo de aceleración","Hecho el 24 nov. Si no limpiaste los pines, vale la pena revisar si están verdes o doblados y limpiarlos con limpiador de contactos."],
+ ["Escáner · hecho","Borrar códigos y volver a escanear","Hecho: se borraron, y al arrancar el motor volvieron los 4 códigos de inmediato. El ralentí siguió fijo en ~1000 rpm."],
+ ["Taller · siguiente","Cambiar el cuerpo de aceleración","El reaprendizaje no corrigió el ralentí y el aire de más pasa por la mariposa. Antes de cambiarla, el taller puede confirmar 5 V y tierra en el conector para descartar el cableado."],
+ ["Reaprendizaje","Pedal, mariposa y ralentí","Obligatorio después de limpiar o cambiar la pieza. Pedal: ON 2 s / OFF 10 s dos veces. Mariposa: ON 2 s, OFF 10 s. Ralentí: secuencia de 5 pisadas y pedal sostenido ~20 s."],
+ ["Confirmar · hecho","Escanear de nuevo con motor caliente","Hecho: ralentí estable en ~700 rpm, sensor de oxígeno delantero oscilando, sin códigos."],
+ ["Seguimiento","Escanear otra vez en 2–3 días","Confirmar que no vuelvan códigos, que la corrección de combustible a largo plazo baje de +11.7 % hacia ±5 % y que se completen los monitores de catalizador y sensor de oxígeno."]];
+let done={0:true,1:true,4:true};try{done=Object.assign(done,JSON.parse(localStorage.getItem("tiida-plan")||"{}"))}catch(e){}
+const ol=document.getElementById("planlist");
+ol.innerHTML=steps.map((s,i)=>`<li class="${done[i]?"done":""}"><input type="checkbox" id="st${i}" ${done[i]?"checked":""} aria-label="Marcar paso: ${s[1]}"><label for="st${i}"><span class="tag">${s[0]}</span><b>${s[1]}</b><span>${s[2]}</span></label></li>`).join("");
+ol.addEventListener("change",e=>{const i=+e.target.id.slice(2);done[i]=e.target.checked;e.target.closest("li").classList.toggle("done",e.target.checked);
+  try{localStorage.setItem("tiida-plan",JSON.stringify(done))}catch(err){}});
+})();
+</script>
+<script>
+(function(){
+/* Asistente de reaprendizaje: timer = cuenta atrás y avanza solo; pump = 5 pisadas en 5 s; hold = cuenta hasta que el usuario confirma; manual = espera botón */
+const S=[
+ {g:"Antes de empezar"},
+ {n:"0",k:"manual",a:"Prepara el carro",h:"Motor caliente (~90 °C), palanca en P o neutro, freno de mano, A/C, luces, desempañador y radio apagados, volante derecho. Apaga el motor (llave en OFF) y toca Continuar."},
+ {g:"Paso 1 · Pedal suelto"},
+ {n:"1.1",k:"timer",s:2,a:"Llave en ON",c:"go",h:"Sin arrancar. No toques el acelerador."},
+ {n:"1.2",k:"timer",s:10,a:"Llave en OFF",c:"go",h:"Espera sin tocar nada."},
+ {n:"1.3",k:"timer",s:2,a:"Llave en ON",c:"go",h:"Sin arrancar. Pedal suelto."},
+ {n:"1.4",k:"timer",s:10,a:"Llave en OFF",c:"go",h:"Espera sin tocar nada."},
+ {g:"Paso 2 · Mariposa cerrada"},
+ {n:"2.1",k:"timer",s:2,a:"Llave en ON",c:"go",h:"Pedal suelto."},
+ {n:"2.2",k:"timer",s:12,a:"Llave en OFF · escucha",c:"go",h:"Deberías oír un zumbido o clic del cuerpo de aceleración: está aprendiendo su posición cerrada."},
+ {g:"Paso 3 · Ralentí"},
+ {n:"3.1",k:"timer",s:10,a:"Sigue en OFF",h:"Prepara el pie sobre el acelerador, sin pisarlo."},
+ {n:"3.2",k:"timer",s:3,a:"Llave en ON",c:"go",h:"Sin arrancar. En 3 s empiezan las pisadas."},
+ {n:"3.3",k:"pump",s:5,a:"Pisa a fondo y suelta",c:"go",h:"Una pisada completa por cada pitido: 5 en 5 segundos."},
+ {n:"3.4",k:"timer",s:7,a:"Pie fuera · espera",h:"No toques el pedal. Al pitido, písalo a fondo y mantenlo."},
+ {n:"3.5",k:"hold",s:25,a:"Pisa a fondo y MANTÉN",c:"go",h:"Mira la luz de Check Engine: parpadea y luego queda fija (unos 20 s). Cuando quede fija, toca Continuar."},
+ {n:"3.6",k:"timer",s:3,a:"¡Suelta el pedal ya!",c:"alert",h:"Debes soltarlo antes de 3 s."},
+ {n:"3.7",k:"manual",a:"Arranca el motor",c:"go",h:"No toques el acelerador. Toca Continuar en cuanto arranque."},
+ {n:"3.8",k:"timer",s:20,a:"Deja el motor en ralentí",h:"No toques nada durante 20 s."},
+ {n:"3.9",k:"manual",a:"Acelera suave 2 o 3 veces",h:"Deja que regrese solo al ralentí y toca Continuar."},
+ {n:"✓",k:"end",a:"Listo · escanea de nuevo",c:"go",h:"Deja el motor encendido y vuelve a escanear. Bien hecho si el ralentí queda estable cerca de 700 rpm. Si la luz nunca quedó fija o el ralentí sigue alto, reinicia desde el paso 1."}
+];
+const steps=S.filter(x=>!x.g),$=id=>document.getElementById(id);
+const list=$("rlList"),arc=$("rlArc"),sec=$("rlSec"),unit=$("rlUnit"),act=$("rlAct"),hint=$("rlHint"),phase=$("rlPhase");
+const go=$("rlGo"),next=$("rlNext"),pause=$("rlPause"),reset=$("rlReset"),snd=$("rlSound"),tryEl=$("rlTry");
+const L=552.9;let i=0,t0=0,elapsed=0,timer=null,running=false,lastBeep=-1,attempt=1,ctx=null,lock=null;
+try{attempt=+localStorage.getItem("tiida-rl-try")||1}catch(e){}
+tryEl.textContent="Intento "+attempt;
+list.innerHTML=S.map(x=>x.g?`<li class="grp">${x.g}</li>`:`<li data-i="${steps.indexOf(x)}"><span class="n">${x.n}</span><span>${x.a}</span><span class="t">${x.k==="timer"||x.k==="pump"?x.s+" s":x.k==="hold"?"~20 s":""}</span></li>`).join("");
+function beep(f,d){if(!snd.checked)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+async function wake(){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
+function grpOf(idx){let g="";for(const x of S){if(x.g)g=x.g;else if(steps.indexOf(x)===idx)return g.split(" · ")[0]}return""}
+function render(){const s=steps[i];
+  list.querySelectorAll("li[data-i]").forEach(li=>{const k=+li.dataset.i;li.className=k<i?"ok":k===i&&running?"now":k===i?"now":""});
+  phase.textContent=grpOf(i)||"Preparación";
+  act.textContent=s.a;act.className="rl-act"+(s.c?" "+s.c:"");
+  const nx=steps[i+1];hint.textContent=s.h+(nx&&s.k!=="end"?"  ·  Luego: "+nx.a:"");
+  next.hidden=!(running&&(s.k==="manual"||s.k==="hold"));
+  pause.hidden=!(running&&(s.k==="timer"||s.k==="pump"||s.k==="hold"));
+  go.hidden=running||s.k==="end";go.textContent=i===0&&!elapsed?"Iniciar":"Reanudar";
+  arc.style.stroke=s.c==="alert"?"var(--fail)":s.c==="go"?"var(--warn)":"var(--cyan)";arc.style.color=arc.style.stroke;
+  tick(true)}
+function tick(silent){const s=steps[i];if(running)elapsed=(performance.now()-t0)/1000;
+  if(s.k==="timer"||s.k==="pump"){const left=Math.max(0,s.s-elapsed);
+    if(s.k==="pump"){const n=Math.min(5,Math.floor(elapsed)+1);sec.textContent=running||elapsed?n:"5";unit.textContent=running?"pisada "+n+" de 5":"pisadas"}
+    else{sec.textContent=Math.ceil(left)||0;unit.textContent="segundos"}
+    arc.style.strokeDashoffset=L*(1-left/s.s);
+    if(running&&!silent){const whole=Math.floor(elapsed);
+      if(s.k==="pump"&&whole!==lastBeep&&whole<5){lastBeep=whole;beep(880,.12)}
+      if(s.k==="timer"&&Math.ceil(left)<=3&&Math.ceil(left)!==lastBeep&&left>0){lastBeep=Math.ceil(left);beep(440,.06)}
+      if(left<=0)advance()}}
+  else if(s.k==="hold"){sec.textContent=Math.floor(elapsed);unit.textContent=elapsed>s.s?"¿no quedó fija? reinicia":"segundos pisado";
+    arc.style.strokeDashoffset=L*(1-Math.min(1,elapsed/20));
+    if(running&&!silent&&Math.floor(elapsed)===20&&lastBeep!==20){lastBeep=20;beep(660,.2)}}
+  else{sec.textContent=s.k==="end"?"✓":"…";unit.textContent=s.k==="end"?"terminado":"tu turno";arc.style.strokeDashoffset=s.k==="end"?0:L}}
+function startStep(){elapsed=0;lastBeep=-1;t0=performance.now();const s=steps[i];
+  if(s.k!=="manual"&&s.k!=="end")beep(s.c==="alert"?1200:990,.25);else if(s.k==="end")beep(1320,.4);
+  if(s.k==="end"){running=false;clearInterval(timer);try{lock?.release()}catch(e){}}
+  render();if(s.k==="end")list.querySelectorAll("li[data-i]").forEach(li=>li.className="ok")}
+function advance(){if(i<steps.length-1){i++;startStep()}}
+function run(){running=true;t0=performance.now()-elapsed*1000;clearInterval(timer);timer=setInterval(()=>tick(false),100);wake();
+  if(i===0&&steps[0].k==="manual"){render()}else render()}
+go.onclick=()=>{if(!ctx)beep(1,0.01);run()};
+next.onclick=()=>{advance();if(!running)run()};
+pause.onclick=()=>{running=false;clearInterval(timer);render()};
+reset.onclick=()=>{running=false;clearInterval(timer);elapsed=0;const was=i;i=0;if(was>0){attempt++;try{localStorage.setItem("tiida-rl-try",attempt)}catch(e){}}tryEl.textContent="Intento "+attempt;render()};
+render();
+})();
+</script>
+
+</body>
+</html>

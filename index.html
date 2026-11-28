@@ -84,6 +84,29 @@ nav a:hover{text-decoration:underline}
 .status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
 .s-ok{color:var(--ok)}.s-wip{color:var(--wip)}
 .card footer{padding:14px 20px;border-top:1px solid var(--line)}
+.card footer.links{display:flex;flex-wrap:wrap;gap:6px 20px}
+.card footer.links a{min-height:32px;display:inline-flex;align-items:center}
+
+/* Caso OBD2: resumen + vista previa de la consola */
+.case-wide{grid-column:1/-1}
+.obd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+@media(max-width:860px){.obd{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 20px}
+.kpis div{border-radius:6px;padding:10px 12px;background:var(--zone);font-size:13px;color:var(--muted)}
+.kpis b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:19px;color:var(--ink)}
+.kpis s{color:var(--wip);text-decoration-thickness:1px}
+.btn-big{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 26px;border-radius:8px;background:var(--cobalt);color:#fff;font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 6px 20px rgba(18,64,224,.3);transition:transform .15s}
+.btn-big:hover{transform:translateY(-2px)}
+.btn-big span{font-size:20px}
+.sublink{display:inline-block;margin-left:14px;font-size:14px}
+.peek{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0b0616;box-shadow:0 14px 40px rgba(10,13,24,.25);text-decoration:none;transition:transform .2s}
+.peek:hover{transform:translateY(-3px)}
+.peek-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#1b1033;color:#a397cc;font:12px/1 ui-monospace,monospace}
+.peek-bar i{width:9px;height:9px;border-radius:50%;background:#ff3d6e}.peek-bar i+i{background:#ffb547}.peek-bar i+i+i{background:#59f0c2;margin-right:8px}
+.peek-view{position:relative;height:340px;overflow:hidden}
+.peek-view iframe{position:absolute;top:0;left:0;width:1200px;border:0;transform-origin:0 0;pointer-events:none}
+@media(max-width:600px){.peek-view{height:280px}}
+.peek-tip{position:absolute;right:10px;bottom:10px;background:rgba(11,6,22,.85);color:#3fe6ff;border:1px solid #3fe6ff;border-radius:999px;padding:4px 12px;font-size:12px}
 
 /* Casos */
 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
@@ -199,6 +222,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
     <div class="facts">
       <div class="fact"><b>2 tiendas en línea</b><span>Suave Lirio y La Tienda del Discípulo, en WordPress y WooCommerce</span></div>
       <div class="fact"><b>Pagos para Colombia</b><span>Mercado Pago, PSE y PayPal: configuración, pruebas y diagnóstico</span></div>
+      <div class="fact"><b>Diagnóstico OBD2</b><span>Escáner propio en Python y consola visual, probados en un Nissan Tiida 2008</span></div>
       <div class="fact"><b>Desde 2018</b><span>Experiencia en logística, ventas y administración de negocios</span></div>
     </div>
   </div>
@@ -255,6 +279,28 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
           <div><b class="s-wip">Pendiente</b>Aplicar cambios y medir</div>
         </div>
       </article>
+      <article class="panel case-wide" id="caso-obd2">
+        <div class="obd">
+          <div>
+            <h3>Escaneo OBD2 de un Nissan Tiida 2008</h3>
+            <p>Módulo de diagnóstico de la plataforma Autoorigen, probado en un carro real. Con un adaptador ELM327 y un escáner propio en Python leí la computadora del motor desde Linux, encontré una falla del cuerpo de aceleración y seguí la reparación hasta confirmarla. Todo el proceso quedó en una consola visual, con su paso a paso.</p>
+            <div class="kpis">
+              <div><b>4 → 0</b>códigos de falla</div>
+              <div><b>~700</b>rpm estables <s>1440–2560</s></div>
+              <div><b>Python</b>escáner propio, sin librerías externas</div>
+            </div>
+            <a class="btn-big" href="proyectos/consola-tiida/">Abrir la consola <span aria-hidden="true">→</span></a>
+            <a class="sublink" href="proyectos/consola-tiida/obdscan.py">Código del escáner</a>
+          </div>
+          <a class="peek" href="proyectos/consola-tiida/" aria-label="Vista previa de la consola OBD2: abrirla">
+            <div class="peek-bar"><i></i><i></i><i></i>consola-tiida</div>
+            <div class="peek-view" id="peek">
+              <iframe src="proyectos/consola-tiida/" title="Vista previa de la consola OBD2" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+              <span class="peek-tip">Vista previa · baja para recorrerla</span>
+            </div>
+          </a>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -291,7 +337,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
       <li><b>GitHub</b><a href="https://github.com/autoorigen" style="color:#fff">github.com/autoorigen</a></li>
       <li><b>Hoja de vida</b><a href="hoja-de-vida.pdf" style="color:#fff">Descargar en PDF</a></li>
     </ul>
-    <p class="note">Primera versión del portafolio · noviembre de 2026.</p>
+    <p class="note">Actualizado el 28 de noviembre de 2026.</p>
   </div>
 </section>
 
@@ -303,7 +349,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 
   const skills = [
     {g:'WordPress y e-commerce', items:[['WordPress','Práctico'],['WooCommerce','Práctico'],['Elementor y WPBakery','Práctico'],['Mercado Pago, PayPal, PSE','Guiado']]},
-    {g:'Soporte y herramientas', items:[['Linux, terminal y SSH','Práctico'],['Diagnóstico con curl y API REST','Guiado'],['Git y GitHub','Guiado'],['Hosting (Hostinger)','Guiado'],['SEO on-page','Guiado']]},
+    {g:'Soporte y herramientas', items:[['Linux, terminal y SSH','Práctico'],['Diagnóstico con curl y API REST','Guiado'],['Diagnóstico OBD2 con ELM327','Guiado'],['Git y GitHub','Guiado'],['Hosting (Hostinger)','Guiado'],['SEO on-page','Guiado']]},
     {g:'En formación', items:[['HTML y CSS','Guiado'],['JavaScript','En formación'],['Python y Flask','En formación']]}
   ];
   const cls = {'Práctico':'l3','Guiado':'l2','En formación':'l1'};
@@ -322,11 +368,16 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
      role:'Administración y soporte: productos digitales y físicos, inventario, precios, moneda, checkout, pasarelas de pago y diagnóstico de plugins con curl y la API REST.',
      tech:['WordPress','WooCommerce','WPBakery','Mercado Pago','PayPal'], status:['s-ok','En operación'],
      link:['latiendadeldiscipulo.com','https://latiendadeldiscipulo.com']},
-    {name:'Plataforma Autoorigen', what:'Sistema web para un taller automotriz.',
-     problem:'El taller necesitaba agendar citas y mostrar a cada cliente el historial de su vehículo.',
-     role:'Definí los requisitos del negocio y construí el sistema con asistencia de IA: citas, historial por vehículo con código de acceso, panel administrativo y API REST para una app de mecánicos.',
-     tech:['Python','Flask','SQLite','Socket.IO','PWA'], status:['s-wip','En desarrollo'],
-     link:['Repositorio en GitHub','https://github.com/autoorigen/autoorigen1.0']}
+    {name:'Plataforma Autoorigen', what:'Sistema web para un taller automotriz, con un módulo de diagnóstico OBD2.',
+     problem:'El taller necesitaba agendar citas, mostrar a cada cliente el historial de su vehículo y explicarle las fallas de forma que las entienda.',
+     role:'Definí los requisitos del negocio y construí el sistema con asistencia de IA: citas, historial por vehículo con código de acceso, panel administrativo y API REST para una app de mecánicos. Nuevo: módulo de escaneo OBD2 (adaptador ELM327 y script en Python) y una consola visual que traduce los códigos de falla, muestra la pieza afectada y guía el reaprendizaje con temporizador.',
+     tech:['Python','Flask','SQLite','Socket.IO','PWA','OBD2','ELM327'], status:['s-wip','En desarrollo · módulo OBD2 probado en un carro real'],
+     links:[['Consola OBD2 del Tiida','proyectos/consola-tiida/'],['Repositorio en GitHub','https://github.com/autoorigen/autoorigen1.0']]},
+    {name:'Invitación web de XV años', what:'Tarjeta de invitación interactiva hecha como página web.',
+     problem:'Una familia quería una invitación que se abriera en el celular y se compartiera por WhatsApp, en lugar de una tarjeta impresa.',
+     role:'Diseño y desarrollo de una sola página: cuenta regresiva animada, alitas y destellos en movimiento, detalles del evento, código de vestimenta, lluvia de sobres, confirmación de asistencia y playlist colaborativa de Spotify. Menú que se recoge al bajar, versión para celular, archivo .zip para WhatsApp y video vertical del recorrido.',
+     tech:['HTML','CSS','JavaScript','SVG','Responsive'], status:['s-ok','Entregada · demo con datos ficticios'],
+     links:[['Ver la demo','proyectos/invitacion-xv/']]}
   ];
   document.getElementById('cards').innerHTML = projects.map(p => `
     <article class="card">
@@ -337,8 +388,26 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
         <dt>Tecnologías</dt><dd class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</dd>
         <dt>Estado</dt><dd><span class="status ${p.status[0]}">${esc(p.status[1])}</span></dd>
       </dl>
-      <footer><a href="${esc(p.link[1])}" target="_blank" rel="noopener">${esc(p.link[0])}</a></footer>
+      <footer class="links">${(p.links || [p.link]).map(([t,u]) => /^https?:/.test(u)
+        ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`
+        : `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</footer>
     </article>`).join('');
+  // Vista previa de la consola: se escala al recuadro y se recorre al bajar la página
+  const peek = document.getElementById('peek');
+  if (peek) {
+    const fr = peek.querySelector('iframe');
+    const fit = () => { const vw = peek.clientWidth < 600 ? 760 : 1200, k = peek.clientWidth / vw; fr.style.width = vw + 'px'; fr.style.transform = `scale(${k})`; fr.style.height = (peek.clientHeight / k) + 'px'; sync(); };
+    const sync = () => {
+      let w; try { w = fr.contentWindow; if (!w || !w.document.body) return; } catch (e) { return; }
+      const r = peek.getBoundingClientRect(), vh = innerHeight;
+      const t = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      const max = w.document.documentElement.scrollHeight - w.innerHeight;
+      w.scrollTo(0, t * max * 0.85);
+    };
+    new ResizeObserver(fit).observe(peek);
+    fr.addEventListener('load', () => { try { const d = fr.contentDocument; d.documentElement.style.scrollBehavior = 'auto'; const st = d.createElement('style'); st.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none}'; d.head.appendChild(st); } catch (e) {} fit(); });
+    addEventListener('scroll', () => requestAnimationFrame(sync), {passive: true});
+  }
 }
 </script>
 </body>
