@@ -74,10 +74,10 @@ window.FICHAS = {
     vivo:[['Usar la app','simulaciones/index.html#finanzas']]},
   'Copiloto para conductores': {
     etapa:1, sigue:['Más pruebas en la calle','Mapa de zonas con mejor demanda','Umbrales que aprenden de cada turno'],
-    contiene:['Lectura de la oferta en pantalla','Meta por hora y hora de fin de turno','Precio del galón y consumo','Manómetros del carro por OBD2'],
-    innova:[['Decide con números','Muestra si conviene tomar o rechazar según la meta y el tiempo que queda de turno.'],['Une carro y trabajo','El consumo sale del propio vehículo.']],
-    caps:[['copiloto-sim','Simulación de los manómetros'],['copiloto','Pantalla real: estado de los lectores']],
-    vivo:[['Usar la app','simulaciones/index.html#copiloto']]},
+    contiene:['Lectura de la oferta en pantalla','Meta por hora y hora de fin de turno','Precio del galón y consumo','Manómetros del carro por OBD2','Cuatro skins: Retro neón digital, Origami ninja, Metalúrgica y Glasses Colors'],
+    innova:[['Decide con números','Muestra si conviene tomar o rechazar según la meta y el tiempo que queda de turno.'],['Une carro y trabajo','El consumo sale del propio vehículo.'],['Cambia de piel sin detenerse','La skin cambia colores, letras, botones, agujas y burbuja sin cortar la conexión con el carro ni la carrera. Agregar otra es crear un archivo, sin tocar las pantallas.']],
+    caps:[['copiloto-skins','Simulación de las cuatro skins'],['copiloto-sim','Simulación de los manómetros'],['copiloto','Pantalla real: estado de los lectores']],
+    vivo:[['Usar la app y cambiar de skin','simulaciones/index.html#copiloto']]},
   'Panel Madre': {
     etapa:2, sigue:['Fecha y próxima acción por proyecto','Avisos al celular','Análisis con IA de cada avance'],
     contiene:['Avance, seguridad y proyección de cada proyecto','Estado de repositorios y sitios en línea','Vencimiento de certificados','Radar de la red de la casa','Copia para el celular y app de iPhone'],

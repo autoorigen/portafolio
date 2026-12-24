@@ -1,5 +1,5 @@
 {
- "version": 1798140523,
+ "version": 1798148998,
  "appMinima": 1,
  "archivos": {
   "cotizador/estilo.css": "c9b944347e47b4ce70d2e6caf89f1212a455276b1dda5d72763cfc1d2f2abb12",
@@ -8,11 +8,11 @@
   "cotizador/propuesta.html": "1770b938aabb7df5d062fde2fac5488ab00f3b4014d7739615645ef8763d2af7",
   "datos/comandos.js": "f4728ee943711ee2beff36e8e7549316695c34828df65b563baeae55246a9b95",
   "datos/fichas-ver.js": "f270b986112409e1b5736381349996b2088ccf8891c707b7994c971f9b7828c1",
-  "datos/fichas.js": "7713cde55afa582e2ed61ae7c7757089ca1e7c5357ba6200c6a59157829fe754",
+  "datos/fichas.js": "35fac34e41fc92184b01135e370ca52cc360676a733679ab2ea81b6487fe16e4",
   "datos/modulos.css": "c2bc2e36b8b4b9c037644fa7cc0b0b2b17e2cb747c6010c82687e9741ab6aa20",
   "datos/modulos.js": "9be9c034c1f04c1a74903134e8badc14a48aea8be1d573d0297732f46a84b3b5",
   "datos/precios.js": "7eed8d036ac1c60240b599a4a13b7179d5253c0a6c95006899df9523083e7084",
-  "datos/proyectos.js": "63100e421837c783558c6695f6d1531983ca7faa57ef98704e01accab8601218",
+  "datos/proyectos.js": "3702cff641e03897fa6d85edec1264813202375c7981f57bc7f8b9b1213599ed",
   "demos/abc/acceso.html": "8ef6e42557a41ccd222cc53db16eb470036843cd51785c5455ae21de72dcdf45",
   "demos/abc/admin.html": "9f4f99aed514b21cea54ed9ed121c34cb782c39d6d45f639073f3b8fb0b9890c",
   "demos/abc/assets/img/favicon.svg": "4796ec32ae5b563ec9ef2a748daa0b1822d9462ac4f880b199cb91c3b4723893",
@@ -149,6 +149,7 @@
   "img/carolo-3.webp": "11647d35c4671f43fab19ab91d01ab254d340579097597b32c01c8e98b98943d",
   "img/carolo.webp": "a07f0d73a8a59b152501e372b428216b75770caf399f661d6126f94c4f841c94",
   "img/copiloto-sim.webp": "f9e52a56ae01ec3a0d82e8f41ee6ce2df13a3a6ecd77db0463ea02f04309f9e6",
+  "img/copiloto-skins.webp": "c650616e33510d30edadca4a2da2239f23c7e4c18c09e0a76dd421e12157c3e4",
   "img/copiloto.webp": "1a7e0f4136fcaa656372fa307664bc1453dbdb2b0b2e55ddad85244974ef5d0b",
   "img/discipulo.webp": "7c8b45787ae71e2c1004cc94a2b904ecf9e654b2e21490e073033dcc00748f38",
   "img/duo45-2.webp": "70afab8b226922cc3af90a4259c6897c8a7b325dc2b4456daac4b7a6e02cf046",
@@ -198,11 +199,14 @@
   "proyectos/tec-store/protector-personalizado.html": "d4ff8166b3dfc287594c3c6325ca50114a4dc50df8fd5fdb779100ee362106c0",
   "proyectos/tec-store/reparacion.html": "53117b821e7644afc92887b26d35fb33d04df958ad1ab5c6f87042a7c8626bc4",
   "proyectos/tec-store/tecnologia.html": "2d28b2d817aa0ea3c6f03d84180d103ae240d445bdbb20e07f0aaff636d61933",
-  "simulaciones/apps.js": "eedf7e979f7e590be49f2cc1a08c25f27f5d8b6457f7dbd962a5962c90570de2",
+  "simulaciones/apps.js": "7d2e23051f3a4f36f18e16f5dd03e541d62be68b002c5ae5be6f9efc82773ab4",
   "simulaciones/arranque.js": "87b9030876ba22c7cd680b1fe9da1d583183740246033c099cee25573f7355a5",
   "simulaciones/base.js": "97ae5813aa060d545f5932ade20401d6b1a72f50afca36816bd50161d9861304",
-  "simulaciones/index.html": "9143df81b368bda5ea273a0a93c899ef75c968a64f084f694bff71e3f4c5713d",
+  "simulaciones/index.html": "4e00acd9931ad6764b5646a402d93044a184622614be325d3d46a054097f0981",
+  "simulaciones/katana.ttf": "edadc9f10c183a778f8aaf1d305accd2528540010e34fc5ef5a778fb5f6ccdcd",
   "simulaciones/negocios.js": "a2234a56d52a520686a3bc6c6e7dd4c722dc72e2deaf3b2f78692c6b15eadcee",
-  "simulaciones/sim.css": "1ea735069461818c18e39667ae85119763cbcefc1ebe819ab38c115d274b3bc7"
+  "simulaciones/sim.css": "1ea735069461818c18e39667ae85119763cbcefc1ebe819ab38c115d274b3bc7",
+  "simulaciones/skins.css": "5d2d5b6c374dfd017f8790cec25ac1d29702a364577b4a2c782c2cd3f728481f",
+  "simulaciones/skins.js": "fe3ba9bc9012ab67cc3b52e438964fbb472eec9d52f629959e7717ee0e170391"
  }
 }
