@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>Duo 45 en Niquía</title>
+<meta name="claude:search" content="Recorrido 3D del edificio Duo 45 en Niquía, Bello. Cada piso se ilumina y se abre al tocarlo. Al elegir un apartamento se ve solo, en grande, y se puede entrar a cada espacio, al local y al semisótano. Muestra planos y medidas, y envía los favoritos por WhatsApp. Demo de catálogo inmobiliario interactivo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Recorre el edificio Duo 45 en 3D, elige piso y apartamento, y consulta áreas y planos.">
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="escena" aria-label="Modelo 3D del edificio Duo 45"></canvas>
+<div id="rotulos" aria-hidden="true"></div>
+<div id="cargando" role="status"><span id="carga-texto">Cargando el edificio</span><i><b id="carga-barra"></b></i></div>
+
+<header class="barra">
+  <a href="#inicio" class="marca"><img src="img/logo.png" alt="" width="24" height="35"><span>Duo 45</span></a>
+  <nav><a href="#recorrido">Recorrido</a><a href="#entrega">Entrega</a><a href="#ubicacion">Ubicación</a><a href="#elegir" class="boton">Elegir apartamento</a></nav>
+</header>
+
+<aside class="ascensor" aria-label="Ir a un piso del recorrido"></aside>
+
+<main>
+  <section class="parada portada" id="inicio" data-toma="calle">
+    <div class="titular">
+      <h1>Duo 45</h1>
+      <p class="lema">+Espacio +Vida</p>
+      <p>Doce pisos en Niquía, Bello. Dúplex a doble altura, apartaestudios y un apartamento de frente completo. Toca un piso del edificio para abrirlo.</p>
+      <p class="acciones"><a class="boton" href="#elegir">Elegir apartamento</a><a class="enlace" href="#recorrido">Subir piso por piso</a></p>
+    </div>
+  </section>
+
+  <section class="parada" id="recorrido" data-toma="semi"><div class="placa">
+    <h2>Semisótano</h2>
+    <p>Cuatro parqueaderos de carro con punto eléctrico de carga y cinco de moto. Aquí también están el cuarto de basura y la salida del ascensor.</p>
+    <dl class="cupos" id="cupos"></dl>
+    <a class="enlace" href="#elegir" data-ver="semi">Entrar al semisótano</a>
+  </div></section>
+
+  <section class="parada" id="piso-1" data-toma="local"><div class="placa">
+    <h2>Piso 1, local comercial</h2>
+    <p>130 m² con cocina, acceso propio y una terraza al fondo. En el plano caben unos 76 comensales.</p>
+    <div class="fila-fotos"><img src="img/local-booths.webp" alt="Render del salón del local con sofás y enchape verde" loading="lazy"><img src="img/local-terraza.webp" alt="Render de la terraza cubierta del local" loading="lazy"></div>
+    <a class="enlace" href="#elegir" data-ver="local">Entrar al local</a>
+  </div></section>
+
+  <section class="parada" id="duplex" data-toma="duplex1"><div class="placa">
+    <h2>Dúplex, primer nivel</h2>
+    <p>Se entra por el centro. Al fondo hay una habitación; hacia la calle, la cocina con isla, el salón y una terraza de 3,55 × 1,75 m.</p>
+    <img src="img/doble-altura-01.webp" alt="Render del salón a doble altura con la escalera verde" loading="lazy">
+  </div></section>
+
+  <section class="parada" id="duplex-2" data-toma="duplex2"><div class="placa">
+    <h2>Dúplex, segundo nivel</h2>
+    <p>La escalera verde sube a un estudio que mira al salón. Puede ser la tercera alcoba. Detrás quedan el vestier, el baño y la alcoba principal.</p>
+    <p class="dato"><strong>8</strong> dúplex en el edificio, desde 75,76 m²</p>
+    <a class="enlace" href="#elegir" data-filtro="Dúplex">Ver los dúplex</a>
+  </div></section>
+
+  <section class="parada" id="apartaestudios" data-toma="estudio"><div class="placa">
+    <h2>Apartaestudios</h2>
+    <p>Pisos 4 y 7. Todo en una planta: habitación, baño, cocina abierta, zona de ropas y un balcón tan ancho como el salón.</p>
+    <img src="img/sala-estudio-01.webp" alt="Render del salón de un apartaestudio" loading="lazy">
+    <a class="enlace" href="#elegir" data-filtro="Apartaestudio">Ver los apartaestudios</a>
+  </div></section>
+
+  <section class="parada" id="piso-10" data-toma="piso10"><div class="placa">
+    <h2>Piso 10</h2>
+    <p>El único distinto. El 1001 toma todo el frente, con dos alcobas y dos baños en un nivel. El 1002 queda atrás, más pequeño y apartado de la calle.</p>
+    <img src="img/sala-1001.webp" alt="Render del salón del apartamento 1001" loading="lazy">
+    <a class="enlace" href="#elegir" data-ver="1001">Ver el 1001</a>
+  </div></section>
+
+  <section class="explorador" id="elegir" data-toma="explorar">
+    <div class="selector">
+      <h2>Elige tu apartamento</h2>
+      <div class="filtros" role="group" aria-label="Filtrar por tipo"></div>
+      <div class="alzado" id="alzado"></div>
+      <p class="clave"><span class="g"></span>Guardado</p>
+    </div>
+    <div class="aire"><nav class="migas" id="migas" aria-label="Dónde estás"></nav>
+      <div class="pie-aire"><div class="espacios-barra" id="espacios-barra" role="group" aria-label="Entrar a un espacio"></div>
+      <div class="mandos" role="group" aria-label="Controles de la vista 3D">
+      <button id="girar-i" aria-label="Girar a la izquierda">⟲</button><button id="girar-d" aria-label="Girar a la derecha">⟳</button><button id="acercar" aria-label="Acercar">+</button><button id="alejar" aria-label="Alejar">−</button><button id="arriba" hidden>Ver desde arriba</button>
+    </div></div></div>
+    <div class="ficha" id="ficha" aria-live="polite"></div>
+  </section>
+
+  <div class="tierra">
+  <section id="guardados" class="ancho">
+    <h2>Tus guardados</h2>
+    <div id="lista-guardados"></div>
+  </section>
+
+  <section id="entrega" class="ancho entrega">
+    <div><h2>Se entrega en obra gris habitable</h2>
+      <p>Los acabados finales los eliges tú. Esto es lo que viene instalado:</p>
+      <dl id="incluye"></dl></div>
+    <div class="fotos-obra"><figure><img src="img/obra-gris-2.webp" alt="Habitación entregada en obra gris" loading="lazy"><figcaption>Imagen de referencia de cómo se entrega</figcaption></figure></div>
+  </section>
+
+  <section id="ubicacion" class="ancho ubicacion">
+    <div><h2>Avenida 45 con diagonal 55</h2>
+      <p>Niquía parte baja, Bello. A unos 5 o 6 minutos del Centro Comercial Puerta del Norte.</p>
+      <ul id="cerca"></ul>
+      <p><a class="boton" id="mapa" target="_blank" rel="noopener">Abrir en Google Maps</a></p></div>
+    <img src="img/fachada.webp" alt="Render de la fachada de Duo 45 al atardecer" loading="lazy">
+  </section>
+
+  <section id="constructor" class="ancho">
+    <h2>Obras del constructor responsable</h2>
+    <ul id="obras"></ul>
+  </section>
+
+  <footer><div class="ancho">
+    <img src="img/logo.png" alt="Logo Duo 45" width="70" height="102">
+    <div><p class="contacto"><a id="wa" target="_blank" rel="noopener">WhatsApp 314 866 06 96</a></p>
+    <p class="legal">Versión demo. Las imágenes, renders, planos, medidas y áreas son ilustrativos y aproximados, no tienen carácter contractual y pueden variar durante la obra. El mobiliario y la decoración no hacen parte de la oferta. Precio y disponibilidad: consultar por WhatsApp.</p></div>
+  </div></footer>
+  </div>
+</main>
+<script src="js/datos.js"></script>
+<script src="js/vendor/three-duo.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

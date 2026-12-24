@@ -26,6 +26,12 @@ window.FICHAS = {
     innova:[['Tienda física en 3D','Se entra por la fachada y la cámara lleva a cada categoría en los dos pisos.'],['Precio que baja solo','El descuento suma todos los colores y tallas del mismo producto.'],['El producto cambia de color','Las ilustraciones se repintan al tocar cada burbuja.']],
     caps:[['carolo-3','Recorrido 3D por los dos pisos'],['carolo','Portada'],['carolo-2','Productos con colores y tallas']],
     vivo:[['Entrar a la tienda 3D','demos/carolo/experiencia-3d/index.html'],['Probar el carrito','demos/carolo/index.html']]},
+  'Duo 45': {
+    etapa:1, sigue:['Confirmar los datos pendientes del proyecto','Agregar vistas de los apartamentos','Publicarla en un dominio propio'],
+    contiene:['Recorrido desde el semisótano hasta el piso 12','Catorce apartamentos y un local, con medidas y planos','Parqueaderos de carro y de moto','Filtro por tipo de apartamento','Lista de guardados que se envía por WhatsApp'],
+    innova:[['El edificio es el menú','Al tocar un piso, el edificio se abre y muestra sus apartamentos.'],['Se entra a cada espacio','Al elegir un apartamento se ve solo ese, ampliado, y se recorre por dentro.']],
+    caps:[['duo45','Portada con el edificio en 3D'],['duo45-2','Un apartamento abierto, con sus espacios'],['duo45-3','Vista desde adentro']],
+    vivo:[['Recorrer el edificio','demos/duo45/index.html']]},
   'ABC en casa': {
     etapa:1, sigue:['Base de datos para usar el panel desde cualquier equipo','Código de ingreso real por WhatsApp','Pago de planes en línea'],
     contiene:['Servicios, turnos y precios','Planes de actividades con compra por WhatsApp','Área de familias con código de acceso y vencimiento','Galería de evidencias con filtros','Panel administrativo: horario, ganancias y confirmaciones'],
