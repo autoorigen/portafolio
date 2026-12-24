@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Duo 45 en Niquía</title>
-<meta name="claude:search" content="Recorrido 3D del edificio Duo 45 en Niquía, Bello. Cada piso se ilumina y se abre al tocarlo. Al elegir un apartamento se ve solo, en grande, y se puede entrar a cada espacio, al local y al semisótano. Muestra planos y medidas, y envía los favoritos por WhatsApp. Demo de catálogo inmobiliario interactivo.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Recorrido 3D del edificio Duo 45 en Niquía, Bello. Cada piso se ilumina y se abre al tocarlo. Al elegir un apartamento se ve solo, a pantalla completa, y se camina por dentro con doble toque y una lente amplia. Muestra planos y medidas, y envía los favoritos por WhatsApp. Demo de catálogo inmobiliario interactivo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="Recorre el edificio Duo 45 en 3D, elige piso y apartamento, y consulta áreas y planos.">
 <link rel="icon" href="img/logo.png">
@@ -14,6 +14,13 @@
 <canvas id="escena" aria-label="Modelo 3D del edificio Duo 45"></canvas>
 <div id="rotulos" aria-hidden="true"></div>
 <div id="cargando" role="status"><span id="carga-texto">Cargando el edificio</span><i><b id="carga-barra"></b></i></div>
+
+<div id="hud" role="group" aria-label="Controles del apartamento">
+  <div class="hud-arriba"><button id="hud-atras" aria-label="Volver"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="hud-titulo" aria-live="polite"></strong><button id="hud-datos">Datos</button></div>
+  <div class="hud-abajo"><div id="hud-lista" role="group" aria-label="Entrar a un espacio"></div><div id="hud-niveles" role="group" aria-label="Nivel del dúplex"></div>
+    <div class="hud-fila"><button id="hud-espacios">Espacios</button><button id="hud-lente">Vista amplia</button></div></div>
+</div>
+<p id="pista" role="status" hidden>Toca dos veces donde quieras ir. Arrastra para mirar y pellizca para acercar.</p>
 
 <header class="barra">
   <a href="#inicio" class="marca"><img src="img/logo.png" alt="" width="24" height="35"><span>Duo 45</span></a>
@@ -28,35 +35,28 @@
       <h1>Duo 45</h1>
       <p class="lema">+Espacio +Vida</p>
       <p>Doce pisos en Niquía, Bello. Dúplex a doble altura, apartaestudios y un apartamento de frente completo. Toca un piso del edificio para abrirlo.</p>
-      <p class="acciones"><a class="boton" href="#elegir">Elegir apartamento</a><a class="enlace" href="#recorrido">Subir piso por piso</a></p>
+      <p class="acciones"><a class="boton" href="#elegir">Elegir apartamento</a><a class="enlace" href="#recorrido">Bajar piso por piso</a></p>
     </div>
   </section>
 
-  <section class="parada" id="recorrido" data-toma="semi"><div class="placa">
-    <h2>Semisótano</h2>
-    <p>Cuatro parqueaderos de carro con punto eléctrico de carga y cinco de moto. Aquí también están el cuarto de basura y la salida del ascensor.</p>
-    <dl class="cupos" id="cupos"></dl>
-    <a class="enlace" href="#elegir" data-ver="semi">Entrar al semisótano</a>
-  </div></section>
-
-  <section class="parada" id="piso-1" data-toma="local"><div class="placa">
-    <h2>Piso 1, local comercial</h2>
-    <p>130 m² con cocina, acceso propio y una terraza al fondo. En el plano caben unos 76 comensales.</p>
-    <div class="fila-fotos"><img src="img/local-booths.webp" alt="Render del salón del local con sofás y enchape verde" loading="lazy"><img src="img/local-terraza.webp" alt="Render de la terraza cubierta del local" loading="lazy"></div>
-    <a class="enlace" href="#elegir" data-ver="local">Entrar al local</a>
+  <section class="parada" id="recorrido" data-toma="duplex2"><div class="placa">
+    <h2>Piso 12, dúplex por dentro</h2>
+    <p>Empezamos arriba. Es el segundo nivel de un dúplex: la escalera verde llega a un estudio que mira al salón. Puede ser la tercera alcoba. Detrás quedan el vestier, el baño y la alcoba principal.</p>
+    <p class="dato"><strong>8</strong> dúplex en el edificio, desde 75,76 m²</p>
+    <a class="enlace" href="#elegir" data-filtro="Dúplex">Ver los dúplex</a>
   </div></section>
 
   <section class="parada" id="duplex" data-toma="duplex1"><div class="placa">
-    <h2>Dúplex, primer nivel</h2>
+    <h2>Piso 11, entrada del dúplex</h2>
     <p>Se entra por el centro. Al fondo hay una habitación; hacia la calle, la cocina con isla, el salón y una terraza de 3,55 × 1,75 m.</p>
     <img src="img/doble-altura-01.webp" alt="Render del salón a doble altura con la escalera verde" loading="lazy">
   </div></section>
 
-  <section class="parada" id="duplex-2" data-toma="duplex2"><div class="placa">
-    <h2>Dúplex, segundo nivel</h2>
-    <p>La escalera verde sube a un estudio que mira al salón. Puede ser la tercera alcoba. Detrás quedan el vestier, el baño y la alcoba principal.</p>
-    <p class="dato"><strong>8</strong> dúplex en el edificio, desde 75,76 m²</p>
-    <a class="enlace" href="#elegir" data-filtro="Dúplex">Ver los dúplex</a>
+  <section class="parada" id="piso-10" data-toma="piso10"><div class="placa">
+    <h2>Piso 10</h2>
+    <p>El único distinto. El 1001 toma todo el frente, con dos alcobas y dos baños en un nivel. El 1002 queda atrás, más pequeño y apartado de la calle.</p>
+    <img src="img/sala-1001.webp" alt="Render del salón del apartamento 1001" loading="lazy">
+    <a class="enlace" href="#elegir" data-ver="1001">Ver el 1001</a>
   </div></section>
 
   <section class="parada" id="apartaestudios" data-toma="estudio"><div class="placa">
@@ -66,11 +66,18 @@
     <a class="enlace" href="#elegir" data-filtro="Apartaestudio">Ver los apartaestudios</a>
   </div></section>
 
-  <section class="parada" id="piso-10" data-toma="piso10"><div class="placa">
-    <h2>Piso 10</h2>
-    <p>El único distinto. El 1001 toma todo el frente, con dos alcobas y dos baños en un nivel. El 1002 queda atrás, más pequeño y apartado de la calle.</p>
-    <img src="img/sala-1001.webp" alt="Render del salón del apartamento 1001" loading="lazy">
-    <a class="enlace" href="#elegir" data-ver="1001">Ver el 1001</a>
+  <section class="parada" id="piso-1" data-toma="local"><div class="placa">
+    <h2>Piso 1, local comercial</h2>
+    <p>130 m² con cocina, acceso propio y una terraza al fondo. En el plano caben unos 76 comensales.</p>
+    <div class="fila-fotos"><img src="img/local-booths.webp" alt="Render del salón del local con sofás y enchape verde" loading="lazy"><img src="img/local-terraza.webp" alt="Render de la terraza cubierta del local" loading="lazy"></div>
+    <a class="enlace" href="#elegir" data-ver="local">Entrar al local</a>
+  </div></section>
+
+  <section class="parada" id="semisotano" data-toma="semi"><div class="placa">
+    <h2>Semisótano</h2>
+    <p>Cuatro parqueaderos de carro con punto eléctrico de carga y cinco de moto. Aquí también están el cuarto de basura y la salida del ascensor.</p>
+    <dl class="cupos" id="cupos"></dl>
+    <a class="enlace" href="#elegir" data-ver="semi">Entrar al semisótano</a>
   </div></section>
 
   <section class="explorador" id="elegir" data-toma="explorar">

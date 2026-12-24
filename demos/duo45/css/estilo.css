@@ -85,3 +85,19 @@ footer{background:var(--placa);color:var(--claro)}footer .ancho{display:flex;gap
  #rotulos small{display:none}.entrega,.ubicacion{grid-template-columns:minmax(0,1fr)}.ubicacion img{max-width:240px}#incluye div{grid-template-columns:112px 1fr}footer .ancho{align-items:start;gap:20px}footer img{width:46px;height:auto}.tabla .op{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* pantalla despejada: solo se ve el apartamento */
+#hud,#cerrar-datos{display:none}
+.despejada{overflow:hidden}.despejada #escena{touch-action:none}.despejada :is(.barra,.migas,.mandos,.espacios-barra,.selector,.ficha,.tierra){display:none}
+.despejada .explorador{display:block}.despejada .aire{height:100vh;height:100svh}
+.despejada #hud{display:flex;flex-direction:column;justify-content:space-between;position:fixed;inset:0;z-index:4;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud button{pointer-events:auto;touch-action:manipulation;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#3a3134d9;color:var(--claro);font-size:15px;font-weight:600;cursor:pointer}#hud button[aria-pressed=true]{background:var(--sol);color:var(--tinta)}#hud [hidden]{display:none}
+.hud-arriba{display:flex;align-items:center;gap:10px}#hud-atras{width:44px;padding:0;display:grid;place-items:center}#hud-titulo{color:#fff;font-size:17px;text-shadow:0 1px 5px #000b,0 0 2px #000;flex:1}
+.hud-abajo{display:grid;justify-items:center;gap:10px}.hud-fila,#hud-niveles{display:flex;gap:8px}#hud-niveles:empty{display:none}
+#hud-lista{display:none;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;max-height:46svh;overflow-y:auto}.lista #hud-lista{display:flex}#hud-lista p{flex-basis:100%;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
+#hud :is(.hud-abajo,#hud-datos,#hud-titulo){transition:opacity .35s}#hud.quieto :is(.hud-abajo,#hud-datos,#hud-titulo){opacity:0;pointer-events:none}#hud.quieto :is(.hud-abajo,#hud-datos) *,#hud.quieto #hud-datos{pointer-events:none}#hud.quieto #hud-atras{opacity:.7}
+.datos.explorando #hud{display:none}.datos .ficha{display:flex!important;position:fixed;inset:auto 0 0;height:auto;max-height:76vh;max-height:76svh;padding:16px 18px max(24px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;overscroll-behavior:contain}
+.datos #cerrar-datos{display:block;position:sticky;top:0;z-index:2;align-self:flex-end;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--claro);color:var(--tinta);font-weight:600;cursor:pointer}
+@media(min-width:861px){.datos .ficha{inset:0 0 0 auto;width:392px;max-height:none;border-radius:0}}
+#pista{position:fixed;z-index:4;left:50%;top:50%;translate:-50% -50%;width:min(300px,80vw);padding:14px 18px;border-radius:18px;background:#3a3134e6;color:var(--claro);text-align:center;font-size:16px;pointer-events:none}#pista[hidden]{display:none}html:not(.despejada) #pista{display:none}
+@media(max-width:860px){#rotulos button{min-height:36px}}

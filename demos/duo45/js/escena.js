@@ -46,7 +46,7 @@ const domo = new T.Mesh(new T.SphereGeometry(180, 32, 20), new T.ShaderMaterial(
   #include <colorspace_fragment>
   }` })); domo.position.set(W / 2, 0, -8); esc.add(domo);
 const hemi = new T.HemisphereLight(0xffffff, 0x8a7f86, 1), sol = new T.DirectionalLight(0xffffff, 1);
-sol.position.set(-26, 44, 30); sol.target.position.set(W / 2, 12, -8); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .05;
+sol.position.set(-26, 44, 30); sol.target.position.set(W / 2, 12, -8); sol.castShadow = true; sol.shadow.mapSize.setScalar(movil() ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .05;
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 110 }); esc.add(hemi, sol, sol.target);
 esc.fog = new T.Fog(0xffffff, 60, 170);
 /* luces de selección: una por lado del edificio */
@@ -64,7 +64,7 @@ function ambiente(n, d) {
 /* ---- estado ---- */
 const grupos = {}, piezas = {}, cajas = {};
 const est = { az: -.35, el: .1, alto: 34, ancho: 12, x: W / 2, y: 15, z: -4, noche: 0 }, meta = { ...est };
-const den = { x: 0, y: 0, z: 0, gi: 0, in: 0, fov: 66 }, denM = { ...den }; let mez = 0, mezM = 0, plena = false;
+const den = { x: 0, y: 0, z: 0, gi: 0, in: 0, fov: 66, pez: 0, ang: 74 }, denM = { ...den }; let mez = 0, mezM = 0, plena = false, ojoPez = true;
 let abierto = null, aislada = null, sucio = true, listo = false, area = { x: 0, y: 0, w: 1, h: 1 }, filtroVis = null, modoTinte = 'nada', encima = null, animando = 0, tocables = false;
 let vecinos = null, entorno = null, frente = null; const levante = {}; ORDEN.forEach(k => levante[k] = { y: 0, m: 0 });
 
@@ -147,21 +147,85 @@ function moverRotulos() {
 function entrar(u, nivel, i) {
   const p = OJOS[u.tipo][nivel][i], k = u.id === 'local' || u.id === 'semi' ? u.id : u.piso + nivel, z = zPiso(k), r = /-02$/.test(u.tipo), X = x => r ? W - x : x;
   denM.x = X(p[0]); denM.z = -p[1]; denM.y = z + p[2]; const dx = X(p[3]) - X(p[0]), dy = p[4] - p[1], dz = p[5] - p[2]; let g = Math.atan2(dx, dy); if (mezM) { while (g - den.gi > Math.PI) g -= 2 * Math.PI; while (g - den.gi < -Math.PI) g += 2 * Math.PI; }
-  denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; if (!mezM || calmo) Object.assign(den, denM); mezM = 1; sucio = true;
+  denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; denM.ang = 74; denM.pez = ojoPez ? 1 : 0; estoy = { u, nivel, k }; if (!mezM || calmo) Object.assign(den, denM); mezM = 1; sucio = true;
 }
-const salir = () => { if (mezM) { mezM = 0; sucio = true; } };
-const mirar = (dg, di) => { denM.gi += dg; denM.in = Math.max(-1.1, Math.min(1.1, denM.in + di)); sucio = true; }, lente = f => { denM.fov = Math.max(38, Math.min(86, denM.fov * f)); sucio = true; };
+const salir = () => { if (mezM) { mezM = 0; denM.pez = 0; estoy = null; sucio = true; } };
+const mirar = (dg, di) => { denM.gi += dg; denM.in = Math.max(-1.1, Math.min(1.1, denM.in + di)); sucio = true; }, lente = f => { denM.fov = Math.max(38, Math.min(86, denM.fov * f)); denM.ang = Math.max(46, Math.min(80, denM.ang * (1 + (f - 1) * .6))); sucio = true; };
+const amplia = si => { ojoPez = si; if (mezM) denM.pez = si ? 1 : 0; sucio = true; };
+
+/* ---- lente ojo de pescado ----
+   Se dibujan solo las caras de 90° que la pantalla necesita (en un celular vertical: frente, arriba y abajo) y un
+   sombreador las une. d = 0 es una lente normal y d = 1 una estereográfica, por eso el paso entre las dos es continuo. */
+const MARGEN = 46 * Math.PI / 180, CARAS = [[0, 0], [Math.PI / 2, 0], [-Math.PI / 2, 0], [0, -Math.PI / 2], [0, Math.PI / 2]].map(([x, y]) => ({ giro: new T.Quaternion().setFromEuler(new T.Euler(x, y, 0)), rt: null }));
+const camCara = new T.PerspectiveCamera(92, 1, .05, 400), camPlana = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), escPez = new T.Scene();
+const uPez = { c: { value: new T.Vector2() }, f: { value: 1 }, d: { value: 0 }, m: { value: .5 / Math.tan(MARGEN) }, t0: { value: null }, t1: { value: null }, t2: { value: null }, t3: { value: null }, t4: { value: null } };
+{ const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uPez, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform vec2 c;uniform float f,d,m;uniform sampler2D t0,t1,t2,t3,t4;
+  void main(){vec3 v=normalize(vec3((gl_FragCoord.xy-c)/f,d+1.));vec3 p=(d*v.z+sqrt(max(0.,d*d*v.z*v.z-d*d+1.)))*v-vec3(0.,0.,d);vec3 a=abs(p);
+  if(p.z>=a.x&&p.z>=a.y)gl_FragColor=texture2D(t0,p.xy/p.z*m+.5);
+  else if(a.y>=a.x)gl_FragColor=p.y>0.?texture2D(t1,vec2(p.x,-p.z)/a.y*m+.5):texture2D(t2,vec2(p.x,p.z)/a.y*m+.5);
+  else gl_FragColor=p.x>0.?texture2D(t3,vec2(-p.z,p.y)/a.x*m+.5):texture2D(t4,vec2(p.z,p.y)/a.x*m+.5);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` })); q.frustumCulled = false; escPez.add(q); }
+/* Píxeles por unidad, curvatura y centro de la lente actual */
+function optica() {
+  const h = lienzo.clientHeight, e = suave(Math.min(1, Math.max(0, den.pez))), a = den.ang * Math.PI / 180, f0 = area.h / 2 / Math.tan(den.fov * Math.PI / 360), f1 = Math.max(area.w, area.h) / 2 / (2 * Math.tan(a / 2));
+  return { d: e, f: Math.exp(Math.log(f0) * (1 - e) + Math.log(f1) * e), cx: area.x + area.w / 2, cy: area.y + area.h / 2, h };
+}
+/* Dirección, vista desde la cámara, del punto (x, y) de la pantalla */
+function direccion(x, y, o, v) { v.set((x - o.cx) / o.f, (o.cy - y) / o.f, o.d + 1).normalize(); const t = o.d * v.z + Math.sqrt(Math.max(0, o.d * o.d * v.z * v.z - o.d * o.d + 1)); v.multiplyScalar(t); v.z -= o.d; return v.normalize(); }
+function dibujarPez() {
+  const o = optica(), w = innerWidth, dpr = rend.getPixelRatio(), usa = [true, false, false, false, false], v = new T.Vector3();
+  for (let i = 0; i <= 16; i++) for (const [x, y] of [[w * i / 16, 0], [w * i / 16, o.h], [0, o.h * i / 16], [w, o.h * i / 16]]) { direccion(x, y, o, v); const ax = Math.abs(v.x), ay = Math.abs(v.y); if (v.z >= Math.max(ax, ay) * 1.02) continue; if (ay >= ax * .97) usa[v.y > 0 ? 1 : 2] = true; if (ax >= ay * .97) usa[v.x > 0 ? 3 : 4] = true; }
+  const lado = movil() ? (dpr > 1.3 ? 1024 : 768) : 1400; camCara.position.copy(cam.position);
+  CARAS.forEach((c, i) => { if (!usa[i]) return;
+    if (!c.rt || c.rt.width !== lado) { c.rt?.dispose(); c.rt = new T.WebGLRenderTarget(lado, lado, { type: T.HalfFloatType, samples: movil() ? 2 : 4 }); uPez['t' + i].value = c.rt.texture; }
+    camCara.quaternion.copy(cam.quaternion).multiply(c.giro); camCara.updateMatrixWorld(); rend.setRenderTarget(c.rt); rend.render(esc, camCara); });
+  rend.setRenderTarget(null); uPez.c.value.set(o.cx * dpr, (o.h - o.cy) * dpr); uPez.f.value = o.f * dpr; uPez.d.value = o.d; rend.render(escPez, camPlana);
+}
+
+/* ---- caminar con doble toque ---- */
+let estoy = null; const rayoPaso = new T.Raycaster();
+const solidos = () => { const { u, k } = estoy, i = ORDEN.indexOf(k); return ORDEN.slice(Math.max(0, i - 1), i + u.niveles + 1).flatMap(o => (piezas[o] || []).flatMap(p => { const l = []; p.o.traverse(m => { if (m.isMesh && !/vidrio|cortina|planta/.test(m.material.name)) l.push(m); }); return l; })); };
+/* Índice del espacio que contiene (x, fondo), o -1 */
+function espacioEn(u, nivel, lista, x, y) {
+  const r = /-02$/.test(u.tipo); let mejor = -1, dm = 9;
+  PUNTOS[u.tipo][nivel].forEach(([px, py], i) => { if (r) px = W - px; const e = lista[i], dx = Math.abs(x - px), dy = Math.abs(y - py), dentro = e.ancho ? dx < e.ancho / 2 + .12 && dy < e.largo / 2 + .12 : dx < 1.9 && dy < 2.4, d = Math.hypot(dx, dy); if (dentro && d < dm) { dm = d; mejor = i; } }); return mejor;
+}
+const enHuella = (u, x, y, m) => huella(u).some(([a, b, c, d]) => x > a + m && x < b - m && y > c + m && y < d - m);
+/* Avanza hacia el punto tocado. Si detrás de la puerta o muro tocado hay otro espacio, devuelve { entrar }; si camina, { esp }. */
+function caminar(x, y, lista) {
+  if (!estoy || mez < .9) return null; const { u, nivel, k } = estoy, dir = new T.Vector3();
+  if (den.pez > .01) { direccion(x, y, optica(), dir); dir.z *= -1; dir.applyQuaternion(cam.quaternion); rayoPaso.set(cam.position, dir); }
+  else { pt.set(x / innerWidth * 2 - 1, 1 - y / lienzo.clientHeight * 2); rayoPaso.setFromCamera(pt, cam); dir.copy(rayoPaso.ray.direction); }
+  const meshes = solidos(); rayoPaso.far = 30; const g = rayoPaso.intersectObjects(meshes, false)[0]; if (!g) return null;
+  const plano = new T.Vector3(dir.x, 0, dir.z), largo = plano.length(); if (largo < .05) return null; plano.divideScalar(largo);
+  const suelo = g.point.y < zPiso(k) + .3, aqui = espacioEn(u, nivel, lista, den.x, -den.z); let ex = g.point.x, ez = g.point.z;
+  if (!suelo) { const cerca = espacioEn(u, nivel, lista, ex - plano.x * .2, -(ez - plano.z * .2)), mas = espacioEn(u, nivel, lista, ex + plano.x * .75, -(ez + plano.z * .75)); if (mas >= 0 && mas !== cerca && mas !== aqui) return { entrar: mas }; }
+  const destino = espacioEn(u, nivel, lista, ex - plano.x * .2, -(ez - plano.z * .2)); let d = Math.hypot(ex - den.x, ez - den.z) - (suelo ? 0 : .75); const falta = d;
+  /* no atraviesa muros ni muebles altos que estén en el camino */
+  for (const alto of [1.5, 1]) { rayoPaso.set(new T.Vector3(den.x, zPiso(k) + alto, den.z), plano); const m = rayoPaso.intersectObjects(meshes, false)[0]; if (m) d = Math.min(d, m.distance - .45); }
+  /* un mueble o un muro cierra el paso: si lo tocado está en otro espacio, se entra a ese espacio */
+  if (falta - d > .5 && destino >= 0 && destino !== aqui) return { entrar: destino };
+  while (d > .1 && !enHuella(u, den.x + plano.x * d, -(den.z + plano.z * d), .3)) d -= .1; if (d < .25) return null;
+  denM.x = den.x + plano.x * d; denM.z = den.z + plano.z * d; let gi = Math.atan2(plano.x, -plano.z); while (gi - den.gi > Math.PI) gi -= 2 * Math.PI; while (gi - den.gi < -Math.PI) gi += 2 * Math.PI; denM.gi = gi; denM.in = -.08; sucio = true;
+  const esp = espacioEn(u, nivel, lista, denM.x, -denM.z); return { esp: esp < 0 ? aqui : esp };
+}
 
 /* ---- bucle: solo dibuja cuando algo cambia ---- */
 let ant = performance.now();
+/* Si el celular no alcanza unos 35 cuadros por segundo mientras se mueve, baja la resolución un paso */
+let lentos = 0, cuenta = 0, previo = 0;
+function medir(mov, t) { const ms = t - previo; previo = t; if (!mov || !listo || !movil() || ms > 400) { cuenta = lentos = 0; return; } cuenta++; if (ms > 28) lentos++; if (cuenta < 24) return; const r = rend.getPixelRatio(); if (lentos > 14 && r > 1.05) { rend.setPixelRatio(Math.max(1, r * .82)); talla(); } cuenta = lentos = 0; }
 function cuadro(t) {
   const dt = Math.min(.05, (t - ant) / 1000); ant = t; let mov = false; const k = calmo ? 1 : 1 - Math.exp(-dt * 5.2), kd = calmo ? 1 : 1 - Math.exp(-dt * 7);
   for (const p in est) { const d = meta[p] - est[p]; if (Math.abs(d) > 1e-4) { est[p] += d * k; mov = true; } else est[p] = meta[p]; }
   for (const p in den) { const d = denM[p] - den[p]; if (Math.abs(d) > 1e-4) { den[p] += d * kd; mov = true; } else den[p] = denM[p]; }
   if (mez !== mezM) { const paso = calmo ? 1 : dt / 1.15; mez = mezM > mez ? Math.min(mezM, mez + paso) : Math.max(mezM, mez - paso * 1.3); mov = true; }
   const pl = mezM === 1 && mez > .86; if (pl !== plena) { plena = pl; animando = 1; rend.shadowMap.needsUpdate = true; tintar(); }
-  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); rend.render(esc, cam); sucio = animando || mov; }
-  requestAnimationFrame(cuadro);
+  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); den.pez > .004 && mez > .5 ? dibujarPez() : rend.render(esc, cam); sucio = animando || mov; }
+  medir(mov, t); requestAnimationFrame(cuadro);
 }
 
 /* ---- carga ---- */
@@ -196,8 +260,11 @@ const rayo = new T.Raycaster(), pt = new T.Vector2();
 function tocar(x, y) { if (!listo || !tocables || aislada || mezM) return null; pt.set(x / innerWidth * 2 - 1, 1 - y / lienzo.clientHeight * 2); cam.updateMatrixWorld(); rayo.setFromCamera(pt, cam);
   const r = rayo.intersectObjects(Object.values(cajas).filter(g => g.visible).flatMap(g => g.children.filter(c => c.isMesh && c.visible)), false)[0]; return r ? r.object.userData.id : null; }
 
+/* Índice del espacio cuyo rótulo está más cerca del punto tocado, o -1 */
+function cercano(x, y) { let mejor = -1, dm = 150; rot.forEach(([, a, b, z], i) => { v3.set(a, z, -b).project(cam); const d = Math.hypot((v3.x + 1) * innerWidth / 2 - x, (1 - v3.y) * lienzo.clientHeight / 2 - y); if (d < dm) { dm = d; mejor = i; } }); return mejor; }
+
 addEventListener('resize', talla); requestAnimationFrame(cuadro);
-window.Escena = { cargar, abrir, aislar, meta, zPiso, movil, tocar, rotularEspacios, rotularUnidades, etiquetaPiso, quitarRotulos, entrar, salir, mirar, lente, W,
+window.Escena = { cargar, abrir, aislar, meta, zPiso, movil, tocar, rotularEspacios, rotularUnidades, etiquetaPiso, quitarRotulos, entrar, salir, mirar, lente, amplia, caminar, cercano, W,
   area: a => { area = a; sucio = true; }, saltar: () => { Object.assign(est, meta); sucio = true; },
   modo: (m, t) => { tocables = t; if (modoTinte !== m) { modoTinte = m; tintar(); } }, resaltar: ids => { const a = [...(encima || [])].join(), b = (ids || []).join(); if (a !== b) { encima = new Set(ids || []); tintar(); } },
   filtro: f => { filtroVis = f; tintar(); } };

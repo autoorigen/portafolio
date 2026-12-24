@@ -27,19 +27,22 @@ function ir(n) {
   if (V.sel) V.planta = plantaDe(U[V.sel]); else if (V.planta === 'local' || V.planta === 'semi') V.sel = V.planta;
   libre = null; const u = U[V.sel], abierta = !!u; if (!abierta) V.esp = null;
   $('#elegir').className = 'explorador' + (V.planta ? ' con-planta' : '') + (abierta ? ' con-unidad' : '') + (V.esp != null ? ' dentro' : '');
-  migas(); pintarAlzado(); ficha(); barraEspacios(); $('#ficha').scrollTop = 0; escena(); if (E && E.movil() && actual === 'explorar') alExplorador();
+  document.body.classList.remove('datos'); despejar(); migas(); pintarAlzado(); ficha(); barraEspacios(); $('#ficha').scrollTop = 0; escena(); if (E && E.movil() && actual === 'explorar') alExplorador();
 }
 function alExplorador() { const e = $('#elegir'); if (Math.abs(e.getBoundingClientRect().top) > 4) scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }); }
 const abierta = () => !!V.sel;
+/* Pantalla despejada: siempre dentro de un espacio y, en el celular, también con el apartamento abierto */
+const despejada = () => !!E && actual === 'explorar' && !!V.sel && (V.esp != null || E.movil());
+function despejar() { const si = despejada(); document.documentElement.classList.toggle('despejada', si); if (si) { alExplorador(); pintarHud(); mostrarHud(); } }
 
 /* ---- cámara: ángulos en grados, alto y ancho visibles en metros ---- */
 const z = n => E ? E.zPiso(n) : 0;
 const TOMAS = E ? { calle: { az: -17, el: 1.5, alto: 41, ancho: 15, x: 3.8, y: 16.6, z: -4, noche: .22 },
-  semi: { ab: 'semi', az: -32, el: 52, alto: 17.5, ancho: 20, x: 3.8, y: z('semi'), z: -10.6, noche: .3 }, local: { ab: 'local', az: 34, el: 50, alto: 17.5, ancho: 20, x: 3.8, y: z('local'), z: -10.6, noche: .45 },
-  duplex1: { ab: 5, az: -28, el: 50, alto: 15, ancho: 17, x: 3.8, y: z(5), z: -7.2, noche: .55 }, duplex2: { ab: 6, az: 18, el: 50, alto: 15, ancho: 16, x: 3.8, y: z(6), z: -7, noche: .62 },
-  estudio: { ab: 7, az: 38, el: 48, alto: 15, ancho: 18, x: 3.8, y: z(7), z: -7.4, noche: .7 }, piso10: { ab: 10, az: -24, el: 54, alto: 15, ancho: 17, x: 3.8, y: z(10), z: -7.4, noche: .8 },
+  duplex2: { ab: 12, az: 18, el: 50, alto: 15, ancho: 16, x: 3.8, y: z(12), z: -7, noche: .3 }, duplex1: { ab: 11, az: -28, el: 50, alto: 15, ancho: 17, x: 3.8, y: z(11), z: -7.2, noche: .4 },
+  piso10: { ab: 10, az: -24, el: 54, alto: 15, ancho: 17, x: 3.8, y: z(10), z: -7.4, noche: .5 }, estudio: { ab: 7, az: 38, el: 48, alto: 15, ancho: 18, x: 3.8, y: z(7), z: -7.4, noche: .6 },
+  local: { ab: 'local', az: 34, el: 50, alto: 17.5, ancho: 20, x: 3.8, y: z('local'), z: -10.6, noche: .7 }, semi: { ab: 'semi', az: -32, el: 52, alto: 17.5, ancho: 20, x: 3.8, y: z('semi'), z: -10.6, noche: .75 },
   explorar: { az: -24, el: 9, alto: 40, ancho: 17, x: 3.8, y: 15.6, z: -6, noche: .8 } } : {};
-function areaUtil(toma) { const w = innerWidth, h = innerHeight; if (E.movil()) return toma === 'calle' ? { x: 0, y: 58, w, h: h * .6 } : { x: 0, y: toma === 'explorar' ? 104 : 58, w, h: toma === 'explorar' ? h * .62 - 170 : h * .60 - 58 };
+function areaUtil(toma) { const w = innerWidth, h = innerHeight; if (E.movil()) return toma === 'explorar' && V.esp != null ? { x: 0, y: 0, w, h } : toma === 'explorar' && V.sel ? { x: 0, y: 70, w, h: h - (U[V.sel].niveles > 1 ? 200 : 150) } : toma === 'calle' ? { x: 0, y: 58, w, h: h * .6 } : { x: 0, y: toma === 'explorar' ? 104 : 58, w, h: toma === 'explorar' ? h * .62 - 170 : h * .60 - 58 };
   if (toma === 'explorar') { const a = $('.aire').getBoundingClientRect(); return V.esp != null ? { x: a.left, y: 0, w: a.width, h } : { x: a.left, y: 66, w: a.width, h: h - 150 }; }
   const x = Math.min(w * .5, 520); return { x, y: 30, w: w - x, h: h - 50 }; }
 function apuntar(t) { for (const k of ['alto', 'ancho', 'x', 'y', 'z', 'noche']) E.meta[k] = t[k]; E.meta.az = rad(t.az); E.meta.el = rad(t.el); }
@@ -48,29 +51,29 @@ function tomaBase() {
   if (!V.planta) return TOMAS.explorar; const u = U[V.sel], y = z(kAbierta()), m = E.movil();
   if (!abierta()) return { az: -20, el: 48, alto: 14.5, ancho: 13.5, x: 3.8, y, z: -7.2, noche: .85 };
   if (u.id === 'local') return { az: m ? 24 : 52, el: 44, alto: m ? 19 : 15.5, ancho: m ? 15 : 22, x: 3.8, y, z: -10, noche: .9 }; if (u.id === 'semi') return { az: m ? -24 : -52, el: 48, alto: m ? 19 : 16, ancho: m ? 15 : 22, x: 3.8, y, z: -10.4, noche: .9 };
-  const der = u.lado === 'der', b = m ? { az: der ? 22 : -22, el: 54, alto: 14.2, ancho: 9, x: der ? 5.6 : 1.95, y, z: -7.4, noche: .9 } : { az: der ? 56 : -56, el: 46, alto: 11.6, ancho: 17.6, x: der ? 5.6 : 1.95, y, z: -7.4, noche: .9 };
-  if (u.id === '1001') Object.assign(b, m ? { x: 3.2, ancho: 11 } : { x: 3.2, az: -48, ancho: 18.5, alto: 12.5 }); if (u.id === '1002') Object.assign(b, m ? { x: 5.6, z: -9.2, alto: 12 } : { z: -9.1, ancho: 14.5 }); return b;
+  const der = u.lado === 'der', b = m ? { az: der ? 22 : -22, el: 54, alto: 14.8, ancho: 10.6, x: der ? 5.6 : 1.95, y, z: -7.4, noche: .9 } : { az: der ? 56 : -56, el: 46, alto: 11.6, ancho: 17.6, x: der ? 5.6 : 1.95, y, z: -7.4, noche: .9 };
+  if (u.id === '1001') Object.assign(b, m ? { x: 3.7, ancho: 13 } : { x: 3.2, az: -48, ancho: 18.5, alto: 12.5 }); if (u.id === '1002') Object.assign(b, m ? { x: 5.6, z: -9.2, alto: 12 } : { z: -9.1, ancho: 14.5 }); return b;
 }
 /* Pone la escena de acuerdo con el estado y la sección visible */
 function escena() {
   if (!E) return; if (actual !== 'explorar') { alDesplazar(); return; } const u = U[V.sel];
   E.area(areaUtil('explorar')); apuntar({ ...tomaBase(), ...libre }); E.abrir(V.planta ? kAbierta() : null); E.aislar(abierta() ? u : null); E.modo(V.planta ? abierta() ? 'fuera' : 'piso' : 'suave', true); E.resaltar(null);
   if (abierta() && V.esp == null) E.rotularEspacios(u, tipoDe(u), V.nivel, i => ir({ sel: u.id, nivel: V.nivel, esp: i })); else if (V.planta && !abierta()) E.rotularUnidades(enPlanta(V.planta), x => tipoDe(x).nombre, x => ir({ sel: x.id })); else E.quitarRotulos();
-  if (V.esp != null) E.entrar(u, V.nivel, V.esp); else E.salir();
+  if (V.esp != null) { E.entrar(u, V.nivel, V.esp); pista(); } else E.salir();
 }
 
-const secciones = $$('[data-toma]'), rail = $('.ascensor'), NIV = [['12', 11], ['11', 11], ['10', 10, 'piso10'], ['9', 8], ['8', 8], ['7', 7, 'estudio'], ['6', 5, 'duplex2'], ['5', 5, 'duplex1'], ['4', 4], ['3', 2], ['2', 2], ['1', 'local', 'local'], ['S', 'semi', 'semi']];
+const secciones = $$('[data-toma]'), rail = $('.ascensor'), NIV = [['12', 11, 'duplex2'], ['11', 11, 'duplex1'], ['10', 10, 'piso10'], ['9', 8], ['8', 8], ['7', 7, 'estudio'], ['6', 5], ['5', 5], ['4', 4], ['3', 2], ['2', 2], ['1', 'local', 'local'], ['S', 'semi', 'semi']];
 rail.append(...NIV.map(([t, p, toma]) => el('button', { textContent: t, title: `${tituloPlanta(p)}: ${resumenPlanta(p)}`, 'data-t': toma || '', 'aria-label': `${t === 'S' ? 'Semisótano' : 'Piso ' + t}, ${resumenPlanta(p)}`, onclick: () => { ir({ planta: p }); alExplorador(); }, onmouseenter: () => senalar(p), onmouseleave: () => senalar(null) })));
 function alDesplazar() {
   if (!E) return; const m = innerHeight * .5; let s = secciones[0]; for (const x of secciones) if (x.getBoundingClientRect().top < m) s = x;
   const t = s.dataset.toma, ex = t === 'explorar', cambio = t !== actual, r = s.getBoundingClientRect(), p = Math.max(-1, Math.min(1, (m - r.top) / r.height * 2 - 1));
-  if (cambio) { actual = t; libre = null; senalado = null; $$('.ascensor button').forEach(a => a.classList.toggle('aqui', a.dataset.t === t)); rail.classList.toggle('oculto', ex); lienzo.style.cursor = ''; }
+  if (cambio) { actual = t; despejar(); libre = null; senalado = null; $$('.ascensor button').forEach(a => a.classList.toggle('aqui', a.dataset.t === t)); rail.classList.toggle('oculto', ex); lienzo.style.cursor = ''; }
   document.body.classList.toggle('explorando', ex && r.bottom > innerHeight * .3); E.area(areaUtil(t));
   if (ex) { if (cambio) escena(); return; }
   if (cambio) { E.salir(); E.aislar(null); E.quitarRotulos(); E.resaltar(null); E.modo('nada', t === 'calle'); }
-  E.abrir(TOMAS[t].ab ?? null); const q = TOMAS[t]; apuntar(t === 'calle' ? { ...q, az: q.az + 14 * (p + 1), alto: q.alto - 5 * Math.max(0, p) } : { ...q, az: q.az + p * 9, el: q.el + p * 3 });
+  E.abrir(TOMAS[t].ab ?? null); const q = TOMAS[t]; apuntar(t === 'calle' ? { ...q, az: q.az + 14 * (p + 1), alto: q.alto - 19 * Math.max(0, p), y: q.y + 10 * Math.max(0, p), el: q.el + 16 * Math.max(0, p) } : { ...q, az: q.az + p * 9, el: q.el + p * 3 });
 }
-addEventListener('scroll', alDesplazar, { passive: true }); addEventListener('resize', () => { alDesplazar(); if (actual === 'explorar') escena(); });
+addEventListener('scroll', alDesplazar, { passive: true }); addEventListener('resize', () => { alDesplazar(); if (actual === 'explorar') { despejar(); escena(); } });
 
 /* ---- iluminar al pasar por encima ---- */
 let senalado = null; const lienzo = $('#escena');
@@ -102,12 +105,29 @@ function barraEspacios() {
   tipoDe(u).niveles.forEach((n, j) => n.espacios.forEach((e, i) => { const on = j === V.nivel && i === V.esp, b = el('button', { textContent: e.nombre.replace(/ \(.*/, ''), onclick: () => ir({ sel: u.id, nivel: j, esp: i }) }); b.setAttribute('aria-pressed', on); c.append(b); if (on) setTimeout(() => c.scrollTo({ left: b.offsetLeft - c.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }), 0); }));
 }
 
+/* ---- controles de la pantalla despejada ---- */
+let amplia = lee('amplia', true), relojHud = 0; const hud = $('#hud'), corto = e => e.nombre.replace(/ \(.*/, '');
+function mostrarHud() { hud.classList.remove('quieto'); clearTimeout(relojHud); if (V.esp != null) relojHud = setTimeout(() => { if (!hud.contains(document.activeElement) && !document.body.classList.contains('lista')) hud.classList.add('quieto'); }, 3500); }
+function pintarHud() {
+  const u = U[V.sel], t = tipoDe(u), dentro = V.esp != null; document.body.classList.remove('lista');
+  $('#hud-titulo').textContent = nombre(u) + (dentro ? ' · ' + corto(t.niveles[V.nivel].espacios[V.esp]) : ''); $('#hud-lente').hidden = !dentro; $('#hud-lente').setAttribute('aria-pressed', amplia); $('#hud-lente').textContent = amplia ? 'Vista amplia' : 'Vista normal';
+  const n = $('#hud-niveles'); n.textContent = ''; if (!dentro && t.niveles.length > 1) t.niveles.forEach((x, i) => { const b = el('button', { textContent: x.nombre, onclick: () => ir({ sel: u.id, nivel: i }) }); b.setAttribute('aria-pressed', i === V.nivel); n.append(b); });
+  const l = $('#hud-lista'); l.textContent = ''; t.niveles.forEach((x, j) => { if (t.niveles.length > 1) l.append(el('p', { textContent: x.nombre })); x.espacios.forEach((e, i) => { const b = el('button', { textContent: corto(e), onclick: () => ir({ sel: u.id, nivel: j, esp: i }) }); b.setAttribute('aria-pressed', j === V.nivel && i === V.esp); l.append(b); }); });
+  $('#hud-espacios').textContent = dentro ? 'Espacios' : 'Entrar';
+}
+function pista() { if (lee('pista', false)) return; guarda('pista', true); const p = $('#pista'); p.hidden = false; setTimeout(() => p.hidden = true, 5500); }
+const atras = () => { const u = U[V.sel], solo = V.planta === 'local' || V.planta === 'semi'; ir(V.esp != null ? { sel: V.sel, nivel: V.nivel } : u && !solo ? { planta: V.planta } : {}); };
+$('#hud-atras').onclick = atras; $('#hud-datos').onclick = () => { document.body.classList.add('datos'); $('#cerrar-datos').focus(); };
+$('#hud-espacios').onclick = () => { document.body.classList.toggle('lista'); mostrarHud(); }; $('#hud-lente').onclick = () => { amplia = !amplia; guarda('amplia', amplia); E.amplia(amplia); pintarHud(); mostrarHud(); };
+if (E) E.amplia(amplia);
+
 /* ---- ficha ---- */
 const wa = t => `https://wa.me/${G.whatsapp}?text=` + encodeURIComponent(t), waUnidad = u => wa(`Hola, vi el ${tipoDe(u).nombre.toLowerCase()} ${u.id === 'local' ? '' : u.id + ' '}de Duo 45 y quiero más información.`);
 const tarjeta = u => { const b = el('button', { className: 'tarjeta', onclick: () => ir({ sel: u.id }), onmouseenter: () => senalar(plantaDe(u), u.id), onmouseleave: () => senalar(null) }, el('strong', { textContent: nombre(u) }), el('span', { textContent: `${tipoDe(u).nombre}` }), el('em', { textContent: u.area ? areaDe(u) : 'Área por confirmar' })); return b; };
 const espacios = (u, t) => el('ul', { className: 'espacios' }, ...t.niveles[V.nivel].espacios.map((s, i) => { const b = el('button', { onclick: () => ir({ sel: u.id, nivel: V.nivel, esp: i }) }, el('span', { textContent: s.nombre }), el('span', { textContent: s.ancho ? `${s.ancho.toFixed(2).replace('.', ',')} × ${s.largo.toFixed(2).replace('.', ',')} m` : 'Entrar' })); b.setAttribute('aria-pressed', V.esp === i); return el('li', {}, b); }));
 function ficha() {
   const f = $('#ficha'); f.textContent = ''; const u = U[V.sel];
+  if (u) f.append(el('button', { id: 'cerrar-datos', textContent: 'Cerrar', onclick: () => { document.body.classList.remove('datos'); mostrarHud(); } }));
   if (!V.planta) { const vis = D.unidades.filter(pasa);
     f.append(el('h3', { textContent: filtro === 'Todos' ? '14 apartamentos y un local' : vis.length === 1 ? tipoDe(vis[0]).nombre : `${vis.length} ${(ETIQ[filtro] || filtro).toLowerCase()}`, style: 'font-size:34px' }), el('p', { textContent: 'Toca un piso del edificio para abrirlo.' }), el('p', { className: 'consultar', textContent: CONSULTAR }), el('div', { className: 'tarjetas' }, ...vis.map(tarjeta))); return; }
   if (!u) { f.append(el('h3', { textContent: tituloPlanta(V.planta), style: 'font-size:46px' }), el('p', { textContent: 'Toca un apartamento para verlo en grande.' }), el('div', { className: 'tarjetas' }, ...enPlanta(V.planta).map(tarjeta))); return; }
@@ -141,17 +161,31 @@ if (E) {
   const c = lienzo, mueve = (da, de = 0, zo = 1) => { const t = tomaBase(), b = { ...t, ...libre }; libre = { az: b.az + da, el: Math.max(2, Math.min(86, b.el + de)), alto: Math.max(t.alto * .35, Math.min(t.alto * 1.5, b.alto * zo)), ancho: Math.max(t.ancho * .35, Math.min(t.ancho * 1.5, b.ancho * zo)) }; apuntar({ ...t, ...libre }); };
   const gira = s => V.esp != null ? E.mirar(s * .7, 0) : mueve(-s * 30), acerca = f => V.esp != null ? E.lente(f) : mueve(0, 0, f);
   $('#girar-i').onclick = () => gira(-1); $('#girar-d').onclick = () => gira(1); $('#acercar').onclick = () => acerca(.8); $('#alejar').onclick = () => acerca(1.25); $('#arriba').onclick = () => ir({ sel: V.sel, nivel: V.nivel });
-  let ini = null, movio = 0; const activo = () => actual === 'explorar' || actual === 'calle';
+  let ini = null, movio = 0, dedos = new Map(), abre = 0, ultimo = null; const activo = () => actual === 'explorar' || actual === 'calle';
   const toca = e => { const id = E.tocar(e.clientX, e.clientY); return id && { id, p: plantaDe(U[id]) }; };
-  c.addEventListener('pointerdown', e => { if (!activo()) return; ini = [e.clientX, e.clientY]; movio = 0; c.setPointerCapture(e.pointerId); });
+  const separacion = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  /* Doble toque: dentro de un espacio camina; con el apartamento abierto entra al espacio más cercano */
+  function dobleToque(x, y) {
+    const lista = tipoDe(U[V.sel]).niveles[V.nivel].espacios;
+    if (V.esp == null) { const i = E.cercano(x, y); if (i >= 0) ir({ sel: V.sel, nivel: V.nivel, esp: i }); return; }
+    const r = E.caminar(x, y, lista); if (!r) return; if (r.entrar != null) ir({ sel: V.sel, nivel: V.nivel, esp: r.entrar }); else if (r.esp >= 0 && r.esp !== V.esp) { V.esp = r.esp; pintarHud(); migas(); barraEspacios(); }
+  }
+  c.addEventListener('pointerdown', e => { if (!activo()) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { abre = separacion(); movio = 99; } if (dedos.size === 1) { ini = [e.clientX, e.clientY]; movio = 0; } c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => {
-    if (ini) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; movio += Math.abs(dx) + Math.abs(dy); ini = [e.clientX, e.clientY]; if (actual !== 'explorar') return; const raton = e.pointerType === 'mouse'; if (V.esp != null) E.mirar(-dx * .0042, raton ? dy * .0032 : 0); else mueve(-dx * .35, raton ? dy * .25 : 0); return; }
+    if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.size === 2) { if (actual === 'explorar') { const s = separacion(); if (abre > 0 && s > 0) acerca(abre / s); abre = s; } return; }
+    if (ini) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; movio += Math.abs(dx) + Math.abs(dy); ini = [e.clientX, e.clientY]; if (actual !== 'explorar') return; const vertical = e.pointerType === 'mouse' || despejada(); if (V.esp != null) E.mirar(-dx * .0048, vertical ? dy * .0036 : 0); else mueve(-dx * .35, vertical ? dy * .25 : 0); return; }
     if (e.pointerType === 'mouse' && activo()) { const h = toca(e); senalar(h ? h.p : null, h && actual === 'explorar' && V.planta ? h.id : null); c.style.cursor = h ? 'pointer' : actual === 'explorar' ? 'grab' : ''; } });
-  c.addEventListener('pointerup', e => { if (ini && movio < 8) { const h = toca(e); if (h) { senalado = null; if (actual === 'explorar' && V.planta) ir({ sel: h.id }); else { ir({ planta: h.p }); alExplorador(); } } } ini = null; });
-  c.addEventListener('pointercancel', () => ini = null); c.addEventListener('pointerleave', () => { if (!ini) senalar(null); });
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || actual !== 'explorar' || !V.planta) return; const u = U[V.sel], solo = V.planta === 'local' || V.planta === 'semi'; ir(V.esp != null ? { sel: V.sel, nivel: V.nivel } : u && !solo ? { planta: V.planta } : {}); });
+  const suelta = e => { dedos.delete(e.pointerId); const resto = [...dedos.values()][0]; ini = resto ? [...resto] : null; };
+  c.addEventListener('pointerup', e => {
+    if (ini && movio < 8 && dedos.size === 1) {
+      if (V.sel && actual === 'explorar') { const t = e.timeStamp; if (ultimo && t - ultimo.t < 340 && Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) < 40) { ultimo = null; dobleToque(e.clientX, e.clientY); } else ultimo = { t, x: e.clientX, y: e.clientY }; document.body.classList.remove('lista', 'datos'); setTimeout(() => despejada() && mostrarHud(), 360); }
+      else { const h = toca(e); if (h) { senalado = null; if (actual === 'explorar' && V.planta) ir({ sel: h.id }); else { ir({ planta: h.p }); alExplorador(); } } } }
+    suelta(e); });
+  c.addEventListener('pointercancel', suelta); c.addEventListener('pointerleave', () => { if (!ini) senalar(null); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && actual === 'explorar' && V.planta) atras(); });
   const TOTAL = 3.6e6, barra = $('#carga-barra'); alDesplazar(); E.saltar();
   E.cargar(D, TODAS, n => barra.style.width = Math.min(96, n / TOTAL * 100) + '%').then(() => { $('#cargando').hidden = true; alDesplazar(); E.saltar(); if (actual === 'explorar') escena(); }).catch(e => { console.error(e); $('#carga-texto').textContent = location.protocol === 'file:' ? 'Para ver el 3D abre la demo con iniciar.sh' : 'No se pudo cargar el modelo. Recarga la página.'; });
 }
-ponerFiltro('Todos'); ir({}); guardados(); alDesplazar(); window.__duo = { ir, V };
+ponerFiltro('Todos'); ir({}); guardados(); alDesplazar(); window.__duo = { ir, V, E };
 })();
