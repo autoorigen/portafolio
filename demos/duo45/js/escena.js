@@ -27,8 +27,9 @@ const CUPOS = { carro: [[.28, 2.55, 16.4, 21.2], [2.7, 4.88, 16.4, 21.2], [5.02,
 let rend;
 try { rend = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { document.getElementById('carga-texto').textContent = 'Este navegador no puede mostrar el modelo 3D. Los datos y planos sí están abajo.'; window.Escena = null; return; }
-const movil = () => innerWidth <= 860;
-rend.setPixelRatio(Math.min(devicePixelRatio, movil() ? 1.75 : 2));
+/* movil: página en una columna (un celular acostado usa las columnas). liviano: equipo táctil, gasta menos memoria y dibujo */
+const movil = () => innerWidth < 640 || innerWidth <= 860 && innerHeight > 500, liviano = innerWidth <= 860 || matchMedia('(pointer:coarse)').matches;
+rend.setPixelRatio(Math.min(devicePixelRatio, liviano ? 1.75 : 2));
 rend.toneMapping = T.ACESFilmicToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFShadowMap; rend.shadowMap.autoUpdate = false;
 const esc = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .5, 400);
 
@@ -46,19 +47,19 @@ const domo = new T.Mesh(new T.SphereGeometry(180, 32, 20), new T.ShaderMaterial(
   #include <colorspace_fragment>
   }` })); domo.position.set(W / 2, 0, -8); esc.add(domo);
 const hemi = new T.HemisphereLight(0xffffff, 0x8a7f86, 1), sol = new T.DirectionalLight(0xffffff, 1);
-sol.position.set(-26, 44, 30); sol.target.position.set(W / 2, 12, -8); sol.castShadow = true; sol.shadow.mapSize.setScalar(movil() ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .05;
+sol.position.set(-26, 44, 30); sol.target.position.set(W / 2, 12, -8); sol.castShadow = true; sol.shadow.mapSize.setScalar(liviano ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .05;
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 110 }); esc.add(hemi, sol, sol.target);
 esc.fog = new T.Fog(0xffffff, 60, 170);
 /* luces de selección: una por lado del edificio */
 const foco = { izq: new T.PointLight(0xffffff, 0, 11, 1.6), der: new T.PointLight(0xffffff, 0, 11, 1.6) }; esc.add(foco.izq, foco.der);
 
 const C = (a, b, t) => new T.Color(a).lerp(new T.Color(b), t);
-const mats = [], cortinas = [];
+const mats = [], cortinas = [], uMinima = { value: 0 };
 function ambiente(n, d) {
   uCielo.a.value.copy(C(0x5d93e0, 0x141a35, n)); uCielo.b.value.copy(C(0xcfe2f7, 0x4a4a72, n)); uCielo.n.value = n; esc.fog.color.copy(C(0xb9d0ee, 0x34365a, n));
   hemi.color.copy(C(C(0xbfd4ff, 0x7d8cc9, n), 0xfff1df, d * .8)); hemi.groundColor.copy(C(0x9a8e95, 0x3c3444, n)); hemi.intensity = (1.05 - .62 * n) * (1 - .35 * d);
   sol.color.copy(C(0xffd9b3, 0x9fb0ff, n)); sol.intensity = 1.8 - 1.35 * n;
-  for (const m of mats) m.lightMapIntensity = (.8 +   .15 * n + .12 * d) * 2.5 * Math.PI; for (const m of cortinas) m.emissiveIntensity = .55 - .47 * d;
+  uMinima.value = .045 * d; for (const m of mats) m.lightMapIntensity = (.8 +   .15 * n + .12 * d) * 2.5 * Math.PI; for (const m of cortinas) m.emissiveIntensity = .55 - .47 * d;
 }
 
 /* ---- estado ---- */
@@ -84,12 +85,12 @@ function abrir(k) { if (abierto === k) return; abierto = k; const i = k == null 
 function aislar(u) { if (aislada === u) return; aislada = u; animando = 1; tintar(); }
 /* Decide qué piezas se ven. Dentro de un espacio el edificio está completo, para que haya techo y vista. */
 function actualizarPisos(dt) {
-  let mov = false; const i = abierto == null ? 99 : ORDEN.indexOf(abierto), u = !plena && aislada, base = u && (u.id === 'local' || u.id === 'semi' ? u.id : u.piso);
+  let mov = false; const i = abierto == null ? 99 : ORDEN.indexOf(abierto), u = !plena && aislada, iE = estoy ? ORDEN.indexOf(estoy.k) : 0, fachada = !estoy || estoy.u.id === 'local', base = u && (u.id === 'local' || u.id === 'semi' ? u.id : u.piso);
   ORDEN.forEach((o, j) => { const l = levante[o], g = grupos[o]; if (!g) return;
     const v = calmo || u ? 1 : 1 - Math.exp(-dt * (l.m ? 4.2 : 5.5)); if (Math.abs(l.m - l.y) > .01) { l.y += (l.m - l.y) * v; mov = true; } else l.y = l.m;
     g.position.y = g.userData.y + (plena ? 0 : l.y);
-    const dentroDe = u ? j <= i && j >= ORDEN.indexOf(base) : plena || !(l.m && l.y > l.m * .82); g.visible = dentroDe;
-    for (const p of piezas[o]) { if (p.capa === 'hi') p.o.position.y = p.y - .004; p.o.visible = plena || (!(p.capa === 'hi' && j === i) && (!u || u.lado === 'todo' ? !(u && p.capa === '') || o === 'semi' : p.zona === u.lado)); } });
+    const dentroDe = u ? j <= i && j >= ORDEN.indexOf(base) : plena ? fachada || j >= iE - 1 && j <= iE + estoy.u.niveles - estoy.nivel + 1 : !(l.m && l.y > l.m * .82); g.visible = dentroDe;
+    for (const p of piezas[o]) { if (p.capa === 'hi') p.o.position.y = p.y - .004; p.o.visible = plena ? fachada || (j >= iE - estoy.nivel && j < iE - estoy.nivel + estoy.u.niveles ? estoy.u.lado === 'todo' || o === 10 || p.zona !== (estoy.u.lado === 'izq' ? 'der' : 'izq') || p.capa === 'ex' : p.capa !== 'hi') : (!(p.capa === 'hi' && j === i) && (!u || u.lado === 'todo' ? !(u && p.capa === '') || o === 'semi' : p.zona === u.lado)); } });
   if (vecinos) { vecinos.visible = plena || (!u && !['semi', 'local', 2, 3].includes(abierto)); entorno.visible = plena || !u; frente.visible = plena; }
   cuposG.visible = u ? u.id === 'semi' : plena && aislada && aislada.id === 'semi'; return mov;
 }
@@ -133,41 +134,53 @@ function rotularEspacios(u, tipo, nivel, clic) {
   quitarRotulos(); const pts = PUNTOS[u.tipo][nivel], f = x => x.toFixed(2).replace('.', ','), z = zPiso(abierto) + 1;
   tipo.niveles[nivel].espacios.forEach((e, i) => { let [x, y] = pts[i]; if (/-02$/.test(u.tipo)) x = W - x; rotulo(e.nombre.replace(/ \(.*/, ''), e.ancho ? `${f(e.ancho)} × ${f(e.largo)} m` : '', x, y, z, '', () => clic(i)); });
 }
-function rotularUnidades(us, texto, clic) { quitarRotulos(); for (const u of us) { const x = u.id === '1001' ? 2.2 : u.lado === 'izq' ? 1.9 : W - 1.9, y = u.id === '1002' ? 11.6 : u.id === '1001' ? 3.6 : 7; rotulo(u.id, texto(u), x, y, zPiso(abierto) + 1.6, 'unidad', () => clic(u)); } }
+function rotularUnidades(us, texto, clic) { quitarRotulos(); for (const u of us) { const x = u.id === '1001' ? 2.2 : u.lado === 'izq' ? 1.9 : W - 1.9, y = u.id === '1002' ? 11.6 : u.id === '1001' ? 3.6 : u.lado === 'izq' ? 5 : 9; rotulo(u.id, texto(u), x, y, zPiso(abierto) + 1.6, 'unidad', () => clic(u)); } }
 function etiquetaPiso(titulo, sub, id) { quitarRotulos(); const g = cajas[id].userData; rotulo(titulo, sub, W + .3, -.3, Math.max(.6, g.z + Math.min(g.h, 5.2) / 2), 'piso'); }
 function moverRotulos() {
   const w = innerWidth, h = lienzo.clientHeight, puestos = [];
   for (const [s, x, y, z] of rot) { v3.set(x, z, -y).project(cam); let px = (v3.x + 1) * w / 2, py = (1 - v3.y) * h / 2; const bw = s.offsetWidth / 2 + 2, bh = s.offsetHeight / 2 + 2;
     if (s.className === 'piso') { px = Math.min(px + bw + 14, w - bw - 6); s.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; s.style.visibility = 'visible'; continue; }
+    if (s.classList.contains('unidad')) { /* los dos apartamentos de un piso siempre muestran su letrero */ px = Math.max(area.x + bw, Math.min(area.x + area.w - bw, px)); py = Math.max(area.y + bh, py); const q = puestos[0]; if (q && Math.abs(q[0] - px) < q[2] + bw && Math.abs(q[1] - py) < q[3] + bh) { py = q[1] - q[3] - bh - 1; if (py < area.y + 1) { py = q[1]; px = q[0] + q[2] + bw + 1; } } }
     s.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; const choca = puestos.some(p => Math.abs(p[0] - px) < p[2] + bw && Math.abs(p[1] - py) < p[3] + bh), dentroA = px - bw > area.x - 4 && px + bw < area.x + area.w + 4 && py > area.y;
     const v = !animando && abierto != null && mez < .02 && dentroA && !choca; s.style.visibility = v ? 'visible' : 'hidden'; if (v) puestos.push([px, py, bw, bh]); }
 }
 
 /* ---- entrar a un espacio ---- */
+const telon = document.getElementById('velo'); /* fundido corto: al cambiar de espacio no se atraviesan muros */
+function velo() { telon.classList.remove('pasa'); void telon.offsetWidth; telon.classList.add('pasa'); }
 function entrar(u, nivel, i) {
   const p = OJOS[u.tipo][nivel][i], k = u.id === 'local' || u.id === 'semi' ? u.id : u.piso + nivel, z = zPiso(k), r = /-02$/.test(u.tipo), X = x => r ? W - x : x;
   denM.x = X(p[0]); denM.z = -p[1]; denM.y = z + p[2]; const dx = X(p[3]) - X(p[0]), dy = p[4] - p[1], dz = p[5] - p[2]; let g = Math.atan2(dx, dy); if (mezM) { while (g - den.gi > Math.PI) g -= 2 * Math.PI; while (g - den.gi < -Math.PI) g += 2 * Math.PI; }
-  denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; denM.ang = 74; denM.pez = ojoPez ? 1 : 0; estoy = { u, nivel, k }; if (!mezM || calmo) Object.assign(den, denM); mezM = 1; sucio = true;
+  ruta = null; if (mezM && !calmo) velo(); denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; denM.ang = 74; denM.pez = ojoPez ? 1 : 0; estoy = { u, nivel, k }; Object.assign(den, denM); mezM = 1; animando = 1; sucio = true;
 }
-const salir = () => { if (mezM) { mezM = 0; denM.pez = 0; estoy = null; sucio = true; } };
-const mirar = (dg, di) => { denM.gi += dg; denM.in = Math.max(-1.1, Math.min(1.1, denM.in + di)); sucio = true; }, lente = f => { denM.fov = Math.max(38, Math.min(86, denM.fov * f)); denM.ang = Math.max(46, Math.min(80, denM.ang * (1 + (f - 1) * .6))); sucio = true; };
+const salir = () => { if (mezM) { mezM = 0; denM.pez = 0; estoy = ruta = null; sucio = true; } };
+const mirar = (dg, di) => { if (ruta) ruta.gira = false; denM.gi += dg; denM.in = Math.max(-1.1, Math.min(1.1, denM.in + di)); sucio = true; }, lente = f => { denM.fov = Math.max(38, Math.min(86, denM.fov * f)); denM.ang = Math.max(46, Math.min(80, denM.ang * (1 + (f - 1) * .6))); sucio = true; };
 const amplia = si => { ojoPez = si; if (mezM) denM.pez = si ? 1 : 0; sucio = true; };
 
 /* ---- lente ojo de pescado ----
    Se dibujan solo las caras de 90° que la pantalla necesita (en un celular vertical: frente, arriba y abajo) y un
    sombreador las une. d = 0 es una lente normal y d = 1 una estereográfica, por eso el paso entre las dos es continuo. */
-const MARGEN = 46 * Math.PI / 180, CARAS = [[0, 0], [Math.PI / 2, 0], [-Math.PI / 2, 0], [0, -Math.PI / 2], [0, Math.PI / 2]].map(([x, y]) => ({ giro: new T.Quaternion().setFromEuler(new T.Euler(x, y, 0)), rt: null }));
-const camCara = new T.PerspectiveCamera(92, 1, .05, 400), camPlana = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), escPez = new T.Scene();
-const uPez = { c: { value: new T.Vector2() }, f: { value: 1 }, d: { value: 0 }, m: { value: .5 / Math.tan(MARGEN) }, t0: { value: null }, t1: { value: null }, t2: { value: null }, t3: { value: null }, t4: { value: null } };
+const MARGEN = 46 * Math.PI / 180, CARAS = [[0, 0], [Math.PI / 2, 0], [-Math.PI / 2, 0], [0, -Math.PI / 2], [0, Math.PI / 2]].map(([x, y]) => new T.Quaternion().setFromEuler(new T.Euler(x, y, 0)));
+const camCara = new T.PerspectiveCamera(92, 1, .05, 400), camPlana = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), escPez = new T.Scene(); let rtCara = null, pezSirve = true;
+const uPez = { c: { value: new T.Vector2() }, f: { value: 1 }, d: { value: 0 }, m: { value: .5 / Math.tan(MARGEN) }, cara: { value: 0 }, t: { value: null } };
 { const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uPez, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform vec2 c;uniform float f,d,m;uniform sampler2D t0,t1,t2,t3,t4;
-  void main(){vec3 v=normalize(vec3((gl_FragCoord.xy-c)/f,d+1.));vec3 p=(d*v.z+sqrt(max(0.,d*d*v.z*v.z-d*d+1.)))*v-vec3(0.,0.,d);vec3 a=abs(p);
-  if(p.z>=a.x&&p.z>=a.y)gl_FragColor=texture2D(t0,p.xy/p.z*m+.5);
-  else if(a.y>=a.x)gl_FragColor=p.y>0.?texture2D(t1,vec2(p.x,-p.z)/a.y*m+.5):texture2D(t2,vec2(p.x,p.z)/a.y*m+.5);
-  else gl_FragColor=p.x>0.?texture2D(t3,vec2(-p.z,p.y)/a.x*m+.5):texture2D(t4,vec2(p.z,p.y)/a.x*m+.5);
+  fragmentShader: `uniform vec2 c;uniform float f,d,m;uniform int cara;uniform sampler2D t;
+  void main(){vec3 v=normalize(vec3((gl_FragCoord.xy-c)/f,d+1.));vec3 p=(d*v.z+sqrt(max(0.,d*d*v.z*v.z-d*d+1.)))*v-vec3(0.,0.,d);vec3 a=abs(p);int k;vec2 u;
+  if(p.z>=a.x&&p.z>=a.y){k=0;u=p.xy/p.z;}
+  else if(a.y>=a.x){if(p.y>0.){k=1;u=vec2(p.x,-p.z)/a.y;}else{k=2;u=vec2(p.x,p.z)/a.y;}}
+  else if(p.x>0.){k=3;u=vec2(-p.z,p.y)/a.x;}else{k=4;u=vec2(p.z,p.y)/a.x;}
+  if(k!=cara)discard;gl_FragColor=texture2D(t,u*m+.5);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   }` })); q.frustumCulled = false; escPez.add(q); }
+/* Textura donde se dibuja cada cara. Es una sola para gastar poca memoria. Si el equipo no la admite, prueba una más simple */
+function texturaCara(lado) {
+  if (rtCara && rtCara.width === lado) return true; rtCara?.dispose(); const gl = rend.getContext();
+  for (const [type, samples] of [[T.HalfFloatType, liviano ? 2 : 4], [T.HalfFloatType, 0]]) {
+    rtCara = new T.WebGLRenderTarget(lado, lado, { type, samples }); rend.setRenderTarget(rtCara); const bien = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; rend.setRenderTarget(null);
+    if (bien) { uPez.t.value = rtCara.texture; return true; } rtCara.dispose(); }
+  rtCara = null; return pezSirve = false;
+}
 /* Píxeles por unidad, curvatura y centro de la lente actual */
 function optica() {
   const h = lienzo.clientHeight, e = suave(Math.min(1, Math.max(0, den.pez))), a = den.ang * Math.PI / 180, f0 = area.h / 2 / Math.tan(den.fov * Math.PI / 360), f1 = Math.max(area.w, area.h) / 2 / (2 * Math.tan(a / 2));
@@ -178,58 +191,91 @@ function direccion(x, y, o, v) { v.set((x - o.cx) / o.f, (o.cy - y) / o.f, o.d +
 function dibujarPez() {
   const o = optica(), w = innerWidth, dpr = rend.getPixelRatio(), usa = [true, false, false, false, false], v = new T.Vector3();
   for (let i = 0; i <= 16; i++) for (const [x, y] of [[w * i / 16, 0], [w * i / 16, o.h], [0, o.h * i / 16], [w, o.h * i / 16]]) { direccion(x, y, o, v); const ax = Math.abs(v.x), ay = Math.abs(v.y); if (v.z >= Math.max(ax, ay) * 1.02) continue; if (ay >= ax * .97) usa[v.y > 0 ? 1 : 2] = true; if (ax >= ay * .97) usa[v.x > 0 ? 3 : 4] = true; }
-  const lado = movil() ? (dpr > 1.3 ? 1024 : 768) : 1400; camCara.position.copy(cam.position);
-  CARAS.forEach((c, i) => { if (!usa[i]) return;
-    if (!c.rt || c.rt.width !== lado) { c.rt?.dispose(); c.rt = new T.WebGLRenderTarget(lado, lado, { type: T.HalfFloatType, samples: movil() ? 2 : 4 }); uPez['t' + i].value = c.rt.texture; }
-    camCara.quaternion.copy(cam.quaternion).multiply(c.giro); camCara.updateMatrixWorld(); rend.setRenderTarget(c.rt); rend.render(esc, camCara); });
-  rend.setRenderTarget(null); uPez.c.value.set(o.cx * dpr, (o.h - o.cy) * dpr); uPez.f.value = o.f * dpr; uPez.d.value = o.d; rend.render(escPez, camPlana);
+  const lado = liviano ? (dpr > 1.3 ? 1024 : 768) : 1400; if (!texturaCara(lado)) { rend.render(esc, cam); return; }
+  camCara.position.copy(cam.position); uPez.c.value.set(o.cx * dpr, (o.h - o.cy) * dpr); uPez.f.value = o.f * dpr; uPez.d.value = o.d; let primera = true;
+  CARAS.forEach((giro, i) => { if (!usa[i]) return; camCara.quaternion.copy(cam.quaternion).multiply(giro); camCara.updateMatrixWorld();
+    rend.setRenderTarget(rtCara); rend.render(esc, camCara); rend.setRenderTarget(null); uPez.cara.value = i; rend.autoClear = primera; rend.render(escPez, camPlana); rend.autoClear = true; primera = false; });
 }
 
 /* ---- caminar con doble toque ---- */
-let estoy = null; const rayoPaso = new T.Raycaster();
+let estoy = null, ruta = null; const rayoPaso = new T.Raycaster();
 const solidos = () => { const { u, k } = estoy, i = ORDEN.indexOf(k); return ORDEN.slice(Math.max(0, i - 1), i + u.niveles + 1).flatMap(o => (piezas[o] || []).flatMap(p => { const l = []; p.o.traverse(m => { if (m.isMesh && !/vidrio|cortina|planta/.test(m.material.name)) l.push(m); }); return l; })); };
-/* Índice del espacio que contiene (x, fondo), o -1 */
+/* Índice del espacio donde está (x, fondo). Un pasillo cuenta como el espacio más cercano */
 function espacioEn(u, nivel, lista, x, y) {
-  const r = /-02$/.test(u.tipo); let mejor = -1, dm = 9;
-  PUNTOS[u.tipo][nivel].forEach(([px, py], i) => { if (r) px = W - px; const e = lista[i], dx = Math.abs(x - px), dy = Math.abs(y - py), dentro = e.ancho ? dx < e.ancho / 2 + .12 && dy < e.largo / 2 + .12 : dx < 1.9 && dy < 2.4, d = Math.hypot(dx, dy); if (dentro && d < dm) { dm = d; mejor = i; } }); return mejor;
+  const r = /-02$/.test(u.tipo); let mejor = 0, dm = 1e9;
+  PUNTOS[u.tipo][nivel].forEach(([px, py], i) => { const e = lista[i]; if (!e) return; if (r) px = W - px; const dx = Math.abs(x - px), dy = Math.abs(y - py), d = Math.hypot(Math.max(0, dx - (e.ancho || 3) / 2), Math.max(0, dy - (e.largo || 3.6) / 2)) + Math.hypot(dx, dy) * .02; if (d < dm) { dm = d; mejor = i; } }); return mejor;
 }
-const enHuella = (u, x, y, m) => huella(u).some(([a, b, c, d]) => x > a + m && x < b - m && y > c + m && y < d - m);
-/* Avanza hacia el punto tocado. Si detrás de la puerta o muro tocado hay otro espacio, devuelve { entrar }; si camina, { esp }. */
-function caminar(x, y, lista) {
-  if (!estoy || mez < .9) return null; const { u, nivel, k } = estoy, dir = new T.Vector3();
-  if (den.pez > .01) { direccion(x, y, optica(), dir); dir.z *= -1; dir.applyQuaternion(cam.quaternion); rayoPaso.set(cam.position, dir); }
+const enHuella = (u, x, y, m) => huella(u).some(([a, b, c, d]) => x > a + m && x < b - m && y > c + m && y < d - m) || u.id === '1001' && x > 1 && x < 6.5 && y > .2 && y < 4.2;
+/* Mapa de paso de la unidad: 0 libre, 1 sobre un mueble bajo, 2 muro. Sale de pasos.js */
+const mapas = {}, MP = window.DUO_PASOS;
+function mapa(u, nivel) {
+  const c = u.id + nivel; if (mapas[c]) return mapas[c]; const t = MP.g[u.tipo][nivel], g = new Uint8Array(MP.nx * MP.ny); let n = 0;
+  for (const [, l, k] of t.matchAll(/([ABC])([0-9a-z]+)/g)) { const fin = n + parseInt(k, 36); g.fill(l === 'A' ? 0 : l === 'B' ? 1 : 2, n, fin); n = fin; }
+  for (let i = 0; i < g.length; i++) if (!enHuella(u, i % MP.nx * MP.p, Math.floor(i / MP.nx) * MP.p + MP.y0, .2)) g[i] = 2; return mapas[c] = g;
+}
+/* Camino más corto desde (x0, y0) hasta la celda libre más próxima a (x1, y1). Rodea muros y evita muebles */
+function trazar(g, x0, y0, x1, y1) {
+  const { nx, ny, p } = MP, cel = (x, y) => [Math.round(x / p), Math.round((y - MP.y0) / p)], [a, b] = cel(x0, y0); let ini = -1, dm = 1e9;
+  for (let j = Math.max(0, b - 7); j <= Math.min(ny - 1, b + 7); j++) for (let i = Math.max(0, a - 7); i <= Math.min(nx - 1, a + 7); i++) { const d = (i - a) ** 2 + (j - b) ** 2; if (g[j * nx + i] < 2 && d < dm) { dm = d; ini = j * nx + i; } }
+  if (ini < 0) return null; const costo = new Float32Array(g.length).fill(1e9), de = new Int32Array(g.length).fill(-1), cubos = [[ini]]; costo[ini] = 0;
+  for (let c = 0; c < cubos.length; c++) for (const n of cubos[c] || []) { if (Math.round(costo[n] * 2) < c) continue; const i = n % nx, j = (n - i) / nx;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = i + dx, s = j + dy, m = s * nx + q; if (!dx && !dy || q < 0 || s < 0 || q >= nx || s >= ny || g[m] === 2 || g[j * nx + q] === 2 || g[s * nx + i] === 2) continue;
+      const v = costo[n] + (dx && dy ? 1.5 : 1) * (g[m] ? 6 : 1); if (v < costo[m]) { costo[m] = v; de[m] = n; (cubos[Math.round(v * 2)] ??= []).push(m); } } }
+  let fin = -1; dm = 1e9; for (let n = 0; n < g.length; n++) if (!g[n] && costo[n] < 1e9) { const d = Math.hypot(n % nx * p - x1, Math.floor(n / nx) * p + MP.y0 - y1); if (d < dm) { dm = d; fin = n; } }
+  if (fin < 0) return null; const l = []; for (let n = fin; n >= 0; n = de[n]) l.push([n % nx * p, Math.floor(n / nx) * p + MP.y0]); l.reverse();
+  /* quita los quiebres que sobran sin volver a pasar por un muro ni por más muebles */
+  const val = q => g[cel(...q)[1] * nx + cel(...q)[0]], recto = (i, k) => { let s = 0; for (let m = i; m <= k; m++) s = Math.max(s, val(l[m])); const n = Math.ceil(Math.hypot(l[k][0] - l[i][0], l[k][1] - l[i][1]) / (p / 2)); for (let m = 1; m < n; m++) if (val([l[i][0] + (l[k][0] - l[i][0]) * m / n, l[i][1] + (l[k][1] - l[i][1]) * m / n]) > s) return false; return true; };
+  const r = [[x0, y0]]; for (let i = 0; i < l.length - 1;) { let k = l.length - 1; while (k > i + 1 && !recto(i, k)) k--; r.push(l[k]); i = k; } return { puntos: r, falta: dm };
+}
+/* Lleva a la persona hacia lo que tocó. Devuelve { esp } si camina o { nivel, entrar } si hay que pasar a otro lugar */
+function caminar(x, y, tipo) {
+  if (!estoy || mez < .9) return null; const { u, nivel, k } = estoy, z0 = zPiso(k), dir = new T.Vector3(); if (u.id === 'local' && den.z > .5) return { nivel, entrar: 2 };
+  if (den.pez > .01 && pezSirve) { direccion(x, y, optica(), dir); dir.z *= -1; dir.applyQuaternion(cam.quaternion); rayoPaso.set(cam.position, dir); }
   else { pt.set(x / innerWidth * 2 - 1, 1 - y / lienzo.clientHeight * 2); rayoPaso.setFromCamera(pt, cam); dir.copy(rayoPaso.ray.direction); }
-  const meshes = solidos(); rayoPaso.far = 30; const g = rayoPaso.intersectObjects(meshes, false)[0]; if (!g) return null;
-  const plano = new T.Vector3(dir.x, 0, dir.z), largo = plano.length(); if (largo < .05) return null; plano.divideScalar(largo);
-  const suelo = g.point.y < zPiso(k) + .3, aqui = espacioEn(u, nivel, lista, den.x, -den.z); let ex = g.point.x, ez = g.point.z;
-  if (!suelo) { const cerca = espacioEn(u, nivel, lista, ex - plano.x * .2, -(ez - plano.z * .2)), mas = espacioEn(u, nivel, lista, ex + plano.x * .75, -(ez + plano.z * .75)); if (mas >= 0 && mas !== cerca && mas !== aqui) return { entrar: mas }; }
-  const destino = espacioEn(u, nivel, lista, ex - plano.x * .2, -(ez - plano.z * .2)); let d = Math.hypot(ex - den.x, ez - den.z) - (suelo ? 0 : .75); const falta = d;
-  /* no atraviesa muros ni muebles altos que estén en el camino */
-  for (const alto of [1.5, 1]) { rayoPaso.set(new T.Vector3(den.x, zPiso(k) + alto, den.z), plano); const m = rayoPaso.intersectObjects(meshes, false)[0]; if (m) d = Math.min(d, m.distance - .45); }
-  /* un mueble o un muro cierra el paso: si lo tocado está en otro espacio, se entra a ese espacio */
-  if (falta - d > .5 && destino >= 0 && destino !== aqui) return { entrar: destino };
-  while (d > .1 && !enHuella(u, den.x + plano.x * d, -(den.z + plano.z * d), .3)) d -= .1; if (d < .25) return null;
-  denM.x = den.x + plano.x * d; denM.z = den.z + plano.z * d; let gi = Math.atan2(plano.x, -plano.z); while (gi - den.gi > Math.PI) gi -= 2 * Math.PI; while (gi - den.gi < -Math.PI) gi += 2 * Math.PI; denM.gi = gi; denM.in = -.08; sucio = true;
-  const esp = espacioEn(u, nivel, lista, denM.x, -denM.z); return { esp: esp < 0 ? aqui : esp };
+  rayoPaso.far = 30; const g = rayoPaso.intersectObjects(solidos(), false)[0], largo = Math.hypot(dir.x, dir.z); let ex, ey;
+  if (g) { ex = g.point.x; ey = -g.point.z; const alto = g.point.y - z0;
+    /* dúplex: la escalera o el balcón del estudio llevan arriba, y lo que se ve abajo lleva abajo */
+    if (u.niveles > 1 && nivel === 0 && ey > 1.8 && (g.object.material.name === 'verde' && ey < 8.5 || alto > 2.45 && alto < 4.2 && ey > 4.8)) return { nivel: 1, entrar: ey < 8.2 ? 3 : espacioEn(u, 1, tipo.niveles[1].espacios, ex, ey) };
+    if (nivel === 1 && alto < -.35) return { nivel: 0, entrar: espacioEn(u, 0, tipo.niveles[0].espacios, ex, ey) }; }
+  if (!g || g.point.y > z0 + 2.2) { if (largo < .2) return null; const d = Math.min(2.5, g ? Math.max(.6, Math.hypot(ex - den.x, -ey - den.z)) : 2.5); ex = den.x + dir.x / largo * d; ey = -den.z - dir.z / largo * d; }
+  const lista = tipo.niveles[nivel].espacios, aqui = espacioEn(u, nivel, lista, den.x, -den.z), alla = espacioEn(u, nivel, lista, ex, ey), t = trazar(mapa(u, nivel), den.x, -den.z, ex, ey);
+  if (!t || t.falta > 1.6 && alla !== aqui) return { nivel, entrar: alla };
+  let l = 0; const tramos = []; for (let i = 1; i < t.puntos.length; i++) { const a = t.puntos[i - 1], b = t.puntos[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > 1e-3) tramos.push({ a, b, de: l, d }); l += d; }
+  const f = t.puntos[t.puntos.length - 1], vista = Math.hypot(ex - f[0], ey - f[1]) > .3 ? [ex, ey] : null;
+  ruta = { tramos, l, s: 0, t: 0, dura: Math.min(3, .45 + l / 2.4), gira: true, vista }; denM.in = -.08; sucio = true; if (calmo) avanzar(9);
+  return { esp: espacioEn(u, nivel, lista, f[0], f[1]) };
+}
+const enRuta = s => { const q = ruta.tramos.find(q => s <= q.de + q.d) || ruta.tramos[ruta.tramos.length - 1]; if (!q) return null; const r = Math.max(0, Math.min(1, (s - q.de) / q.d)); return [q.a[0] + (q.b[0] - q.a[0]) * r, q.a[1] + (q.b[1] - q.a[1]) * r]; };
+function avanzar(dt) {
+  ruta.t = Math.min(1, ruta.t + dt / ruta.dura); ruta.s = ruta.l * suave(ruta.t); const q = enRuta(ruta.s), fin = ruta.t >= 1; if (q) { den.x = denM.x = q[0]; den.z = denM.z = -q[1]; }
+  if (ruta.gira) { const o = ruta.vista && (fin || ruta.l - ruta.s < .5) ? ruta.vista : enRuta(Math.min(ruta.l, ruta.s + .9)); if (o) { const dx = o[0] - den.x, dy = o[1] + den.z; if (Math.hypot(dx, dy) > .15) { let gi = Math.atan2(dx, dy); while (gi - den.gi > Math.PI) gi -= 2 * Math.PI; while (gi - den.gi < -Math.PI) gi += 2 * Math.PI; denM.gi = gi; } } }
+  if (fin) ruta = null;
 }
 
 /* ---- bucle: solo dibuja cuando algo cambia ---- */
-let ant = performance.now();
+let ant = performance.now(), perdido = false;
+/* El celular puede quitarle la memoria gráfica a la página. Se recupera sola en vez de quedar congelada */
+lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); perdido = true; });
+lienzo.addEventListener('webglcontextrestored', () => { perdido = false; rtCara = null; rend.shadowMap.needsUpdate = true; sucio = true; });
+addEventListener('pageshow', () => sucio = true); document.addEventListener('visibilitychange', () => sucio = true);
 /* Si el celular no alcanza unos 35 cuadros por segundo mientras se mueve, baja la resolución un paso */
 let lentos = 0, cuenta = 0, previo = 0;
-function medir(mov, t) { const ms = t - previo; previo = t; if (!mov || !listo || !movil() || ms > 400) { cuenta = lentos = 0; return; } cuenta++; if (ms > 28) lentos++; if (cuenta < 24) return; const r = rend.getPixelRatio(); if (lentos > 14 && r > 1.05) { rend.setPixelRatio(Math.max(1, r * .82)); talla(); } cuenta = lentos = 0; }
+function medir(mov, t) { const ms = t - previo; previo = t; if (!mov || !listo || !liviano || ms > 400) { cuenta = lentos = 0; return; } cuenta++; if (ms > 28) lentos++; if (cuenta < 24) return; const r = rend.getPixelRatio(); if (lentos > 14 && r > 1.05) { rend.setPixelRatio(Math.max(1, r * .82)); talla(); } cuenta = lentos = 0; }
 function cuadro(t) {
+  requestAnimationFrame(cuadro); if (perdido) return; /* va primero: un error en un cuadro no detiene la escena */
   const dt = Math.min(.05, (t - ant) / 1000); ant = t; let mov = false; const k = calmo ? 1 : 1 - Math.exp(-dt * 5.2), kd = calmo ? 1 : 1 - Math.exp(-dt * 7);
   for (const p in est) { const d = meta[p] - est[p]; if (Math.abs(d) > 1e-4) { est[p] += d * k; mov = true; } else est[p] = meta[p]; }
+  if (ruta) { avanzar(dt); mov = true; }
   for (const p in den) { const d = denM[p] - den[p]; if (Math.abs(d) > 1e-4) { den[p] += d * kd; mov = true; } else den[p] = denM[p]; }
   if (mez !== mezM) { const paso = calmo ? 1 : dt / 1.15; mez = mezM > mez ? Math.min(mezM, mez + paso) : Math.max(mezM, mez - paso * 1.3); mov = true; }
   const pl = mezM === 1 && mez > .86; if (pl !== plena) { plena = pl; animando = 1; rend.shadowMap.needsUpdate = true; tintar(); }
-  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); den.pez > .004 && mez > .5 ? dibujarPez() : rend.render(esc, cam); sucio = animando || mov; }
-  medir(mov, t); requestAnimationFrame(cuadro);
+  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era && !animando) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); den.pez > .004 && mez > .5 && pezSirve ? dibujarPez() : rend.render(esc, cam); sucio = animando || mov; }
+  medir(mov, t);
 }
 
 /* ---- carga ---- */
-function textura(url) { return new Promise((ok, no) => new T.TextureLoader().load(url, x => { x.flipY = false; x.colorSpace = T.SRGBColorSpace; x.channel = 1; x.anisotropy = 8; ok(x); }, undefined, no)); }
+/* Una textura que falla se pide dos veces más. Si tampoco llega, el modelo se muestra sin ella */
+function textura(url, n = 0) { return new Promise((ok, no) => new T.TextureLoader().load(url, x => { x.flipY = false; x.colorSpace = T.SRGBColorSpace; x.channel = 1; x.anisotropy = 8; ok(x); }, undefined, no)).catch(() => n < 2 ? new Promise(r => setTimeout(r, 500 * (n + 1))).then(() => textura(url, n + 1)) : null); }
 /* Descarga el .glb; si el sitio no lo entrega, usa la copia en .js */
 async function modelo(cg, progreso) {
   let buf;
@@ -244,7 +290,9 @@ async function cargar(datos, unidades, progreso) {
   const luz = Object.fromEntries(tipos.map((n, i) => [n, luces[i]])), memo = {}, clave = { semisotano: 'semi', local: 'local', cubierta: 'cubierta' };
   g.scene.traverse(o => { if (!o.isMesh) return; let p = o; while (p.parent && p.parent !== g.scene) p = p.parent; const tipo = p.userData.tipo, n = o.material.name, id = tipo + '|' + n + '|' + !!o.geometry.attributes.uv1;
     if (!memo[id]) { const m = memo[id] = o.material.clone(); if (m.map) m.map.anisotropy = 8;
-      if (luz[tipo] && o.geometry.attributes.uv1) { m.lightMap = luz[tipo]; mats.push(m); }
+      if (luz[tipo] && o.geometry.attributes.uv1) { m.lightMap = luz[tipo]; mats.push(m);
+        /* unos rincones quedaron sin luz calculada (techo del baño alto de los dúplex, baño del 1002): por dentro llevan una luz mínima */
+        m.onBeforeCompile = s => { s.uniforms.minima = uMinima; s.fragmentShader = 'uniform float minima;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', T.ShaderChunk.lights_fragment_maps.replace('lightMapTexel.rgb', '(lightMapTexel.rgb + vec3(1.25, .98, .66) * max(0., minima - dot(lightMapTexel.rgb, vec3(.333))))')); }; }
       if (n === 'vidrio') { m.transparent = true; m.opacity = .11; m.depthWrite = false; m.color.set(0x9fc0e8); m.roughness = .05; }
       if (n === 'cortina') { m.emissive.set(0xffb95e); m.emissiveIntensity = .55; m.side = T.DoubleSide; cortinas.push(m); }
       if (n === 'lampara') { m.emissive.set(0xffc27a); m.emissiveIntensity = 2.2; m.toneMapped = true; }

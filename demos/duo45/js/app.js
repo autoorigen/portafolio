@@ -73,7 +73,7 @@ function alDesplazar() {
   if (cambio) { E.salir(); E.aislar(null); E.quitarRotulos(); E.resaltar(null); E.modo('nada', t === 'calle'); }
   E.abrir(TOMAS[t].ab ?? null); const q = TOMAS[t]; apuntar(t === 'calle' ? { ...q, az: q.az + 14 * (p + 1), alto: q.alto - 19 * Math.max(0, p), y: q.y + 10 * Math.max(0, p), el: q.el + 16 * Math.max(0, p) } : { ...q, az: q.az + p * 9, el: q.el + p * 3 });
 }
-addEventListener('scroll', alDesplazar, { passive: true }); addEventListener('resize', () => { alDesplazar(); if (actual === 'explorar') { despejar(); escena(); } });
+addEventListener('scroll', alDesplazar, { passive: true }); addEventListener('resize', () => { alDesplazar(); if (actual !== 'explorar') return; despejar(); if (V.esp != null) E.area(areaUtil('explorar')); else escena(); }); // dentro de un espacio no devuelve a la entrada
 
 /* ---- iluminar al pasar por encima ---- */
 let senalado = null; const lienzo = $('#escena');
@@ -161,24 +161,23 @@ if (E) {
   const c = lienzo, mueve = (da, de = 0, zo = 1) => { const t = tomaBase(), b = { ...t, ...libre }; libre = { az: b.az + da, el: Math.max(2, Math.min(86, b.el + de)), alto: Math.max(t.alto * .35, Math.min(t.alto * 1.5, b.alto * zo)), ancho: Math.max(t.ancho * .35, Math.min(t.ancho * 1.5, b.ancho * zo)) }; apuntar({ ...t, ...libre }); };
   const gira = s => V.esp != null ? E.mirar(s * .7, 0) : mueve(-s * 30), acerca = f => V.esp != null ? E.lente(f) : mueve(0, 0, f);
   $('#girar-i').onclick = () => gira(-1); $('#girar-d').onclick = () => gira(1); $('#acercar').onclick = () => acerca(.8); $('#alejar').onclick = () => acerca(1.25); $('#arriba').onclick = () => ir({ sel: V.sel, nivel: V.nivel });
-  let ini = null, movio = 0, dedos = new Map(), abre = 0, ultimo = null; const activo = () => actual === 'explorar' || actual === 'calle';
+  let ini = null, toque = [0, 0], movio = 0, dedos = new Map(), abre = 0, ultimo = null; const activo = () => actual === 'explorar' || actual === 'calle';
   const toca = e => { const id = E.tocar(e.clientX, e.clientY); return id && { id, p: plantaDe(U[id]) }; };
   const separacion = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   /* Doble toque: dentro de un espacio camina; con el apartamento abierto entra al espacio más cercano */
   function dobleToque(x, y) {
-    const lista = tipoDe(U[V.sel]).niveles[V.nivel].espacios;
     if (V.esp == null) { const i = E.cercano(x, y); if (i >= 0) ir({ sel: V.sel, nivel: V.nivel, esp: i }); return; }
-    const r = E.caminar(x, y, lista); if (!r) return; if (r.entrar != null) ir({ sel: V.sel, nivel: V.nivel, esp: r.entrar }); else if (r.esp >= 0 && r.esp !== V.esp) { V.esp = r.esp; pintarHud(); migas(); barraEspacios(); }
+    const r = E.caminar(x, y, tipoDe(U[V.sel])); if (!r) return; if (r.entrar != null) ir({ sel: V.sel, nivel: r.nivel, esp: r.entrar }); else if (r.esp !== V.esp) { V.esp = r.esp; pintarHud(); migas(); barraEspacios(); }
   }
-  c.addEventListener('pointerdown', e => { if (!activo()) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { abre = separacion(); movio = 99; } if (dedos.size === 1) { ini = [e.clientX, e.clientY]; movio = 0; } c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointerdown', e => { if (!activo()) return; if (e.isPrimary) dedos.clear(); /* un dedo que quedó a medias no bloquea los toques */ dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { abre = separacion(); movio = 99; } if (dedos.size === 1) { ini = [e.clientX, e.clientY]; toque = [...ini]; movio = 0; } c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => {
     if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
     if (dedos.size === 2) { if (actual === 'explorar') { const s = separacion(); if (abre > 0 && s > 0) acerca(abre / s); abre = s; } return; }
-    if (ini) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; movio += Math.abs(dx) + Math.abs(dy); ini = [e.clientX, e.clientY]; if (actual !== 'explorar') return; const vertical = e.pointerType === 'mouse' || despejada(); if (V.esp != null) E.mirar(-dx * .0048, vertical ? dy * .0036 : 0); else mueve(-dx * .35, vertical ? dy * .25 : 0); return; }
+    if (ini) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; movio = Math.max(movio, Math.hypot(e.clientX - toque[0], e.clientY - toque[1])); ini = [e.clientX, e.clientY]; if (actual !== 'explorar') return; const vertical = e.pointerType === 'mouse' || despejada(); if (V.esp != null) E.mirar(-dx * .0048, vertical ? dy * .0036 : 0); else mueve(-dx * .35, vertical ? dy * .25 : 0); return; }
     if (e.pointerType === 'mouse' && activo()) { const h = toca(e); senalar(h ? h.p : null, h && actual === 'explorar' && V.planta ? h.id : null); c.style.cursor = h ? 'pointer' : actual === 'explorar' ? 'grab' : ''; } });
   const suelta = e => { dedos.delete(e.pointerId); const resto = [...dedos.values()][0]; ini = resto ? [...resto] : null; };
   c.addEventListener('pointerup', e => {
-    if (ini && movio < 8 && dedos.size === 1) {
+    if (ini && movio < (e.pointerType === 'mouse' ? 6 : 12) && dedos.size === 1) {
       if (V.sel && actual === 'explorar') { const t = e.timeStamp; if (ultimo && t - ultimo.t < 340 && Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) < 40) { ultimo = null; dobleToque(e.clientX, e.clientY); } else ultimo = { t, x: e.clientX, y: e.clientY }; document.body.classList.remove('lista', 'datos'); setTimeout(() => despejada() && mostrarHud(), 360); }
       else { const h = toca(e); if (h) { senalado = null; if (actual === 'explorar' && V.planta) ir({ sel: h.id }); else { ir({ planta: h.p }); alExplorador(); } } } }
     suelta(e); });
