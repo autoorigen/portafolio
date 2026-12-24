@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accesorios: fundas y vidrios protectores · TEC Store</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="accesorios">
+<p style="position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 12px;border-radius:99px;background:#14161d;color:#fff;font:600 13px Inter,sans-serif">Demo · precios e inventario de ejemplo</p>
+  <main>
+    <section class="hero container">
+      <div class="section-head center reveal" style="max-width:820px">
+        <span class="eyebrow">Accesorios</span>
+        <h1 class="title-xl"><span class="chrome-text">Protege lo que</span> <span class="iri-text">más usas.</span></h1>
+        <p class="lead" style="margin-inline:auto">Fundas, vidrios templados y protectores personalizados para todos los iPhone del 13 al 18 Pro Max.</p>
+        <div class="flex" style="justify-content:center;margin-top:20px">
+          <a class="btn primary" href="#vidrios">Comparar vidrios</a>
+          <a class="btn" href="#fundas">Ver fundas</a>
+          <a class="btn" href="protector-personalizado.html">Diseñar mi protector</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNDAS -->
+    <section class="section container" id="fundas" style="padding-top:20px">
+      <div class="flex reveal" style="justify-content:space-between;margin-bottom:30px">
+        <div class="section-head" style="margin:0"><span class="eyebrow">Fundas y cases</span><h2 class="title-lg">Estilo y protección</h2></div>
+        <select class="input" id="caseModel"></select>
+      </div>
+      <div class="grid g4" id="cases"></div>
+    </section>
+
+    <!-- VIDRIOS -->
+    <section class="section container" id="vidrios">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Nuestra calidad</span>
+        <h2 class="title-lg">Tres vidrios, <span class="iri-text">tres experiencias</span></h2>
+        <p>Mueve el cursor (o el dedo) sobre los teléfonos para simular la luz del sol o una lámpara.</p>
+      </div>
+      <div class="glass-demo" id="glassDemo">
+        <div class="glass card gd-card gd-clear reveal">
+          <span class="badge">Transparente HD</span>
+          <div class="gd-phone"><div class="gd-screen"><div class="ui"></div></div><div class="gd-glare"></div></div>
+          <h3>Claridad total</h3>
+          <p class="small">Vidrio templado 9H con 99 % de transparencia y capa oleofóbica. Colores intactos, brillo como la pantalla original.</p>
+          <div class="chips" style="justify-content:center"><span class="badge ok">9H</span><span class="badge ok">0,33 mm</span><span class="badge ok">Anti huellas</span></div>
+        </div>
+        <div class="glass card gd-card gd-matte reveal" style="transition-delay:80ms">
+          <span class="badge">Mate</span>
+          <div class="gd-phone"><div class="gd-screen"><div class="ui"></div></div><div class="gd-glare"></div></div>
+          <h3>Cero reflejos</h3>
+          <p class="small">Acabado esmerilado que difumina los reflejos y las huellas. Tacto sedoso, ideal para gaming y para usar bajo el sol.</p>
+          <div class="chips" style="justify-content:center"><span class="badge ok">Antirreflejo</span><span class="badge ok">Tacto suave</span><span class="badge ok">Gaming</span></div>
+        </div>
+        <div class="glass card gd-card gd-privacy reveal" style="transition-delay:160ms">
+          <span class="badge">Antiespía</span>
+          <div class="gd-phone" id="miniPriv"><div class="gd-screen"><div class="ui"></div></div><div class="gd-glare"></div></div>
+          <h3>Solo tú lo ves</h3>
+          <p class="small">Microlamas que bloquean la visión lateral: de frente se ve perfecto, desde un lado la pantalla se ve negra.</p>
+          <div class="chips" style="justify-content:center"><span class="badge ok">Privacidad 30°</span><span class="badge ok">9H</span><span class="badge ok">Transporte público</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO ANTIESPÍA -->
+    <section class="section container" id="antiespia">
+      <div class="glass card reveal" style="padding:40px">
+        <div class="privacy-stage">
+          <div class="privacy-view" id="privView">
+            <div class="privacy-phone" id="privPhone">
+              <div class="gd-phone" style="width:200px;height:410px;border-radius:40px"><div class="gd-screen" style="border-radius:32px"><div class="ui"></div></div>
+                <div class="louvers" id="louvers"></div><div class="shade" id="shade"></div></div>
+            </div>
+            <div class="eye l" id="eyeL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Vecino izq.</div>
+            <div class="eye c on" id="eyeC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Tú</div>
+            <div class="eye r" id="eyeR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Vecino der.</div>
+          </div>
+          <div>
+            <span class="eyebrow">Demostración</span>
+            <h2 class="title-lg">Vidrio <span class="iri-text">antiespía</span></h2>
+            <p>Gira el teléfono con el control. Cuando el ángulo de visión pasa de unos 30°, las microlamas del vidrio bloquean la luz y la pantalla se ve negra para quien está a tu lado.</p>
+            <div class="glass" style="padding:20px;border-radius:18px;margin:20px 0">
+              <div class="flex" style="justify-content:space-between;margin-bottom:12px"><b>Ángulo de visión</b><b id="angVal" class="iri-text" style="font-size:22px">0°</b></div>
+              <input type="range" class="range" id="ang" min="-60" max="60" value="0">
+              <div class="flex" style="justify-content:space-between;margin-top:14px">
+                <div class="flex"><button class="toggle on" id="privToggle" aria-label="Antiespía"></button><span class="small"><b>Con vidrio antiespía</b></span></div>
+                <button class="btn sm" id="autoBtn">▶ Animación automática</button>
+              </div>
+            </div>
+            <div class="flex"><a class="btn primary" href="protector-personalizado.html?vidrio=privacy">Lo quiero antiespía</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OTROS ACCESORIOS -->
+    <section class="section container">
+      <div class="section-head reveal"><span class="eyebrow">Más accesorios</span><h2 class="title-lg">Carga y conectividad</h2></div>
+      <div class="grid g4" id="others"></div>
+    </section>
+
+    <section class="section container">
+      <a href="protector-personalizado.html" class="glass card hover iri-border reveal" style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:40px;flex-wrap:wrap">
+        <div><span class="eyebrow">Nuevo</span><h2 class="title-lg" style="margin:0">Diseña tu <span class="iri-text">protector a tu gusto</span></h2><p style="margin:10px 0 0">Elige vidrio, acabado, cobertura y una lámina trasera con tu diseño o foto.</p></div>
+        <span class="btn primary">Empezar a diseñar</span>
+      </a>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/accesorios.js"></script>
+</body>
+</html>

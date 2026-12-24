@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iPhone nuevos y usados · TEC Store</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="iphone">
+<p style="position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 12px;border-radius:99px;background:#14161d;color:#fff;font:600 13px Inter,sans-serif">Demo · precios e inventario de ejemplo</p>
+  <main>
+    <section class="hero container" style="padding-bottom:10px">
+      <div class="hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">iPhone</span>
+          <h1 class="title-xl"><span class="chrome-text">Elige tu</span> <span class="iri-text">iPhone.</span></h1>
+          <p class="lead">Nuevos sellados o usados certificados. En los usados te mostramos todo: qué funciona al 100 %, qué no, y cada detalle físico señalado sobre el equipo.</p>
+          <div class="flex" style="margin-top:22px">
+            <a class="btn primary" href="#catalogo" data-go="nuevos">Ver nuevos</a>
+            <a class="btn" href="#catalogo" data-go="usados">Ver usados</a>
+          </div>
+        </div>
+        <div id="showcase" class="reveal"></div>
+      </div>
+    </section>
+
+    <section class="section container" id="catalogo" style="padding-top:40px">
+      <div class="toolbar glass">
+        <div class="seg" id="seg">
+          <button data-v="nuevos" class="active">Nuevos</button>
+          <button data-v="usados">Usados</button>
+        </div>
+        <div class="chips" id="genChips"></div>
+        <div class="flex">
+          <select class="input" id="tier" style="min-width:150px">
+            <option value="">Todas las versiones</option>
+            <option value="base">Básico / mini</option>
+            <option value="plus">Plus / Air</option>
+            <option value="pro">Pro</option>
+            <option value="promax">Pro Max</option>
+          </select>
+          <select class="input" id="sort" style="min-width:150px">
+            <option value="new">Más recientes</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+      </div>
+      <div id="usedLegend" class="glass card hidden" style="margin-bottom:22px;padding:18px 22px">
+        <div class="flex" style="justify-content:space-between">
+          <div class="flex" style="gap:18px">
+            <span><span class="grade" style="width:30px;height:30px;font-size:14px;border-radius:9px">A</span> Excelente</span>
+            <span><span class="grade" style="width:30px;height:30px;font-size:14px;border-radius:9px">B</span> Muy bueno</span>
+            <span><span class="grade" style="width:30px;height:30px;font-size:14px;border-radius:9px">C</span> Con detalles</span>
+          </div>
+          <span class="small muted">Toca un equipo para ver sus pruebas funcionales y detalles físicos marcados.</span>
+        </div>
+      </div>
+      <div class="product-grid" id="grid"></div>
+    </section>
+
+    <section class="section container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Cómo certificamos un usado</span>
+        <h2 class="title-lg">12 pruebas, <span class="iri-text">cero sorpresas</span></h2>
+        <p>Antes de publicarlo, cada equipo pasa por una revisión completa. Lo que encontramos, lo publicamos.</p>
+      </div>
+      <div class="grid g4" id="checksGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal"><div class="modal-box glass" id="modalBox"></div></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/showcase.js"></script>
+  <script src="js/iphone.js"></script>
+</body>
+</html>

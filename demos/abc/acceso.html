@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Área de familias · ABC en casa</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="header">
+  <nav class="wrap nav" aria-label="Principal">
+    <a href="index.html" class="brand"><img src="assets/img/logo.png" alt="ABC en casa, inicio"></a>
+    <a href="index.html#planes" class="btn btn-borde btn-sm">Ver planes</a>
+  </nav>
+</header>
+
+<main class="acceso">
+  <!-- Ingreso -->
+  <div class="wrap" id="vista-login">
+    <div class="acceso-caja">
+      <h1 style="font-size:34px">Área de familias</h1>
+      <p id="plan-elegido" hidden></p>
+      <p>Escribe el código que te enviamos por WhatsApp al comprar tu plan.</p>
+      <form id="f-codigo">
+        <div class="campo"><label for="codigo">Código de acceso</label><input id="codigo" placeholder="ABC-XXXX-XXXX" autocomplete="one-time-code" required style="text-transform:uppercase" spellcheck="false"></div>
+        <p class="error" id="err-codigo" role="alert"></p>
+        <button class="btn btn-primario" style="width:100%;justify-content:center">Entrar</button>
+      </form>
+      <hr style="border:0;border-top:2px dashed #e3f4fc;margin:26px 0">
+      <h2 style="font-size:22px">¿Aún no tienes código?</h2>
+      <p style="font-size:15px">Elige tu plan y escríbenos por WhatsApp. Al confirmar el pago te enviamos tu código.</p>
+      <div id="comprar-wa" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="demo-nota">Para probar usa el código <b>ABC-DEMO</b>.</div>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div class="wrap panel" id="vista-panel" hidden>
+    <div class="panel-top">
+      <div><p class="eyebrow">Área de familias</p><h1 style="font-size:36px;margin:0">Hola, <span id="nombre-usuario"></span></h1></div>
+      <button class="btn btn-borde btn-sm" id="salir">Cerrar sesión</button>
+    </div>
+
+    <div id="con-plan">
+      <div class="card" style="margin-bottom:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center">
+        <div><span class="chip">Plan activo</span><h2 style="font-size:26px;margin:8px 0 0" id="plan-activo"></h2></div>
+        <p style="margin:0">Vigente hasta <b id="vence"></b> · <b id="progreso"></b> actividades hechas</p>
+      </div>
+      <div class="grid grid-3" id="actividades"></div>
+    </div>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/codigos.js"></script>
+<script src="js/acceso.js"></script>
+</body>
+</html>

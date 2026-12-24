@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de páginas y aplicaciones · Juan Manuel Palacios</title>
+<meta name="description" content="Calcula cuánto cuesta tu página web, tienda en línea o aplicación, y compáralo con los precios publicados en Colombia.">
+<meta property="og:title" content="Cotiza tu página web o aplicación"><meta property="og:description" content="Elige lo que necesitas y mira el valor estimado al instante."><meta property="og:image" content="https://autoorigen.github.io/portafolio/vista-previa.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="estilo.css">
+<style>
+.lado{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,4vw,56px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 36px}legend{font:600 23px "Space Grotesk",Inter,sans-serif;padding:0;margin-bottom:14px}
+.op{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.op:has(input:checked){border-color:var(--cobalt);background:var(--zone)}
+.op span{flex:1}.op small{display:block;color:var(--muted);font-size:14px}.op b{white-space:nowrap;font-weight:600}
+.op .n{width:76px;text-align:center;padding:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}.chips button{background:var(--bg);color:var(--link);border-color:var(--line);min-height:44px;font-size:15px}
+.res{position:sticky;top:16px;background:var(--zone);border-radius:10px;padding:24px}
+.total{font:700 clamp(34px,5vw,44px)/1.05 "Space Grotesk",Inter,sans-serif}
+.res ul{list-style:none;padding:0;margin:18px 0}.res li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.res li b{white-space:nowrap}
+.res .boton,.res button{width:100%;margin-top:10px}
+.barra{position:relative;height:12px;border-radius:6px;background:light-dark(#c3cffa,#2b376b);margin:34px 0 8px}
+.barra i{position:absolute;top:-6px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink)}
+.barra span{position:absolute;top:-30px;font-size:13px;font-weight:600;white-space:nowrap}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.m{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:8px 28px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.m p{margin:2px 0 0}.m .barra{margin-top:28px}
+.fu{columns:2;gap:40px;padding-left:18px;font-size:15px}.fu li{break-inside:avoid;margin-bottom:8px}
+.mini{display:none}
+@media(max-width:900px){.lado{grid-template-columns:minmax(0,1fr)}.res{position:static}.fu{columns:1}.m{grid-template-columns:minmax(0,1fr)}
+.mini{display:flex;position:sticky;bottom:0;background:var(--cobalt);color:#fff;padding:10px 16px;justify-content:space-between;align-items:center;z-index:3}.mini a{color:#fff}.mini b{font-size:19px}}
+</style></head><body>
+<header class="top band"><div class="wrap"><a href="../index.html">← Volver al portafolio</a>
+<h1>¿Cuánto cuesta tu página o aplicación?</h1><p>Marca lo que necesitas y el valor se calcula al instante. Es un estimado: el precio final se confirma cuando hablemos del proyecto.</p></div></header>
+<main class="band"><div class="wrap lado"><form id="f">
+<h2>Empieza con algo parecido a lo que ya hice</h2><div class="chips" id="ej"></div>
+<fieldset><legend>¿Qué necesitas?</legend><div id="tipos"></div></fieldset>
+<fieldset><legend>¿Qué le agregamos?</legend><div id="extras"></div></fieldset>
+<fieldset><legend>¿Quién lo mantiene al día?</legend><div id="mant"></div></fieldset>
+<fieldset><legend>¿Para cuándo?</legend><label class="op"><input type="checkbox" id="urg"><span>Lo necesito urgente<small>Tu proyecto pasa de primero y se entrega antes</small></span><b id="urgp"></b></label></fieldset>
+</form>
+<aside class="res" id="res" aria-label="Tu estimado"><div class="muted">Valor estimado</div><div class="total" id="tot" aria-live="polite"></div><div class="muted" id="dias"></div>
+<ul id="lin"></ul><div class="muted" id="inc"></div>
+<a class="boton" id="wa" target="_blank" rel="noopener">Enviarlo por WhatsApp</a><button class="sec" type="button" id="cp">Copiar el resumen</button>
+<p class="muted" id="no"></p></aside></div></main>
+<section class="band zone"><div class="wrap"><h2>Cómo se compara con el mercado</h2><p class="muted">La barra muestra lo que publican agencias y desarrolladores en Colombia para cada tipo de proyecto. La marca es mi precio de partida. Trabajo directo, sin intermediarios y con apoyo de inteligencia artificial; por eso parto de la zona baja.</p><div id="mer"></div>
+<h2 style="margin-top:36px">De dónde salen los rangos</h2><p class="muted">Precios publicados en estas páginas, consultados el <span id="fc"></span>. M significa millones de pesos.</p><ul class="fu" id="fu"></ul></div></section>
+<div class="mini"><b id="mt"></b><a href="#res">Ver el detalle</a></div>
+<script src="../datos/precios.js"></script><script src="motor.js"></script>
+<script>{
+const {P,cop,esc,disponibles,calcular,codigo,leer}=Motor,$=i=>document.getElementById(i),K='cotizador-v1';
+let s=null;try{s=leer(localStorage.getItem(K)||'')}catch(e){}s=s||leer('corporativa');
+const M=n=>'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:2})+' M';
+const barra=(t,v)=>{const [a,b]=t.mercado,p=Math.max(0,Math.min(100,(v-a)/(b-a)*100));return `<div class="barra"><i style="left:${p}%"></i><span style="${p>60?`right:${100-p}%`:`left:${p}%`}">Desde ${cop(v)}</span></div><div class="ends"><span>${M(a)}</span><span>${M(b)}</span></div>`};
+$('ej').innerHTML=P.ejemplos.map(e=>`<button type="button" data-c="${e.codigo}">${esc(e.nombre)}</button>`).join('');
+$('mer').innerHTML=P.tipos.map(t=>`<div class="m"><div><h3>${esc(t.nombre)}</h3><p class="muted">Como ${esc(t.parecidos)}</p></div><div>${barra(t,t.base)}</div></div>`).join('');
+$('fu').innerHTML=Object.values(P.fuentes).map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>: ${esc(d)}</li>`).join('');
+$('fc').textContent=P.consulta;$('no').textContent=P.noIncluye;$('urgp').textContent=`+${P.urgencia*100} %`;
+function campos(){
+ $('tipos').innerHTML=P.tipos.map(t=>`<label class="op"><input type="radio" name="tipo" id="t-${t.id}" value="${t.id}" ${s.tipo===t.id?'checked':''}><span>${esc(t.nombre)}</span><b>${cop(t.base)}</b></label>`).join('');
+ $('extras').innerHTML=disponibles(s).map(e=>e.max?`<label class="op"><span>${esc(e.nombre)}<small>${cop(e.precio)} cada uno</small></span><input class="n" type="number" inputmode="numeric" min="0" max="${e.max}" id="x-${e.id}" value="${s.extras[e.id]||0}"></label>`
+  :`<label class="op"><input type="checkbox" id="x-${e.id}" ${s.extras[e.id]?'checked':''}><span>${esc(e.nombre)}</span><b>+${cop(e.precio)}</b></label>`).join('');
+ $('mant').innerHTML=P.mantenimiento.map(m=>`<label class="op"><input type="radio" name="mant" id="m-${m.id}" value="${m.id}" ${s.mant===m.id?'checked':''}><span>${esc(m.nombre)}<small>${esc(m.detalle)}</small></span><b>${m.precio?cop(m.precio)+'/mes':''}</b></label>`).join('');
+ $('urg').checked=s.urgente}
+function texto(r){return `Hola Juan Manuel, quiero cotizar este proyecto:\n\n${r.lineas.map(l=>`• ${l.nombre}: ${cop(l.valor)}`).join('\n')}\n\nEstimado: ${cop(r.total)}${r.mant.precio?`\nMantenimiento ${r.mant.nombre.toLowerCase()}: ${cop(r.mant.precio)} al mes`:''}\nCódigo: ${codigo(s)}`}
+function pinta(){const r=calcular(s);$('tot').textContent=$('mt').textContent=cop(r.total);
+ $('dias').textContent=`Entrega en ${r.dias[0]} a ${r.dias[1]} días hábiles${r.mant.precio?` · más ${cop(r.mant.precio)} al mes`:''}`;
+ $('lin').innerHTML=r.lineas.map(l=>`<li><span>${esc(l.nombre)}</span><b>${cop(l.valor)}</b></li>`).join('');
+ $('inc').textContent='Incluye: '+r.t.incluye.join(' · ');
+ $('wa').href='https://wa.me/573122033506?text='+encodeURIComponent(texto(r));
+ try{localStorage.setItem(K,codigo(s))}catch(e){}}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(t.name==='tipo'){s.tipo=t.value;const ok=disponibles(s).map(x=>x.id);for(const k in s.extras)if(!ok.includes(k))delete s.extras[k];campos();$('t-'+s.tipo).focus()}
+ else if(t.name==='mant')s.mant=t.value;else if(id==='urg')s.urgente=t.checked;
+ else if(id.startsWith('x-')){const k=id.slice(2),x=P.extras.find(e=>e.id===k),v=x.max?Math.max(0,Math.min(x.max,parseInt(t.value)||0)):+t.checked;if(v)s.extras[k]=v;else delete s.extras[k]}
+ pinta()});
+$('f').addEventListener('change',e=>{if(e.target.classList.contains('n'))e.target.value=s.extras[e.target.id.slice(2)]||0});
+$('ej').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){s=leer(c);campos();pinta()}});
+$('cp').addEventListener('click',async()=>{let ok=1;try{await navigator.clipboard.writeText(texto(calcular(s)))}catch(e){ok=0}$('cp').textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>$('cp').textContent='Copiar el resumen',1800)});
+campos();pinta()}</script></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio y cámaras · TEC Store</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .prod-art { height: 210px; display: grid; place-items: center; position: relative; }
+    .prod-art svg { height: 180px; width: auto; transition: transform .6s var(--ease); }
+    .card:hover .prod-art svg { transform: scale(1.08) translateY(-6px); }
+    .sound-waves { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .sound-waves i { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(123,97,255,.5); opacity: 0; }
+    .card:hover .sound-waves i { animation: wave 1.8s ease-out infinite; }
+    .card:hover .sound-waves i:nth-child(2) { animation-delay: .6s; }
+    .card:hover .sound-waves i:nth-child(3) { animation-delay: 1.2s; }
+    @keyframes wave { from { transform: scale(.6); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+    .gimbal { animation: gimbal 4s ease-in-out infinite; transform-origin: 50% 70%; }
+    @keyframes gimbal { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    .gimbal-head { animation: head 4s ease-in-out infinite; transform-origin: 60px 60px; transform-box: view-box; }
+    @keyframes head { 0%,100% { transform: rotate(6deg); } 50% { transform: rotate(-6deg); } }
+  </style>
+<meta name="robots" content="noindex">
+</head>
+<body data-page="tecnologia">
+<p style="position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 12px;border-radius:99px;background:#14161d;color:#fff;font:600 13px Inter,sans-serif">Demo · precios e inventario de ejemplo</p>
+  <main>
+    <section class="hero container">
+      <div class="section-head center reveal" style="max-width:820px">
+        <span class="eyebrow">Más tecnología</span>
+        <h1 class="title-xl"><span class="chrome-text">Audio, cámaras</span> <span class="iri-text">y más.</span></h1>
+        <p class="lead" style="margin-inline:auto">Parlantes, cámaras de bolsillo con estabilizador y, muy pronto, computadores.</p>
+        <div class="flex" style="justify-content:center;margin-top:20px"><a class="btn primary" href="#parlantes">Parlantes</a><a class="btn" href="#camaras">Cámaras</a><a class="btn" href="#computadores">Computadores</a></div>
+      </div>
+    </section>
+
+    <section class="section container" id="parlantes" style="padding-top:20px">
+      <div class="section-head reveal"><span class="eyebrow">Parlantes</span><h2 class="title-lg">Siente el <span class="iri-text">bajo.</span></h2><p>Pasa el cursor por cada parlante.</p></div>
+      <div class="grid g3" id="speakers"></div>
+    </section>
+
+    <section class="section container" id="camaras">
+      <div class="glass card reveal" style="padding:40px;display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center" id="camHero">
+        <div style="display:grid;place-items:center;height:340px"><div class="gimbal" id="gimbalArt" style="height:300px"></div></div>
+        <div>
+          <span class="eyebrow">Cámaras de bolsillo</span>
+          <h2 class="title-lg">Videos estables, <span class="iri-text">en tu bolsillo.</span></h2>
+          <p>Cámaras tipo Osmo Pocket con estabilizador mecánico de 3 ejes, seguimiento de rostro y grabación en 4K. Perfectas para vlogs, viajes y contenido para redes.</p>
+          <div class="flex" style="gap:22px;margin:18px 0"><div class="stat"><b class="iri-text">4K</b><span>hasta 120 fps</span></div><div class="stat"><b class="iri-text">3 ejes</b><span>estabilización</span></div><div class="stat"><b class="iri-text">1"</b><span>sensor grande</span></div></div>
+          <span class="placeholder-note">Especificaciones de ejemplo: ajústalas al modelo exacto que vendas.</span>
+        </div>
+      </div>
+      <div class="grid g3" id="cams" style="margin-top:22px"></div>
+    </section>
+
+    <section class="section container" id="computadores">
+      <div class="glass card iri-border reveal" style="padding:40px;display:flex;gap:30px;align-items:center;flex-wrap:wrap">
+        <div style="width:220px" id="laptopArt"></div>
+        <div style="flex:1;min-width:260px"><span class="badge">Próximamente</span><h2 class="title-lg" style="margin-top:12px">Computadores</h2><p>Estamos preparando nuestra línea de portátiles y equipos de escritorio. Déjanos tu número y te avisamos primero.</p>
+          <a class="btn primary" target="_blank" rel="noopener" id="notify">Avísame por WhatsApp</a></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // Productos de ejemplo: cambia nombres, precios y especificaciones por los reales
+    const SPEAKERS = [
+      { n: "Parlante portátil Bluetooth", d: "Resistente al agua IP67 · 12 h de batería", p: 389000, art: ART.speakerArt("#3d4a8a"), colors: ["#3d4a8a", "#2d2f33", "#c0304a", "#1f8a70"] },
+      { n: "Parlante mini 360°", d: "Sonido envolvente · Ideal para escritorio", p: 199000, art: ART.speakerArt("#7b61ff", "mini"), colors: ["#7b61ff", "#e1e3e6", "#2d2f33", "#f3c1d5"], kind: "mini" },
+      { n: "Torre de fiesta RGB", d: "Luces LED · Karaoke · 20 h", p: 990000, art: ART.speakerArt("#2a2d38", "tower"), colors: ["#2a2d38"], kind: "tower" },
+    ];
+    document.getElementById("speakers").innerHTML = SPEAKERS.map((s, i) => `<div class="glass card hover tilt reveal" style="transition-delay:${i * 70}ms" data-i="${i}">
+      <div class="prod-art"><div class="sound-waves"><i></i><i></i><i></i></div><div class="holder">${s.art}</div></div>
+      <h3 style="font-size:19px">${s.n}</h3><p class="small">${s.d}</p>
+      <div class="swatches" style="margin-bottom:14px">${s.colors.map((c, j) => `<span class="sw ${j ? "" : "active"}" data-c="${c}" style="background:${c}"></span>`).join("")}</div>
+      <div class="flex" style="justify-content:space-between"><b style="font-size:18px">${fmt(s.p)}</b><a class="btn sm primary" target="_blank" rel="noopener" href="${waLink("Hola, me interesa el " + s.n)}">Pedir</a></div></div>`).join("");
+    document.getElementById("speakers").addEventListener("click", (e) => {
+      const sw = e.target.closest(".sw"); if (!sw) return;
+      const card = sw.closest("[data-i]"), s = SPEAKERS[card.dataset.i];
+      card.querySelectorAll(".sw").forEach((x) => x.classList.toggle("active", x === sw));
+      card.querySelector(".holder").innerHTML = ART.speakerArt(sw.dataset.c, s.kind);
+    });
+
+    document.getElementById("gimbalArt").innerHTML = ART.pocketCamArt().replace("<svg", '<svg style="height:300px;width:auto"');
+    const head = document.querySelector("#gimbalArt svg rect[x='28']");
+    if (head) { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "gimbal-head"); const svg = head.ownerSVGElement; [...svg.children].slice(-4).forEach((n) => g.appendChild(n)); svg.appendChild(g); }
+
+    const CAMS = [
+      { n: "Cámara gimbal de bolsillo 4K", d: "Sensor 1\" · Pantalla giratoria · Seguimiento de rostro", p: 2490000 },
+      { n: "Combo creador", d: "Cámara + micrófono inalámbrico + mango con batería", p: 3190000 },
+      { n: "Micrófono inalámbrico para iPhone", d: "USB-C / Lightning · Cancelación de ruido", p: 249000 },
+    ];
+    document.getElementById("cams").innerHTML = CAMS.map((c, i) => `<div class="glass card hover reveal" style="transition-delay:${i * 70}ms">
+      <div class="prod-art" style="height:170px">${(i === 2 ? ART.speakerArt("#2d2f33", "mini") : ART.pocketCamArt(i ? "#2e3b55" : "#1d1f27")).replace("<svg", '<svg style="height:150px;width:auto"')}</div>
+      <h3 style="font-size:18px">${c.n}</h3><p class="small">${c.d}</p>
+      <div class="flex" style="justify-content:space-between"><b style="font-size:18px">${fmt(c.p)}</b><a class="btn sm primary" target="_blank" rel="noopener" href="${waLink("Hola, me interesa: " + c.n)}">Pedir</a></div></div>`).join("");
+
+    document.getElementById("laptopArt").innerHTML = ART.laptopArt();
+    document.getElementById("notify").href = waLink("Hola, avísenme cuando tengan computadores disponibles");
+    if (innerWidth < 800) document.getElementById("camHero").style.gridTemplateColumns = "1fr";
+    observeReveal();
+  </script>
+</body>
+</html>

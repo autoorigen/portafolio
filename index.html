@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no">
 <title>Juan Manuel Palacios · Portafolio</title>
-<meta name="description" content="Portafolio de Juan Manuel Palacios Giraldo: administración y soporte de tiendas WordPress y WooCommerce, pagos para Colombia y desarrollo web en formación.">
+<meta name="claude:search" content="Portafolio personal en azul cobalto con quince páginas, tiendas y aplicaciones. Al hacer clic en cada proyecto se abre una ficha donde se usa la aplicación o una simulación de ella, con su contenido, tecnologías y próximos pasos. Incluye módulos interactivos y un cotizador en pesos colombianos.">
+<meta name="description" content="Portafolio de Juan Manuel Palacios Giraldo: páginas web, tiendas en línea y aplicaciones hechas con apoyo de inteligencia artificial, y cotizador en pesos colombianos.">
 <meta property="og:title" content="Juan Manuel Palacios · Portafolio">
-<meta property="og:description" content="Especialista junior en WordPress y WooCommerce. Tiendas en línea, pagos para Colombia y proyectos web reales.">
+<meta property="og:description" content="Páginas web, tiendas en línea y aplicaciones con apoyo de IA. Mira los proyectos y cotiza el tuyo.">
 <meta property="og:image" content="https://autoorigen.github.io/portafolio/vista-previa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -117,6 +118,30 @@ nav a:hover{text-decoration:underline}
 @media(max-width:600px){.peek-view{height:280px}}
 .peek-tip{position:absolute;right:10px;bottom:10px;background:rgba(11,6,22,.85);color:#3fe6ff;border:1px solid #3fe6ff;border-radius:999px;padding:4px 12px;font-size:12px}
 
+.card>img,.card .sin{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+.card .sin{display:grid;place-items:center;background:var(--cobalt);color:#fff;font:600 30px "Space Grotesk",Inter,sans-serif;padding:20px;text-align:center}
+.card .cu{padding:18px 20px;flex:1;display:flex;flex-direction:column;gap:12px;font-size:15px}.card .cu p{margin:0}.card .cu .m{color:var(--muted)}
+.card[hidden]{display:none}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filtros button,.ejem button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+
+/* Personalizar con órdenes */
+.cmd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,340px);gap:clamp(24px,5vw,72px);align-items:start;justify-content:space-between}
+.cmd label{font-weight:600}.cin{display:flex;gap:8px;margin:8px 0 14px}
+.cin input{flex:1;font:16px Inter,sans-serif;min-height:52px;padding:0 14px;border:2px solid var(--cobalt);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cin button{font:600 16px Inter,sans-serif;border:0;border-radius:8px;background:var(--cobalt);color:#fff;padding:0 20px;cursor:pointer}
+.ejem{display:flex;flex-wrap:wrap;gap:8px}.ejem button{font-size:14px;padding:0 13px}
+.reg{list-style:none;padding:0;margin:20px 0 0;min-height:60px}.reg li{padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:15px}.reg b{font-weight:500}.reg span{color:var(--ok)}.reg .no span{color:var(--wip)}
+.tel{--c:#1240e0;--f:#fff;--t:#14161d;--s:#eceef3;width:100%;max-width:340px;margin:0 auto;border:10px solid #14161d;border-radius:36px;overflow:hidden;background:var(--f);color:var(--t);min-height:520px;display:flex;flex-direction:column;font-size:15px;transition:background .25s,color .25s}
+.tel.osc{--f:#14161d;--t:#f1f2f7;--s:#2a2d38;border-color:#3a3e4c}.tel.gr{font-size:18px}
+.tcab{background:var(--c);color:#fff;padding:26px 18px 20px;transition:background .25s}.tcab b{display:block;font:700 1.6em/1.1 "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere}.tcab span{overflow-wrap:anywhere}
+.tdom{background:var(--s);padding:8px 18px;font-weight:600;font-size:.92em}
+.tel ul{list-style:none;margin:0;padding:6px 18px;flex:1}.tel li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--s)}.tel small{display:block;font-size:.93em;opacity:.8}.tel li i{font-style:normal;font-weight:600;font-size:.87em;background:var(--c);color:#fff;border-radius:999px;padding:6px 12px}
+.tpie{margin:14px 18px 20px;padding:12px;border-radius:10px;background:var(--c);color:#fff;text-align:center;font-weight:600}
+@media(max-width:820px){.cmd{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cmd>div:first-child{display:contents}.reg{order:2;margin:0}.cmd .lead{order:3}.tel{min-height:440px}}
+.cta{background:var(--cobalt);color:#fff}.cta .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}.cta h2{margin-bottom:6px}.cta p{margin:0}
+
 /* Casos */
 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .steps{margin:12px 0 0;padding-left:22px}
@@ -147,6 +172,7 @@ nav a:hover{text-decoration:underline}
 .note{font-size:13px;opacity:.85;margin-top:18px}
 footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="datos/modulos.css">
 </head>
 <body>
 
@@ -156,8 +182,11 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
     <a href="#sobre-mi">Sobre mí</a>
     <a href="#habilidades">Habilidades</a>
     <a href="#proyectos">Proyectos</a>
+    <a href="#modulos">Módulos</a>
+    <a href="#comandos">Personalizar</a>
     <a href="#casos">Casos</a>
     <a href="#trayectoria">Trayectoria</a>
+    <a href="cotizador/index.html"><b>Cotizar</b></a>
     <a href="#contacto">Contacto</a>
   </div>
 </nav>
@@ -166,11 +195,12 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   <div class="wrap">
     <div>
       <h1>Juan Manuel Palacios Giraldo</h1>
-      <p class="role">Especialista junior en WordPress y WooCommerce</p>
-      <p>Construyo y administro tiendas en línea reales. Vengo de la logística y la administración, así que entiendo lo que hay detrás de cada pedido: inventario, pagos y clientes.</p>
+      <p class="role">Páginas web, tiendas en línea y aplicaciones con apoyo de IA</p>
+      <p>Construyo páginas web y aplicaciones, y administro tiendas en línea en operación. Vengo de la logística, así que entiendo lo que hay detrás de cada negocio: inventario, pagos, tiempos y clientes.</p>
       <div class="btns">
         <a class="btn solid" href="#proyectos">Ver proyectos</a>
-        <a class="btn ghost" href="hoja-de-vida.pdf">Hoja de vida (PDF)</a>
+        <a class="btn ghost" href="cotizador/index.html">Cotizar un proyecto</a>
+        <a class="btn ghost" href="https://autoorigen.github.io/portafolio/hoja-de-vida.pdf" target="_blank" rel="noopener">Hoja de vida (PDF)</a>
       </div>
     </div>
     <svg class="pic" viewBox="0 0 560 400" role="img" aria-label="Ilustración: una caja de envío conectada por una ruta a una tienda en línea con su checkout y medios de pago">
@@ -227,15 +257,16 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 <section id="sobre-mi" class="band">
   <div class="wrap about">
     <div>
-      <h2>De la logística al comercio electrónico</h2>
-      <p class="lead">Soy tecnólogo en Logística Empresarial del SENA. Trabajé en logística, ventas y administración, y desde hace unos años llevo esa experiencia a la web.</p>
-      <p>Hoy administro y doy soporte a tiendas WooCommerce en operación: configuro productos y pagos, pruebo el checkout y diagnostico errores. Aprendo con proyectos reales, documento lo que resuelvo y uso asistentes de IA como herramienta de investigación. Estoy fortaleciendo HTML, CSS y JavaScript; esta página es parte de ese proceso.</p>
+      <h2>De la logística al desarrollo web y las aplicaciones</h2>
+      <p class="lead">Soy tecnólogo en Logística Empresarial del SENA. Empecé en logística, ventas y administración, y hoy uso esa experiencia para construir páginas web, tiendas en línea y aplicaciones.</p>
+      <p>La logística me enseñó a ver un negocio completo: qué entra, qué sale, cuánto cuesta y dónde se demora. Por eso, antes de diseñar, pregunto cómo trabaja el negocio y qué tarea quiere resolver.</p>
+      <p>Trabajo con asistentes de inteligencia artificial: yo defino qué debe hacer cada proyecto, reviso el resultado, lo pruebo y lo corrijo. Sigo fortaleciendo HTML, CSS y JavaScript, y documento lo que resuelvo para que cada sitio o aplicación se pueda seguir mejorando.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>2 tiendas en línea</b><span>Suave Lirio y La Tienda del Discípulo, en WordPress y WooCommerce</span></div>
-      <div class="fact"><b>Pagos para Colombia</b><span>Mercado Pago, PSE y PayPal: configuración, pruebas y diagnóstico</span></div>
-      <div class="fact"><b>Diagnóstico OBD2</b><span>Escáner propio en Python y consola visual, probados en un Nissan Tiida 2008</span></div>
-      <div class="fact"><b>Desde 2018</b><span>Experiencia en logística, ventas y administración de negocios</span></div>
+      <div class="fact"><b>Páginas web</b><span>Sitios de negocio, demos e invitaciones, con recorridos 3D, animaciones y contacto por WhatsApp</span></div>
+      <div class="fact"><b>Comercio electrónico</b><span>Dos tiendas en operación con WordPress y WooCommerce: catálogo, inventario, Mercado Pago, PSE y PayPal</span></div>
+      <div class="fact"><b>Aplicaciones</b><span>Seis en desarrollo o uso propio: diagnóstico de carros, finanzas, taller, conducción, control de proyectos y gimnasio</span></div>
+      <div class="fact"><b>Logística y administración</b><span>Experiencia desde 2018 en inventarios, ventas y manejo de negocios</span></div>
     </div>
   </div>
 </section>
@@ -252,10 +283,37 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 <section id="proyectos" class="band">
   <div class="wrap">
     <h2>Proyectos</h2>
-    <p class="lead">Sitios y sistemas reales, con su estado actual tal como está.</p>
+    <p class="lead">Haz clic en cualquiera para ver qué contiene, con qué se hizo, qué tiene de innovador y hacia dónde va. Todos se pueden usar ahí mismo.</p>
+    <div class="filtros" id="filtros"></div>
     <div class="cards" id="cards"></div>
   </div>
 </section>
+
+<section id="modulos" class="band zone">
+  <div class="wrap">
+    <h2>Módulos para armar tu aplicación</h2>
+    <p class="lead">Cada uno funciona aquí mismo. Pruébalos con datos de ejemplo y suma a tu cotización los que necesites.</p>
+    <div class="mods"><div class="mt" id="mod-t" role="tablist" aria-label="Módulos"></div><div class="mp" id="mod-p" role="tabpanel"></div></div>
+  </div>
+</section>
+
+<section id="comandos" class="band">
+  <div class="wrap">
+    <h2>Aplicaciones que cambian con una instrucción</h2>
+    <p class="lead">Pruébalo: escribe una orden y mira cómo se actualiza esta tienda de ejemplo.</p>
+    <div class="cmd">
+      <div>
+        <form id="orden-f"><label for="orden">Escribe una orden</label><div class="cin"><input id="orden" autocomplete="off" maxlength="90" placeholder="Agrega vela de masajes a $25.000"><button>Aplicar</button></div></form>
+        <div class="ejem" id="ejem"><button type="button">Cambia el nombre a Rêve</button><button type="button">Pon el color morado</button><button type="button">Agrega vela de masajes a $25.000</button><button type="button">Cambia el precio del tazón a 55 mil</button><button type="button">Activa domicilios</button><button type="button">Modo oscuro</button><button type="button">Quita el bol</button><button type="button">Deshacer</button></div>
+        <ol class="reg" id="reg" aria-live="polite"></ol>
+        <p class="lead" style="margin:18px 0 0;font-size:15px">Esta demo entiende una lista fija de órdenes. En un proyecto real la instrucción va en tus palabras por WhatsApp: la trabajo con un asistente de IA, reviso el cambio, lo pruebo y lo publico. Cada versión queda guardada por si hay que volver atrás.</p>
+      </div>
+      <div class="tel" id="tel" aria-label="Vista de la tienda de ejemplo"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band cta"><div class="wrap"><div><h2>¿Cuánto costaría el tuyo?</h2><p>Calcula el valor en un minuto y compáralo con los precios publicados en Colombia.</p></div><a class="btn solid" href="cotizador/index.html">Abrir el cotizador</a></div></section>
 
 <section id="casos" class="band zone">
   <div class="wrap">
@@ -301,13 +359,13 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
               <div><b>~700</b>rpm estables <s>1440–2560</s></div>
               <div><b>Python</b>escáner propio, hecho con apoyo de IA</div>
             </div>
-            <a class="btn-big" href="proyectos/consola-tiida/">Abrir la consola <span aria-hidden="true">→</span></a>
+            <a class="btn-big" href="proyectos/consola-tiida/index.html">Abrir la consola <span aria-hidden="true">→</span></a>
             <a class="sublink" href="https://github.com/autoorigen/portafolio/blob/main/proyectos/consola-tiida/obdscan.py" target="_blank" rel="noopener">Código del escáner</a>
           </div>
-          <a class="peek" href="proyectos/consola-tiida/" aria-label="Vista previa de la consola OBD2: abrirla">
+          <a class="peek" href="proyectos/consola-tiida/index.html" aria-label="Vista previa de la consola OBD2: abrirla">
             <div class="peek-bar"><i></i><i></i><i></i>consola-tiida</div>
             <div class="peek-view" id="peek">
-              <iframe src="proyectos/consola-tiida/" title="Vista previa de la consola OBD2" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+              <iframe src="proyectos/consola-tiida/index.html" title="Vista previa de la consola OBD2" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
               <span class="peek-tip">Vista previa · baja para recorrerla</span>
             </div>
           </a>
@@ -342,26 +400,33 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 <section id="contacto" class="band contact">
   <div class="wrap">
     <h2>Contacto</h2>
-    <p class="lead">Busco un rol junior en administración web, soporte de comercio electrónico o desarrollo web.</p>
+    <p class="lead">Cotizo páginas, tiendas y aplicaciones. También busco un rol junior en administración web, soporte de comercio electrónico o desarrollo web.</p>
     <ul>
       <li><b>Correo</b><a href="mailto:autoorigen@gmail.com" style="color:#fff">autoorigen@gmail.com</a></li>
       <li><b>Teléfono y WhatsApp</b><a href="tel:+573122033506">312 203 3506</a><a class="wa" href="https://wa.me/573122033506?text=Hola%20Juan%20Manuel%2C%20vi%20tu%20portafolio" target="_blank" rel="noopener">Escribir por WhatsApp</a></li>
       <li><b>GitHub</b><a href="https://github.com/autoorigen" style="color:#fff">github.com/autoorigen</a></li>
-      <li><b>Hoja de vida</b><a href="hoja-de-vida.pdf" style="color:#fff">Descargar en PDF</a></li>
+      <li><b>Hoja de vida</b><a href="https://autoorigen.github.io/portafolio/hoja-de-vida.pdf" target="_blank" rel="noopener" style="color:#fff">Descargar en PDF</a></li>
     </ul>
-    <p class="note">Actualizado el 28 de noviembre de 2026.</p>
+    <p class="note">Actualizado el 24 de diciembre de 2026.</p>
   </div>
 </section>
 
+<dialog id="ficha" aria-labelledby="ft"></dialog>
+
 <footer class="site"><div class="wrap">Sitio en HTML, CSS y JavaScript, sin frameworks · Juan Manuel Palacios Giraldo.</div></footer>
 
+<script src="datos/precios.js"></script>
+<script src="cotizador/motor.js"></script>
+<script src="datos/proyectos.js"></script>
+<script src="datos/fichas.js"></script>
 <script>
 {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   const skills = [
     {g:'WordPress y e-commerce', items:[['WordPress','Práctico'],['WooCommerce','Práctico'],['Elementor y WPBakery','Práctico'],['Mercado Pago, PayPal, PSE','Guiado']]},
-    {g:'Soporte y herramientas', items:[['Linux, terminal y SSH','Práctico'],['Diagnóstico con curl y API REST','Guiado'],['Diagnóstico OBD2 con ELM327','Guiado'],['Git y GitHub','Guiado'],['Hosting (Hostinger)','Guiado'],['SEO on-page','Guiado']]},
+    {g:'Soporte y herramientas', items:[['Linux, terminal y SSH','Práctico'],['Diagnóstico con curl y API REST','Guiado'],['Git y GitHub','Guiado'],['Hosting (Hostinger)','Guiado'],['SEO on-page','Guiado']]},
+    {g:'Aplicaciones con apoyo de IA', items:[['Definir y probar con asistentes de IA','Práctico'],['Next.js y Supabase','Guiado'],['Android (Kotlin)','Guiado'],['iPhone (SwiftUI)','Guiado'],['Diagnóstico OBD2 con ELM327','Guiado']]},
     {g:'En formación', items:[['HTML y CSS','Guiado'],['JavaScript','En formación'],['Python y Flask','En formación']]}
   ];
   const cls = {'Práctico':'l3','Guiado':'l2','En formación':'l1'};
@@ -369,41 +434,20 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
     `<div class="panel"><h3>${esc(s.g)}</h3>${s.items.map(([n,l]) =>
       `<div class="row"><span>${esc(n)}</span><span class="lvl ${cls[l]}">${esc(l)}</span></div>`).join('')}</div>`).join('');
 
-  const projects = [
-    {name:'Suave Lirio', what:'Tienda en línea de accesorios en satín, hecha en Medellín.',
-     problem:'La marca necesitaba vender en línea en Colombia con un catálogo claro y contacto directo.',
-     role:'Desarrollo del sitio: estructura del catálogo por rutinas de día y de noche, precios en COP, promociones, WhatsApp y formulario. Proyecto versionado en GitHub.',
-     tech:['WordPress','Elementor','WooCommerce','Hostinger','GitHub'], status:['s-ok','En línea, con mejoras en curso'],
-     link:['suavelirio.com','https://suavelirio.com']},
-    {name:'La Tienda del Discípulo', what:'Tienda de libros en PDF y en formato físico.',
-     problem:'Un comercio real que necesita pagos confiables para Colombia y el exterior, y entrega digital sin fricción.',
-     role:'Administración y soporte: productos digitales y físicos, inventario, precios, moneda, checkout, pasarelas de pago y diagnóstico de plugins con curl y la API REST.',
-     tech:['WordPress','WooCommerce','WPBakery','Mercado Pago','PayPal'], status:['s-ok','En operación'],
-     link:['latiendadeldiscipulo.com','https://latiendadeldiscipulo.com']},
-    {name:'Plataforma Autoorigen', what:'Sistema web para un taller automotriz, con un módulo de diagnóstico OBD2.',
-     problem:'El taller necesitaba agendar citas, mostrar a cada cliente el historial de su vehículo y explicarle las fallas de forma que las entienda.',
-     role:'Definí los requisitos del negocio y construí el sistema con asistencia de IA: citas, historial por vehículo con código de acceso, panel administrativo y API REST para una app de mecánicos. Nuevo: módulo de escaneo OBD2 (adaptador ELM327 y script en Python) y una consola visual que traduce los códigos de falla, muestra la pieza afectada y guía el reaprendizaje con temporizador.',
-     tech:['Python','Flask','SQLite','Socket.IO','PWA','OBD2','ELM327'], status:['s-wip','En desarrollo · módulo OBD2 probado en un carro real'],
-     links:[['Consola OBD2 del Tiida','proyectos/consola-tiida/'],['Repositorio en GitHub','https://github.com/autoorigen/autoorigen1.0']]},
-    {name:'Invitación web de XV años', what:'Tarjeta de invitación interactiva hecha como página web.',
-     problem:'Una familia quería una invitación que se abriera en el celular y se compartiera por WhatsApp, en lugar de una tarjeta impresa.',
-     role:'Diseño y desarrollo de una sola página: cuenta regresiva animada, alitas y destellos en movimiento, detalles del evento, código de vestimenta, lluvia de sobres, confirmación de asistencia y playlist colaborativa de Spotify. Menú que se recoge al bajar, versión para celular, archivo .zip para WhatsApp y video vertical del recorrido.',
-     tech:['HTML','CSS','JavaScript','SVG','Responsive'], status:['s-ok','Entregada · demo con datos ficticios'],
-     links:[['Ver la demo','proyectos/invitacion-xv/']]}
-  ];
-  document.getElementById('cards').innerHTML = projects.map(p => `
-    <article class="card">
-      <header><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p></header>
-      <dl>
-        <dt>Problema</dt><dd>${esc(p.problem)}</dd>
-        <dt>Mi participación</dt><dd>${esc(p.role)}</dd>
-        <dt>Tecnologías</dt><dd class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</dd>
-        <dt>Estado</dt><dd><span class="status ${p.status[0]}">${esc(p.status[1])}</span></dd>
-      </dl>
-      <footer class="links">${(p.links || [p.link]).map(([t,u]) => /^https?:/.test(u)
-        ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`
-        : `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</footer>
+  // Los proyectos viven en datos/proyectos.js
+  const P = window.PROYECTOS, cards = document.getElementById('cards'), filtros = document.getElementById('filtros');
+  cards.innerHTML = P.map(p => `
+    <article class="card" data-g="${p.grupo}">
+      ${p.img ? `<img src="img/${p.img}.webp" alt="Pantalla de ${esc(p.nombre)}" loading="lazy" width="960" height="600">` : `<div class="sin" aria-hidden="true">${esc(p.nombre)}</div>`}
+      <div class="cu"><h3>${esc(p.nombre)}</h3><p class="m">${esc(p.que)}</p>
+        <span class="status ${p.estado[0]}">${esc(p.estado[1])}</span>
+        <button type="button" class="ver" aria-haspopup="dialog" aria-label="Ver la ficha de ${esc(p.nombre)}">Ver qué contiene${(window.FICHAS[p.nombre] || {}).vivo ? ' y usarlo' : ''}</button></div>
     </article>`).join('');
+  const G = [['todos','Todos'],['web','Páginas y tiendas'],['app','Aplicaciones']];
+  filtros.innerHTML = G.map(([g,n]) => `<button type="button" data-g="${g}" aria-pressed="${g === 'todos'}">${n} (${g === 'todos' ? P.length : P.filter(p => p.grupo === g).length})</button>`).join('');
+  filtros.addEventListener('click', e => { const g = e.target.dataset.g; if (!g) return;
+    for (const b of filtros.children) b.setAttribute('aria-pressed', b === e.target);
+    for (const c of cards.children) c.hidden = g !== 'todos' && c.dataset.g !== g; });
   // Vista previa de la consola: se escala al recuadro y se recorre al bajar la página
   const peek = document.getElementById('peek');
   if (peek) {
@@ -429,5 +473,8 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   }
 }
 </script>
+<script src="datos/comandos.js"></script>
+<script src="datos/modulos.js"></script>
+<script src="datos/fichas-ver.js"></script>
 </body>
 </html>

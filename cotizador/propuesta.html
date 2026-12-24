@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Preparar propuesta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="estilo.css">
+<style>
+.lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:start}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}.g label,.uno{font-size:14px;font-weight:600;display:block}.g input,.uno textarea,.uno input{margin-top:4px;font-weight:400}.ancho{grid-column:1/-1}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 128px 44px;gap:8px;margin-bottom:8px}.fila button{padding:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.hoja{background:#fff;color:#0b0d14;color-scheme:light;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:15px}
+.hoja header{background:#1240e0;color:#fff;padding:26px 30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.hoja header p{margin:4px 0 0}
+.cu{padding:24px 30px}.cu h3{font-size:17px;margin:22px 0 6px}.cu p{margin:4px 0;white-space:pre-line}
+.cu table{width:100%;border-collapse:collapse;margin-top:8px}.cu td{padding:8px 0;border-top:1px solid #d5dcf5;vertical-align:top}.cu td+td{text-align:right;white-space:nowrap;padding-left:14px}
+.cu .t td{font:700 21px "Space Grotesk",Inter,sans-serif;border-top:2px solid #1240e0}
+@media(max-width:900px){.lado{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.cu,.hoja header{padding:20px 16px}.fila{grid-template-columns:minmax(0,1fr) 112px 44px}}
+@media print{@page{margin:12mm}.top,.ed{display:none!important}.band{padding:0}.lado{display:block}.hoja{border:0;font-size:12pt}.hoja header{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}}
+</style></head><body>
+<header class="top band"><div class="wrap"><a href="index.html">← Cotizador</a><h1>Preparar propuesta</h1><p>Pega el código que llega en el WhatsApp del cliente, ajusta los valores y entrega la propuesta en PDF o como texto.</p></div></header>
+<main class="band"><div class="wrap lado"><div class="ed">
+<div class="g"><label class="ancho">Código de la cotización<input id="cod" placeholder="tienda.animacion.productos-2" autocapitalize="off" spellcheck="false"></label></div>
+<div class="btns" style="margin-top:0"><button id="cargar">Cargar código</button></div><p class="muted" id="msg" role="status"></p>
+<div class="g"><label>Cliente<input id="cliente"></label><label>Contacto<input id="contacto"></label><label class="ancho">Proyecto<input id="proyecto"></label><label>Número<input id="num"></label><label>Fecha<input id="fecha" type="date"></label><label>Válida por (días)<input id="vig" type="number" min="1"></label><label>Entrega (días hábiles)<input id="plazo"></label></div>
+<h2>Conceptos</h2><div id="filas"></div><button class="sec" id="mas">Agregar concepto</button>
+<div class="g" style="margin-top:22px"><label>Descuento %<input id="desc" type="number" min="0" max="100"></label><label>IVA %<input id="iva" type="number" min="0" max="100"></label><label class="ancho">Mantenimiento al mes<input id="mant" type="number" min="0" step="10000"></label></div>
+<label class="uno">Forma de pago<textarea id="pago" rows="3"></textarea></label><br><label class="uno">Notas<textarea id="notas" rows="4"></textarea></label>
+<div class="btns"><button id="pdf" hidden style="display:none">Imprimir o guardar PDF</button><button class="sec" id="copiar">Copiar como texto</button><button class="sec" id="nueva">Empezar otra</button></div>
+<p class="muted">El borrador se guarda solo en este navegador.</p></div>
+<article class="hoja" id="hoja" aria-label="Vista previa de la propuesta"></article></div></main>
+<script src="../datos/precios.js"></script><script src="motor.js"></script>
+<script>{
+const {P,cop,esc,calcular,leer}=Motor,$=i=>document.getElementById(i),K='propuesta-v1',C=['cliente','contacto','proyecto','num','fecha','vig','plazo','desc','iva','mant','pago','notas'];
+const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nueva=()=>({cliente:'',contacto:'',proyecto:'',num:hoy().replace(/-/g,'')+'-1',fecha:hoy(),vig:15,plazo:'',desc:0,iva:0,mant:0,pago:'50 % para empezar, 30 % al aprobar el diseño y 20 % a la entrega.',notas:P.noIncluye,lineas:[],incluye:[]});
+let d;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}d=d&&Array.isArray(d.lineas)?d:nueva();
+const num=v=>Math.max(0,Number(v)||0);
+const cta=()=>{const sub=d.lineas.reduce((a,l)=>a+num(l.valor),0),de=sub*Math.min(100,num(d.desc))/100,iv=(sub-de)*num(d.iva)/100;return{sub,de,iv,tot:sub-de+iv}};
+const fl=f=>{const [y,m,x]=f.split('-').map(Number);return y&&m&&x?new Date(y,m-1,x).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):''};
+function campos(){for(const c of C)$(c).value=d[c];$('filas').innerHTML=d.lineas.map((l,i)=>`<div class="fila"><input id="n${i}" data-i="${i}" data-k="nombre" value="${esc(l.nombre)}" aria-label="Concepto ${i+1}"><input id="v${i}" data-i="${i}" data-k="valor" type="number" min="0" value="${num(l.valor)}" aria-label="Valor ${i+1}"><button class="sec" data-q="${i}" aria-label="Quitar concepto ${i+1}">×</button></div>`).join('')}
+function resumen(){const c=cta(),r=[];if(c.de||c.iv)r.push(['Subtotal',c.sub]);if(c.de)r.push([`Descuento (${num(d.desc)} %)`,-c.de]);if(c.iv)r.push([`IVA (${num(d.iva)} %)`,c.iv]);r.push(['Total',c.tot]);return r}
+const signo=v=>v<0?'−'+cop(-v):cop(v);
+function pinta(){$('hoja').innerHTML=`<header><div><h2 style="margin:0">Propuesta</h2><p>Juan Manuel Palacios Giraldo<br>Desarrollo web y aplicaciones</p></div><div><p>N.º ${esc(d.num)}<br>${esc(fl(d.fecha))}<br>Válida por ${num(d.vig)} días</p></div></header><div class="cu"><p><b>Para:</b> ${esc(d.cliente||'Nombre del cliente')}${d.contacto?' · '+esc(d.contacto):''}</p>${d.proyecto?`<p><b>Proyecto:</b> ${esc(d.proyecto)}</p>`:''}
+<table>${d.lineas.map(l=>`<tr><td>${esc(l.nombre)}</td><td>${cop(num(l.valor))}</td></tr>`).join('')||'<tr><td>Carga un código o agrega conceptos</td><td></td></tr>'}${resumen().map(([n,v],i,a)=>`<tr class="${i===a.length-1?'t':''}"><td>${n}</td><td>${signo(v)}</td></tr>`).join('')}</table>
+${num(d.mant)?`<p>Mantenimiento opcional: <b>${cop(num(d.mant))} al mes</b></p>`:''}${d.incluye.length?`<h3>Incluye</h3><p>${esc(d.incluye.join('\n'))}</p>`:''}${d.plazo?`<h3>Entrega</h3><p>${esc(d.plazo)} días hábiles desde el primer pago y la entrega del contenido.</p>`:''}<h3>Forma de pago</h3><p>${esc(d.pago)}</p>${d.notas?`<h3>Notas</h3><p>${esc(d.notas)}</p>`:''}<h3>Contacto</h3><p>312 203 3506 · autoorigen@gmail.com</p></div>`;
+ try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+const texto=()=>[`*Propuesta N.º ${d.num}*`,d.cliente&&`Para: ${d.cliente}`,d.proyecto&&`Proyecto: ${d.proyecto}`,'',...d.lineas.map(l=>`• ${l.nombre}: ${cop(num(l.valor))}`),'',...resumen().map(([n,v],i,a)=>i===a.length-1?`*${n}: ${signo(v)}*`:`${n}: ${signo(v)}`),num(d.mant)&&`Mantenimiento opcional: ${cop(num(d.mant))} al mes`,d.plazo&&`Entrega: ${d.plazo} días hábiles`,'',`Forma de pago: ${d.pago}`,d.notas,`Válida por ${num(d.vig)} días.`].filter(x=>x||x==='').join('\n');
+for(const c of C)$(c).addEventListener('input',e=>{d[c]=e.target.value;pinta()});
+$('filas').addEventListener('input',e=>{const{i,k}=e.target.dataset;if(k){d.lineas[i][k]=e.target.value;pinta()}});
+$('filas').addEventListener('click',e=>{const q=e.target.dataset.q;if(q){d.lineas.splice(q,1);campos();pinta()}});
+$('mas').addEventListener('click',()=>{d.lineas.push({nombre:'Concepto nuevo',valor:0});campos();pinta();$('n'+(d.lineas.length-1)).select()});
+$('cargar').addEventListener('click',()=>{const s=leer($('cod').value.replace(/^\s*c[óo]digo:\s*/i,''));if(!s){$('msg').textContent='Ese código no se reconoce. Cópialo completo, desde el tipo de proyecto.';return}
+ const r=calcular(s);d.lineas=r.lineas.map(l=>({...l}));d.plazo=r.dias.join(' a ');d.mant=r.mant.precio;d.incluye=r.t.incluye;$('msg').textContent='Código cargado.';campos();pinta()});
+$('nueva').addEventListener('click',()=>{const b=$('nueva');if(b.dataset.ok){d=nueva();delete b.dataset.ok;b.textContent='Empezar otra';$('cod').value='';campos();pinta()}else{b.dataset.ok=1;b.textContent='¿Borrar este borrador?';setTimeout(()=>{delete b.dataset.ok;b.textContent='Empezar otra'},4000)}});
+$('pdf').addEventListener('click',()=>print());
+$('copiar').addEventListener('click',async()=>{let ok=1;try{await navigator.clipboard.writeText(texto())}catch(e){ok=0}$('copiar').textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>$('copiar').textContent='Copiar como texto',1800)});
+campos();pinta()}</script></body></html>

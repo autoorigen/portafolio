@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEC Store · iPhone nuevos y usados, accesorios y servicio técnico</title>
+  <meta name="description" content="iPhone nuevos y usados certificados del 13 al 18 Pro Max, accesorios, protectores personalizados, audio, cámaras y servicio técnico especializado.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="home">
+<p style="position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 12px;border-radius:99px;background:#14161d;color:#fff;font:600 13px Inter,sans-serif">Demo · precios e inventario de ejemplo</p>
+  <main>
+    <!-- HERO con vitrina animada -->
+    <section class="hero container">
+      <div class="hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Del iPhone 13 al 18 Pro Max</span>
+          <h1 class="title-xl"><span class="chrome-text">Tecnología</span><br><span class="iri-text">sin límites.</span></h1>
+          <p class="lead">iPhone nuevos y usados certificados, con cada detalle a la vista: pruebas funcionales, salud de batería y fotos de cada marca física. Más accesorios, protectores a tu medida y servicio técnico especializado.</p>
+          <div class="flex" style="margin-top:28px">
+            <a class="btn primary" href="iphone.html">Ver iPhone <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="iphone.html?tipo=usados">Usados certificados</a>
+            <a class="btn" href="reparacion.html">Reparar mi iPhone</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><b class="iri-text">22</b><span>modelos de iPhone</span></div>
+            <div class="stat"><b class="iri-text">12</b><span>pruebas por equipo usado</span></div>
+            <div class="stat"><b class="iri-text">100%</b><span>detalles declarados</span></div>
+          </div>
+        </div>
+        <div id="showcase" class="reveal"></div>
+      </div>
+    </section>
+
+    <!-- CATEGORÍAS -->
+    <section class="section container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Explora</span>
+        <h2 class="title-lg">Todo lo que necesitas, <span class="iri-text">en un solo lugar</span></h2>
+      </div>
+      <div class="grid g3" id="cats"></div>
+    </section>
+
+    <!-- NUEVOS VS USADOS -->
+    <section class="section container">
+      <div class="grid g2">
+        <a href="iphone.html?tipo=nuevos" class="glass card hover tilt reveal iri-border" style="padding:34px">
+          <span class="badge new">Nuevos</span>
+          <h3 class="title-md" style="margin-top:14px">Sellados, con garantía</h3>
+          <p>Toda la línea desde el iPhone 13 hasta el 18 Pro Max. Elige color y capacidad y aparta el tuyo por WhatsApp.</p>
+          <div class="flex" id="newPreview" style="gap:4px;height:170px;align-items:flex-end"></div>
+        </a>
+        <a href="iphone.html?tipo=usados" class="glass card hover tilt reveal" style="padding:34px">
+          <span class="badge used">Usados certificados</span>
+          <h3 class="title-md" style="margin-top:14px">Transparencia total</h3>
+          <p>Cada usado muestra su estado: Face ID, cámaras, micrófonos, batería y, sobre todo, cada pelón, golpe o fisura marcado sobre el equipo.</p>
+          <div class="flex" id="usedPreview" style="gap:4px;height:170px;align-items:flex-end"></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- TEASER SERVICIO TÉCNICO -->
+    <section class="section container">
+      <div class="glass card reveal" style="padding:40px;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center" id="repTeaser">
+        <div>
+          <span class="eyebrow">Servicio técnico especializado</span>
+          <h2 class="title-lg">¿Se te quebró la pantalla? <span class="iri-text">Lo dejamos como nuevo.</span></h2>
+          <p>Pantallas, baterías, tapas traseras, cámaras, puertos de carga y Face ID. Diagnóstico gratis y garantía en cada reparación.</p>
+          <div class="flex"><a class="btn primary" href="reparacion.html">Ver servicios</a><a class="btn" href="reparacion.html#cotizar">Cotizar ahora</a></div>
+        </div>
+        <div class="bat-anim" id="batTeaser"><div class="big"><div class="lvl"></div></div><div class="pct">72%</div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/showcase.js"></script>
+  <script>
+    initShowcase(document.getElementById("showcase"));
+
+    const cats = [
+      ["iphone.html", "iPhone", "Nuevos y usados certificados, del 13 al 18 Pro Max.", phoneSVG(modelById("17-pro-max"), { color: 1 })],
+      ["accesorios.html", "Fundas y vidrios", "Fundas, vidrios mate, transparente y antiespía.", ART.caseArt("#7b61ff", "silicona")],
+      ["protector-personalizado.html", "Protector a tu gusto", "Diseña tu protector: tipo de vidrio, acabado y lámina trasera.", ART.glassArt()],
+      ["tecnologia.html#parlantes", "Parlantes", "Sonido potente para llevar a todas partes.", ART.speakerArt("#3d4a8a")],
+      ["tecnologia.html#camaras", "Cámaras de bolsillo", "Cámaras con estabilizador tipo Osmo Pocket.", ART.pocketCamArt()],
+      ["reparacion.html", "Servicio técnico", "Pantallas, baterías, cámaras y más, con garantía.", ART.wrenchArt()],
+    ];
+    document.getElementById("cats").innerHTML = cats.map(([h, t, d, art], i) => `
+      <a href="${h}" class="glass card hover tilt cat-card reveal" style="transition-delay:${i * 60}ms">
+        <span class="btn sm icon go">${ICON.arrow}</span>
+        <div class="art" style="height:150px">${art.replace("<svg", '<svg style="height:150px;width:auto"')}</div>
+        <div><h3>${t}</h3><p class="small" style="margin:0">${d}</p></div>
+      </a>`).join("");
+    observeReveal();
+
+    const prev = (ids, el, used) => {
+      document.getElementById(el).innerHTML = ids.map((id, i) => {
+        const m = modelById(id);
+        const u = used ? USED.find((x) => x.model === id) : null;
+        return `<div style="height:${130 + i * 12}px">${phoneSVG(m, { color: u ? u.color : i % m.colors.length, defects: u ? u.defects : [] }).replace("<svg", '<svg style="height:100%;width:auto"')}</div>`;
+      }).join("");
+    };
+    prev(["13", "15", "16-pro", "18-pro-max"], "newPreview");
+    prev(["14-pro", "15", "13-pro-max", "17-pro-max"], "usedPreview", true);
+
+    const bt = document.getElementById("batTeaser");
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return; o.disconnect();
+      setTimeout(() => { bt.classList.add("full"); let p = 72; const t = setInterval(() => { p++; bt.querySelector(".pct").textContent = p + "%"; if (p >= 100) clearInterval(t); }, 70); }, 400);
+    }, { threshold: .5 }).observe(bt);
+    if (innerWidth < 800) document.getElementById("repTeaser").style.gridTemplateColumns = "1fr";
+  </script>
+</body>
+</html>

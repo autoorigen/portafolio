@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Administración · ABC en casa</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  body{background:#F4FBFE}
+  .sim{background:#FFF3D1;text-align:center;font-size:14px;padding:8px 16px;font-weight:700}
+  .adm{max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+  .adm-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .adm-top h1{font-size:clamp(28px,4vw,40px);margin:0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+  .kpi{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:var(--sombra)}
+  .kpi span{display:block;font-size:14px;color:#555;font-weight:700}
+  .kpi b{font-family:var(--f-titulo);font-size:30px;white-space:nowrap}
+  .kpi.main{background:var(--carbon);color:#fff}.kpi.main span{color:#cfefff}.kpi.main b{color:var(--cielo)}
+  .tabs-adm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tabs-adm button{border:2px solid var(--carbon);background:#fff;color:var(--carbon);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
+  .tabs-adm button[aria-selected="true"]{background:var(--carbon);color:#fff}
+  .semana{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .dia{background:#fff;border-radius:18px;padding:12px;min-height:220px;box-shadow:var(--sombra)}
+  .dia h3{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .dia h3 small{font-family:var(--f-texto);font-size:12px;color:#666;font-weight:700}
+  .ses{border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px;background:color-mix(in srgb,var(--k) 16%,white);border-left:6px solid var(--k);font-size:14px}
+  .ses b{display:block;font-size:15px}
+  .ses .hrs{white-space:nowrap}
+  .ses .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .ses .acc button{color:var(--carbon);font:inherit;font-size:12px;font-weight:800;border-radius:999px;border:0;padding:7px 11px;cursor:pointer;min-height:32px}
+  .ok-chip{display:inline-block;background:#1a9a5a;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-top:6px}
+  .pend-chip{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-top:6px}
+  .noche-chip{display:inline-block;background:var(--carbon);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}
+  .manana-chip{display:inline-block;background:var(--sol);border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}
+  @media (max-width:1000px){.semana{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:600px){.semana{grid-template-columns:1fr}.dia{min-height:0}}
+  .planilla{background:#fff;border-radius:18px;box-shadow:var(--sombra);overflow-x:auto}
+  table.xl{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+  .xl th,.xl td{border:1px solid #dcebf2;padding:9px 12px;text-align:left}
+  .xl th{background:#E6F7FE;font-weight:800;position:sticky;top:0}
+  .xl td.n,.xl th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .xl tfoot td{background:var(--carbon);color:#fff;font-weight:800}
+  .xl tfoot td.n.big{color:var(--cielo);font-size:17px}
+  .xl .col{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+  .xl .rn{background:#f7f7f7;color:#888;text-align:center;width:38px;font-size:12px}
+  .barras{display:grid;gap:8px;margin:22px 0 6px}
+  .barra{display:grid;grid-template-columns:90px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+  .barra .pista{height:22px;background:#eaf6fb;border-radius:8px;overflow:hidden;display:flex}
+  .barra .pista i{display:block;height:100%}
+  .barra .v{text-align:right;white-space:nowrap}
+  .leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:6px}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .lista-conf{display:grid;gap:10px}
+  .conf{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--sombra);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+  .conf .v{font-family:var(--f-titulo);font-size:20px;font-weight:700;white-space:nowrap}
+  .conf small{color:#666}
+  .modal{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal.abierto{display:flex}
+  .modal .caja{background:#fff;border-radius:22px;max-width:480px;width:100%;padding:26px;max-height:92vh;overflow:auto}
+  .fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .wa-burbuja{background:#DCF8C6;border-radius:14px 14px 14px 2px;padding:12px 14px;margin:14px 0;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .wa-burbuja small{display:block;color:#5a7a5a;font-size:12px;margin-bottom:4px;font-weight:700}
+  .totalbox{background:var(--cielo-claro);border-radius:14px;padding:12px 16px;font-weight:800;margin:6px 0 14px}
+  .vacio{color:#666;font-size:14px;text-align:center;padding:10px}
+  .tabs-adm{position:sticky;top:76px;z-index:20;background:#F4FBFE;padding:10px 0;scroll-margin-top:76px}
+  .conf-grupo h3{font-size:18px;margin:18px 0 8px;display:flex;justify-content:space-between}
+  .tarjetas{display:none}
+  .tn{background:#fff;border-radius:16px;box-shadow:var(--sombra);padding:14px 16px;margin-bottom:10px;border-left:8px solid var(--k)}
+  .tn h4{font-family:var(--f-titulo);font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}
+  .tn dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0}
+  .tn dt{font-size:12px;color:#666;font-weight:700}.tn dd{margin:0 0 4px;font-weight:700;white-space:nowrap}
+  .tn.total{background:var(--carbon);color:#fff;border-left-color:var(--cielo)}.tn.total dt{color:#cfefff}.tn.total h4 span:last-child{color:var(--cielo)}
+  @media (max-width:700px){.planilla{display:none}.tarjetas{display:block}}
+  @media (max-width:600px){.adm{padding:20px 14px 60px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi b{font-size:21px}.kpi.main{grid-column:1/-1}.fila2{grid-template-columns:1fr}.modal .caja{padding:20px}}
+</style>
+</head>
+<body>
+<div class="sim">Simulación · los datos son de ejemplo y se guardan solo en este navegador</div>
+<header class="header">
+  <nav class="wrap nav" aria-label="Principal">
+    <a href="index.html" class="brand"><img src="assets/img/logo.png" alt="ABC en casa, inicio"></a>
+    <button class="btn btn-borde btn-sm" id="salir" hidden>Cerrar sesión</button>
+  </nav>
+</header>
+
+<!-- Ingreso -->
+<main class="acceso" id="v-login">
+  <div class="wrap">
+    <div class="acceso-caja">
+      <p class="eyebrow">Administración</p>
+      <h1 style="font-size:32px">Hola, Mariana</h1>
+      <p>Para entrar, te enviamos un código de 6 dígitos al WhatsApp de administración.</p>
+      <div class="campo"><label>Usuario</label><input value="Mariana Giraldo" readonly></div>
+      <button class="btn btn-primario" id="enviar-cod" style="width:100%;justify-content:center">Enviar código a mi WhatsApp</button>
+      <div id="paso2" hidden>
+        <div class="wa-burbuja" id="burbuja"></div>
+        <form id="f-cod">
+          <div class="campo"><label for="cod">Código recibido</label><input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></div>
+          <p class="error" id="err-cod" role="alert"></p>
+          <button class="btn btn-oscuro" style="width:100%;justify-content:center">Entrar</button>
+        </form>
+      </div>
+      <p class="demo-nota">En la simulación, el mensaje de WhatsApp aparece aquí mismo. En la versión real llegaría al celular de Mariana.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Panel -->
+<main class="adm" id="v-panel" hidden>
+  <div class="adm-top">
+    <div><p class="eyebrow">Administración · Mariana Giraldo</p><h1>Semana de cuidado por horas</h1></div>
+    <div class="acciones" style="margin:0">
+      <button class="btn btn-primario btn-sm" id="nueva-conf">Confirmar servicio</button>
+      <button class="btn btn-borde btn-sm" id="nueva-ses">Agregar sesión</button>
+      <button class="btn btn-oscuro btn-sm" id="nuevo-nino">Agregar niño</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi main"><span>Ganado (confirmado)</span><b id="k-ganado"></b></div>
+    <div class="kpi"><span>Programado en la semana</span><b id="k-prog"></b></div>
+    <div class="kpi"><span>Pendiente por confirmar</span><b id="k-pend"></b></div>
+    <div class="kpi"><span>Horas trabajadas</span><b id="k-horas"></b></div>
+  </div>
+
+  <div class="tabs-adm" role="tablist" id="tabs-adm">
+    <button role="tab" aria-selected="true" data-tab="horario">Horario semanal</button>
+    <button role="tab" aria-selected="false" data-tab="ganancias">Ganancias</button>
+    <button role="tab" aria-selected="false" data-tab="confirmaciones">Confirmaciones</button>
+  </div>
+
+  <section id="t-horario"><div class="semana" id="semana"></div>
+    <p style="font-size:14px;color:#555;margin-top:14px">Tarifa por hora: mañana/día <b id="tar-m"></b> · noche (desde las 6:00 p. m.) <b id="tar-n"></b>.</p>
+  </section>
+
+  <section id="t-ganancias" hidden>
+    <div class="planilla"><table class="xl" id="tabla"></table></div>
+    <div class="tarjetas" id="tarjetas"></div>
+    <h3 style="margin-top:28px">Por día</h3>
+    <div class="barras" id="barras"></div>
+    <div class="leyenda"><span><i style="background:#1a9a5a"></i>Confirmado</span><span><i style="background:#bfe6f6"></i>Pendiente</span></div>
+    <div class="acciones">
+      <button class="btn btn-oscuro btn-sm" id="copiar">Copiar tabla para Excel</button>
+      <button class="btn btn-borde btn-sm" id="descargar">Descargar CSV</button>
+      <span id="msg-tabla" style="font-weight:700;align-self:center" role="status"></span>
+    </div>
+  </section>
+
+  <section id="t-confirmaciones" hidden>
+    <div class="lista-conf" id="lista-conf"></div>
+  </section>
+
+  <div class="acciones" style="margin-top:36px"><button class="btn btn-borde btn-sm" id="reiniciar">Reiniciar simulación</button></div>
+</main>
+
+<!-- Modal confirmar -->
+<div class="modal" id="m-conf" role="dialog" aria-modal="true" aria-labelledby="m-conf-t">
+  <div class="caja">
+    <h2 id="m-conf-t" style="font-size:26px">Confirmar servicio</h2>
+    <form id="f-conf">
+      <div class="campo"><label for="c-nino">Niño o niña</label><select id="c-nino"></select></div>
+      <div class="fila2">
+        <div class="campo"><label for="c-dia">Día</label><select id="c-dia"></select></div>
+        <div class="campo"><label for="c-inicio">Hora de inicio</label><input id="c-inicio" type="time" required></div>
+      </div>
+      <div class="campo"><label for="c-horas">Horas trabajadas</label><input id="c-horas" type="number" min="0.5" step="0.5" required></div>
+      <div class="campo"><label for="c-nota">Nota (opcional)</label><textarea id="c-nota" rows="2" placeholder="Ej.: hicimos pintura con esponjas"></textarea></div>
+      <div class="totalbox" id="c-total"></div>
+      <div class="acciones" style="margin:0"><button class="btn btn-primario">Confirmar y cargar</button><button type="button" class="btn btn-borde" data-cerrar>Cancelar</button></div>
+    </form>
+    <div id="c-listo" hidden>
+      <p style="font-weight:800;color:#1a7a4a">Servicio cargado. El total de la semana ya se actualizó.</p>
+      <div class="wa-burbuja" id="c-burbuja"></div>
+      <div class="acciones"><a class="btn btn-primario" id="c-wa" target="_blank" rel="noopener">Enviar a WhatsApp</a><button type="button" class="btn btn-borde" data-cerrar>Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal niño -->
+<div class="modal" id="m-nino" role="dialog" aria-modal="true" aria-labelledby="m-nino-t">
+  <div class="caja">
+    <h2 id="m-nino-t" style="font-size:26px">Agregar niño o niña</h2>
+    <form id="f-nino">
+      <div class="campo"><label for="n-nombre">Nombre</label><input id="n-nombre" required autocomplete="off"></div>
+      <div class="campo"><label for="n-edad">Edad</label><input id="n-edad" placeholder="Ej.: 3 años" required></div>
+      <p style="font-weight:800;margin:14px 0 6px">Primera sesión (opcional)</p>
+      <div class="fila2">
+        <div class="campo"><label for="n-dia">Día</label><select id="n-dia"><option value="">Sin sesión por ahora</option></select></div>
+        <div class="campo"><label for="n-inicio">Hora de inicio</label><input id="n-inicio" type="time" value="08:00"></div>
+      </div>
+      <div class="campo"><label for="n-horas">Horas</label><input id="n-horas" type="number" min="0.5" step="0.5" value="1"></div>
+      <div class="acciones" style="margin:0"><button class="btn btn-primario">Agregar</button><button type="button" class="btn btn-borde" data-cerrar>Cancelar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal sesión -->
+<div class="modal" id="m-ses" role="dialog" aria-modal="true" aria-labelledby="m-ses-t">
+  <div class="caja">
+    <h2 id="m-ses-t" style="font-size:26px">Agregar sesión</h2>
+    <form id="f-ses">
+      <div class="campo"><label for="s-nino">Niño o niña</label><select id="s-nino"></select></div>
+      <div class="fila2">
+        <div class="campo"><label for="s-dia">Día</label><select id="s-dia"></select></div>
+        <div class="campo"><label for="s-inicio">Hora de inicio</label><input id="s-inicio" type="time" value="08:00" required></div>
+      </div>
+      <div class="campo"><label for="s-horas">Horas</label><input id="s-horas" type="number" min="0.5" step="0.5" value="1" required></div>
+      <div class="acciones" style="margin:0"><button class="btn btn-primario">Agregar</button><button type="button" class="btn btn-borde" data-cerrar>Cancelar</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
