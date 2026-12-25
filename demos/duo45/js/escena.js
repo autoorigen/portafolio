@@ -66,17 +66,17 @@ function ambiente(n, d) {
 const grupos = {}, piezas = {}, cajas = {};
 const est = { az: -.35, el: .1, alto: 34, ancho: 12, x: W / 2, y: 15, z: -4, noche: 0 }, meta = { ...est };
 const den = { x: 0, y: 0, z: 0, gi: 0, in: 0, fov: 66, pez: 0, ang: 74 }, denM = { ...den }; let mez = 0, mezM = 0, plena = false, ojoPez = true;
-let abierto = null, aislada = null, sucio = true, listo = false, area = { x: 0, y: 0, w: 1, h: 1 }, filtroVis = null, modoTinte = 'nada', encima = null, animando = 0, tocables = false;
+let abierto = null, aislada = null, sucio = true, listo = false, area = { x: 0, y: 0, w: 1, h: 1 }, areaV = { ...area }, filtroVis = null, modoTinte = 'nada', encima = null, animando = 0, tocables = false;
 let vecinos = null, entorno = null, frente = null; const levante = {}; ORDEN.forEach(k => levante[k] = { y: 0, m: 0 });
 
 const suave = t => t * t * (3 - 2 * t), P0 = new T.Vector3(), T0 = new T.Vector3(), P1 = new T.Vector3(), T1 = new T.Vector3();
 function encuadre() {
   const w = innerWidth, h = lienzo.clientHeight, f0 = 32 * Math.PI / 360, tan = Math.tan(f0), k = suave(mez);
-  const d = Math.max(est.alto / (2 * tan * area.h / h), est.ancho / (2 * tan * area.w / h));
+  const d = Math.max(est.alto / (2 * tan * areaV.h / h), est.ancho / (2 * tan * areaV.w / h));
   const ce = Math.cos(est.el); P0.set(est.x + d * Math.sin(est.az) * ce, Math.max(est.y + d * Math.sin(est.el), .9), est.z + d * Math.cos(est.az) * ce); T0.set(est.x, est.y, est.z);
   if (k > 0) { P1.set(den.x, den.y, den.z); T1.set(den.x + 4 * Math.sin(den.gi) * Math.cos(den.in), den.y + 4 * Math.sin(den.in), den.z - 4 * Math.cos(den.gi) * Math.cos(den.in)); P0.lerp(P1, k); T0.lerp(T1, k); }
-  cam.position.copy(P0); cam.lookAt(T0); const f1 = Math.atan(Math.tan(den.fov * Math.PI / 360) * h / area.h); cam.fov = (f0 + (f1 - f0) * k) * 360 / Math.PI; cam.near = k > .4 ? .05 : .5;
-  cam.setViewOffset(w, h, w / 2 - (area.x + area.w / 2), h / 2 - (area.y + area.h / 2), w, h);
+  cam.position.copy(P0); cam.lookAt(T0); const f1 = Math.atan(Math.tan(den.fov * Math.PI / 360) * h / areaV.h); cam.fov = (f0 + (f1 - f0) * k) * 360 / Math.PI; cam.near = k > .4 ? .05 : .5;
+  cam.setViewOffset(w, h, w / 2 - (areaV.x + areaV.w / 2), h / 2 - (areaV.y + areaV.h / 2), w, h);
   esc.fog.near = (d + 25) * (1 - k) + 50 * k; esc.fog.far = (d + 150) * (1 - k) + 170 * k;
 }
 function talla() { const h = lienzo.clientHeight; rend.setSize(innerWidth, h, false); cam.aspect = innerWidth / h; cam.updateProjectionMatrix(); sucio = true; }
@@ -105,7 +105,7 @@ function huella(u) {
   const f = u.niveles === 2 ? -.4 : -.1; return u.lado === 'izq' ? [[-.05, 3.77, f, 15.14]] : [[3.79, W + .05, f, 15.14]];
 }
 function crearCajas(us) {
-  for (const u of us) { const n = typeof u.piso === 'number' && u.id !== 'local' ? u.piso : u.id, z = zPiso(n), h = u.id === 'local' ? 2.95 : u.id === 'semi' ? 2.5 : HP * u.niveles, col = BLANCO, m = matLuz(col), g = new T.Group();
+  for (const u of us) { const n = typeof u.piso === 'number' && u.id !== 'local' && u.id !== 'semi' ? u.piso : u.id, z = zPiso(n), h = u.id === 'local' ? 2.95 : u.id === 'semi' ? 2.5 : HP * u.niveles, col = BLANCO, m = matLuz(col), g = new T.Group();
     for (const q of huella(u)) for (const corta of [0, 1]) { const b = bloque(...q, z - .12, corta ? z + CORTE + .03 : z + h - .24, m); b.userData = { id: u.id, corta }; b.renderOrder = 3; g.add(b);
       const l = new T.LineSegments(new T.EdgesGeometry(b.geometry), new T.LineBasicMaterial({ color: col, transparent: true, opacity: 0, toneMapped: false, fog: false })); l.position.copy(b.position); l.renderOrder = 4; l.userData = { corta }; g.add(l); }
     g.userData = { m, u, n, z, h }; cajas[u.id] = g; esc.add(g); }
@@ -115,7 +115,7 @@ function crearCupos(P) { for (const k in CUPOS) CUPOS[k].slice(0, P[k].cupos).fo
 /* encima: conjunto de ids resaltados. modoTinte: nada (portada), suave (explorador), piso (planta abierta) */
 function tintar() {
   const hay = encima && encima.size, luz = { izq: null, der: null };
-  for (const id in cajas) { const g = cajas[id], { u, m, n, z, h } = g.userData, on = hay && encima.has(id), enPiso = modoTinte === 'piso' && abierto === n;
+  for (const id in cajas) { const g = cajas[id], { u, m, n, z, h } = g.userData, on = hay && encima.has(id), enPiso = modoTinte === 'piso' && (abierto === n || typeof n === 'number' && abierto > n && abierto < n + u.niveles); g.position.y = enPiso && abierto !== n ? (abierto - n) * HP : 0;
     const pasa = !filtroVis || filtroVis(u); let o = 0, a = 0;
     if (modoTinte === 'piso') { if (enPiso) { o = on ? .24 : .05; a = on ? 1 : .55; } }
     else if (modoTinte !== 'fuera') { if (on) { o = .34; a = 1; } else if (modoTinte === 'suave' && u.id !== 'semi' && pasa) { o = filtroVis ? .2 : .045; a = filtroVis ? .5 : .22; } }
@@ -134,7 +134,7 @@ function rotularEspacios(u, tipo, nivel, clic) {
   quitarRotulos(); const pts = PUNTOS[u.tipo][nivel], f = x => x.toFixed(2).replace('.', ','), z = zPiso(abierto) + 1;
   tipo.niveles[nivel].espacios.forEach((e, i) => { let [x, y] = pts[i]; if (/-02$/.test(u.tipo)) x = W - x; rotulo(e.nombre.replace(/ \(.*/, ''), e.ancho ? `${f(e.ancho)} × ${f(e.largo)} m` : '', x, y, z, '', () => clic(i)); });
 }
-function rotularUnidades(us, texto, clic) { quitarRotulos(); for (const u of us) { const x = u.id === '1001' ? 2.2 : u.lado === 'izq' ? 1.9 : W - 1.9, y = u.id === '1002' ? 11.6 : u.id === '1001' ? 3.6 : u.lado === 'izq' ? 5 : 9; rotulo(u.id, texto(u), x, y, zPiso(abierto) + 1.6, 'unidad', () => clic(u)); } }
+function rotularUnidades(us, texto, clic) { quitarRotulos(); for (const u of us) { const x = u.id === '1001' ? 2.2 : u.lado === 'izq' ? 1.9 : W - 1.9, y = u.id === '1002' ? 11.6 : u.id === '1001' ? 3.6 : u.lado === 'todo' ? 10 : u.lado === 'izq' ? 5 : 9; rotulo(u.id === 'local' ? 'Local' : u.id === 'semi' ? 'Semisótano' : u.id, texto(u), x, y, zPiso(abierto) + 1.6, 'unidad', () => clic(u)); } }
 function etiquetaPiso(titulo, sub, id) { quitarRotulos(); const g = cajas[id].userData; rotulo(titulo, sub, W + .3, -.3, Math.max(.6, g.z + Math.min(g.h, 5.2) / 2), 'piso'); }
 function moverRotulos() {
   const w = innerWidth, h = lienzo.clientHeight, puestos = [];
@@ -146,14 +146,15 @@ function moverRotulos() {
 }
 
 /* ---- entrar a un espacio ---- */
-const telon = document.getElementById('velo'); /* fundido corto: al cambiar de espacio no se atraviesan muros */
-function velo() { telon.classList.remove('pasa'); void telon.offsetWidth; telon.classList.add('pasa'); }
+/* Al cambiar de vista, la imagen anterior se queda encima y se desvanece: no hay cortes ni se atraviesan muros */
+const foto = document.getElementById('foto'), pincel = foto.getContext('2d'); let tapa = 0;
+function fundir() { if (calmo || !listo || perdido) return; dibujar(); if (foto.width !== lienzo.width || foto.height !== lienzo.height) { foto.width = lienzo.width; foto.height = lienzo.height; } pincel.drawImage(lienzo, 0, 0); tapa = 1; foto.style.opacity = 1; foto.style.visibility = 'visible'; }
 function entrar(u, nivel, i) {
   const p = OJOS[u.tipo][nivel][i], k = u.id === 'local' || u.id === 'semi' ? u.id : u.piso + nivel, z = zPiso(k), r = /-02$/.test(u.tipo), X = x => r ? W - x : x;
   denM.x = X(p[0]); denM.z = -p[1]; denM.y = z + p[2]; const dx = X(p[3]) - X(p[0]), dy = p[4] - p[1], dz = p[5] - p[2]; let g = Math.atan2(dx, dy); if (mezM) { while (g - den.gi > Math.PI) g -= 2 * Math.PI; while (g - den.gi < -Math.PI) g += 2 * Math.PI; }
-  ruta = null; if (mezM && !calmo) velo(); denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; denM.ang = 74; denM.pez = ojoPez ? 1 : 0; estoy = { u, nivel, k }; Object.assign(den, denM); mezM = 1; animando = 1; sucio = true;
+  ruta = null; if (plena) fundir(); denM.gi = g; denM.in = Math.atan2(dz, Math.hypot(dx, dy)) * .8; denM.fov = 68; denM.ang = 74; denM.pez = ojoPez ? 1 : 0; estoy = { u, nivel, k }; Object.assign(den, denM); mezM = 1; animando = 1; sucio = true;
 }
-const salir = () => { if (mezM) { mezM = 0; denM.pez = 0; estoy = ruta = null; sucio = true; } };
+const salir = () => { if (mezM) { if (plena) { fundir(); mez = Math.min(mez, .5); plena = false; animando = 1; areaV = { ...area }; Object.assign(est, meta); tintar(); } mezM = 0; estoy = ruta = null; sucio = true; } };
 const mirar = (dg, di) => { if (ruta) ruta.gira = false; denM.gi += dg; denM.in = Math.max(-1.1, Math.min(1.1, denM.in + di)); sucio = true; }, lente = f => { denM.fov = Math.max(38, Math.min(86, denM.fov * f)); denM.ang = Math.max(46, Math.min(80, denM.ang * (1 + (f - 1) * .6))); sucio = true; };
 const amplia = si => { ojoPez = si; if (mezM) denM.pez = si ? 1 : 0; sucio = true; };
 
@@ -183,8 +184,8 @@ function texturaCara(lado) {
 }
 /* Píxeles por unidad, curvatura y centro de la lente actual */
 function optica() {
-  const h = lienzo.clientHeight, e = suave(Math.min(1, Math.max(0, den.pez))), a = den.ang * Math.PI / 180, f0 = area.h / 2 / Math.tan(den.fov * Math.PI / 360), f1 = Math.max(area.w, area.h) / 2 / (2 * Math.tan(a / 2));
-  return { d: e, f: Math.exp(Math.log(f0) * (1 - e) + Math.log(f1) * e), cx: area.x + area.w / 2, cy: area.y + area.h / 2, h };
+  const h = lienzo.clientHeight, e = suave(Math.min(1, Math.max(0, den.pez))), a = den.ang * Math.PI / 180, f0 = areaV.h / 2 / Math.tan(den.fov * Math.PI / 360), f1 = Math.max(areaV.w, areaV.h) / 2 / (2 * Math.tan(a / 2));
+  return { d: e, f: Math.exp(Math.log(f0) * (1 - e) + Math.log(f1) * e), cx: areaV.x + areaV.w / 2, cy: areaV.y + areaV.h / 2, h };
 }
 /* Dirección, vista desde la cámara, del punto (x, y) de la pantalla */
 function direccion(x, y, o, v) { v.set((x - o.cx) / o.f, (o.cy - y) / o.f, o.d + 1).normalize(); const t = o.d * v.z + Math.sqrt(Math.max(0, o.d * o.d * v.z * v.z - o.d * o.d + 1)); v.multiplyScalar(t); v.z -= o.d; return v.normalize(); }
@@ -261,15 +262,20 @@ addEventListener('pageshow', () => sucio = true); document.addEventListener('vis
 /* Si el celular no alcanza unos 35 cuadros por segundo mientras se mueve, baja la resolución un paso */
 let lentos = 0, cuenta = 0, previo = 0;
 function medir(mov, t) { const ms = t - previo; previo = t; if (!mov || !listo || !liviano || ms > 400) { cuenta = lentos = 0; return; } cuenta++; if (ms > 28) lentos++; if (cuenta < 24) return; const r = rend.getPixelRatio(); if (lentos > 14 && r > 1.05) { rend.setPixelRatio(Math.max(1, r * .82)); talla(); } cuenta = lentos = 0; }
+const dibujar = () => plena && den.pez > .004 && pezSirve ? dibujarPez() : rend.render(esc, cam);
 function cuadro(t) {
   requestAnimationFrame(cuadro); if (perdido) return; /* va primero: un error en un cuadro no detiene la escena */
   const dt = Math.min(.05, (t - ant) / 1000); ant = t; let mov = false; const k = calmo ? 1 : 1 - Math.exp(-dt * 5.2), kd = calmo ? 1 : 1 - Math.exp(-dt * 7);
   for (const p in est) { const d = meta[p] - est[p]; if (Math.abs(d) > 1e-4) { est[p] += d * k; mov = true; } else est[p] = meta[p]; }
   if (ruta) { avanzar(dt); mov = true; }
   for (const p in den) { const d = denM[p] - den[p]; if (Math.abs(d) > 1e-4) { den[p] += d * kd; mov = true; } else den[p] = denM[p]; }
-  if (mez !== mezM) { const paso = calmo ? 1 : dt / 1.15; mez = mezM > mez ? Math.min(mezM, mez + paso) : Math.max(mezM, mez - paso * 1.3); mov = true; }
+  if (tapa > 0) { tapa = Math.max(0, tapa - dt / .55); foto.style.opacity = suave(tapa); if (!tapa) foto.style.visibility = 'hidden'; }
+  for (const p in area) { const d = area[p] - areaV[p]; if (calmo || plena || Math.abs(d) < .5) { if (d) { areaV[p] = area[p]; mov = true; } } else { areaV[p] += d * k; mov = true; } }
+  /* se acerca desde arriba y, antes de tocar los muros, se funde con la vista de adentro, que ya tiene la lente puesta */
+  if (mezM === 1 && mez < 1 && mez > .6) { fundir(); mez = 1; Object.assign(den, denM); areaV = { ...area }; mov = true; }
+  if (mez !== mezM) { const paso = calmo ? 1 : dt / 1.15; mez = mezM > mez ? Math.min(mezM, mez + paso * 1.05) : Math.max(mezM, mez - paso * 1.3); mov = true; }
   const pl = mezM === 1 && mez > .86; if (pl !== plena) { plena = pl; animando = 1; rend.shadowMap.needsUpdate = true; tintar(); }
-  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era && !animando) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); den.pez > .004 && mez > .5 && pezSirve ? dibujarPez() : rend.render(esc, cam); sucio = animando || mov; }
+  if (listo && (mov || sucio || animando)) { const era = animando; animando = actualizarPisos(dt) ? 1 : 0; if (era && !animando) rend.shadowMap.needsUpdate = true; const d = suave(mez); ambiente(est.noche * (1 - d) + .3 * d, d); encuadre(); domo.position.copy(cam.position).setY(0); cam.updateMatrixWorld(); moverRotulos(); dibujar(); sucio = animando || mov; }
   medir(mov, t);
 }
 
@@ -301,7 +307,10 @@ async function cargar(datos, unidades, progreso) {
     o.material = memo[id]; o.castShadow = n !== 'vidrio' && tipo !== 'semi'; o.receiveShadow = n !== 'vidrio'; });
   for (const p of [...g.scene.children]) { const m = /^piso(\d+)$/.exec(p.name), k = m ? +m[1] : clave[p.name]; p.userData.y = p.position.y; if (p.name === 'vecinos') vecinos = p; if (p.name === 'entorno') entorno = p; if (p.name === 'frente') frente = p;
     if (k) { grupos[k] = p; piezas[k] = p.children.map(o => { const q = /_(lo|hi|ex|hx)_(izq|der|com)/.exec(o.name); return { o, y: o.position.y, capa: q ? (q[1] === 'hx' ? 'hi' : q[1]) : '', zona: q ? q[2] : 'com' }; }); } }
-  esc.add(g.scene); crearCajas(unidades); crearCupos(datos.parqueaderos); talla(); listo = true; animando = 1; tintar();
+  esc.add(g.scene); if (luces.some(Boolean)) luces.forEach(x => x && rend.initTexture(x)); crearCajas(unidades); crearCupos(datos.parqueaderos); talla();
+  /* deja listos los sombreadores de la lente para que la primera entrada no se trabe */
+  if (texturaCara(liviano ? rend.getPixelRatio() > 1.3 ? 1024 : 768 : 1400)) { rend.setRenderTarget(rtCara); rend.compile(esc, camCara); rend.setRenderTarget(null); rend.compile(escPez, camPlana); }
+  listo = true; animando = 1; tintar();
 }
 const rayo = new T.Raycaster(), pt = new T.Vector2();
 /* Devuelve la unidad bajo el puntero, o null */
@@ -313,7 +322,7 @@ function cercano(x, y) { let mejor = -1, dm = 150; rot.forEach(([, a, b, z], i) 
 
 addEventListener('resize', talla); requestAnimationFrame(cuadro);
 window.Escena = { cargar, abrir, aislar, meta, zPiso, movil, tocar, rotularEspacios, rotularUnidades, etiquetaPiso, quitarRotulos, entrar, salir, mirar, lente, amplia, caminar, cercano, W,
-  area: a => { area = a; sucio = true; }, saltar: () => { Object.assign(est, meta); sucio = true; },
+  area: a => { area = a; sucio = true; }, saltar: () => { Object.assign(est, meta); areaV = { ...area }; sucio = true; },
   modo: (m, t) => { tocables = t; if (modoTinte !== m) { modoTinte = m; tintar(); } }, resaltar: ids => { const a = [...(encima || [])].join(), b = (ids || []).join(); if (a !== b) { encima = new Set(ids || []); tintar(); } },
   filtro: f => { filtroVis = f; tintar(); } };
 })();

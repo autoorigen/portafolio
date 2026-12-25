@@ -22,7 +22,9 @@ const tituloPlanta = p => p === 'semi' ? 'Semisótano' : p === 'local' ? 'Piso 1
 const resumenPlanta = p => p === 'semi' ? 'Parqueaderos' : p === 'local' ? 'Local comercial' : enPlanta(p).map(u => u.id).join(' y ');
 let actual = '', libre = null;
 
+let origen = null; // altura del recorrido a la que se vuelve
 function ir(n) {
+  if (n.sel !== V.sel) origen = null;
   Object.assign(V, { planta: null, sel: null, nivel: 0, esp: null }, n);
   if (V.sel) V.planta = plantaDe(U[V.sel]); else if (V.planta === 'local' || V.planta === 'semi') V.sel = V.planta;
   libre = null; const u = U[V.sel], abierta = !!u; if (!abierta) V.esp = null;
@@ -42,7 +44,7 @@ const TOMAS = E ? { calle: { az: -17, el: 1.5, alto: 41, ancho: 15, x: 3.8, y: 1
   piso10: { ab: 10, az: -24, el: 54, alto: 15, ancho: 17, x: 3.8, y: z(10), z: -7.4, noche: .5 }, estudio: { ab: 7, az: 38, el: 48, alto: 15, ancho: 18, x: 3.8, y: z(7), z: -7.4, noche: .6 },
   local: { ab: 'local', az: 34, el: 50, alto: 17.5, ancho: 20, x: 3.8, y: z('local'), z: -10.6, noche: .7 }, semi: { ab: 'semi', az: -32, el: 52, alto: 17.5, ancho: 20, x: 3.8, y: z('semi'), z: -10.6, noche: .75 },
   explorar: { az: -24, el: 9, alto: 40, ancho: 17, x: 3.8, y: 15.6, z: -6, noche: .8 } } : {};
-function areaUtil(toma) { const w = innerWidth, h = innerHeight; if (E.movil()) return toma === 'explorar' && V.esp != null ? { x: 0, y: 0, w, h } : toma === 'explorar' && V.sel ? { x: 0, y: 70, w, h: h - (U[V.sel].niveles > 1 ? 200 : 150) } : toma === 'calle' ? { x: 0, y: 58, w, h: h * .6 } : { x: 0, y: toma === 'explorar' ? 104 : 58, w, h: toma === 'explorar' ? h * .62 - 170 : h * .60 - 58 };
+function areaUtil(toma) { const w = innerWidth, h = innerHeight; if (E.movil()) return toma === 'explorar' && V.esp != null ? { x: 0, y: 0, w, h } : toma === 'explorar' && V.sel ? { x: 0, y: 70, w, h: h - (U[V.sel].niveles > 1 ? 200 : 150) } : toma === 'calle' ? { x: 0, y: 58, w, h: h * .6 } : toma === 'explorar' ? { x: 0, y: 104, w, h: h * .62 - 170 } : { x: 0, y: 62, w, h: Math.max(h * .34, h - ($(`[data-toma=${toma}] .placa`)?.offsetHeight || h * .4) - 84) };
   if (toma === 'explorar') { const a = $('.aire').getBoundingClientRect(); return V.esp != null ? { x: a.left, y: 0, w: a.width, h } : { x: a.left, y: 66, w: a.width, h: h - 150 }; }
   const x = Math.min(w * .5, 520); return { x, y: 30, w: w - x, h: h - 50 }; }
 function apuntar(t) { for (const k of ['alto', 'ancho', 'x', 'y', 'z', 'noche']) E.meta[k] = t[k]; E.meta.az = rad(t.az); E.meta.el = rad(t.el); }
@@ -64,22 +66,30 @@ function escena() {
 
 const secciones = $$('[data-toma]'), rail = $('.ascensor'), NIV = [['12', 11, 'duplex2'], ['11', 11, 'duplex1'], ['10', 10, 'piso10'], ['9', 8], ['8', 8], ['7', 7, 'estudio'], ['6', 5], ['5', 5], ['4', 4], ['3', 2], ['2', 2], ['1', 'local', 'local'], ['S', 'semi', 'semi']];
 rail.append(...NIV.map(([t, p, toma]) => el('button', { textContent: t, title: `${tituloPlanta(p)}: ${resumenPlanta(p)}`, 'data-t': toma || '', 'aria-label': `${t === 'S' ? 'Semisótano' : 'Piso ' + t}, ${resumenPlanta(p)}`, onclick: () => { ir({ planta: p }); alExplorador(); }, onmouseenter: () => senalar(p), onmouseleave: () => senalar(null) })));
+if (E) document.documentElement.classList.add('tresd'); // los textos quedan fijos y se relevan
 function alDesplazar() {
   if (!E) return; const m = innerHeight * .5; let s = secciones[0]; for (const x of secciones) if (x.getBoundingClientRect().top < m) s = x;
   const t = s.dataset.toma, ex = t === 'explorar', cambio = t !== actual, r = s.getBoundingClientRect(), p = Math.max(-1, Math.min(1, (m - r.top) / r.height * 2 - 1));
   if (cambio) { actual = t; despejar(); libre = null; senalado = null; $$('.ascensor button').forEach(a => a.classList.toggle('aqui', a.dataset.t === t)); rail.classList.toggle('oculto', ex); lienzo.style.cursor = ''; }
+  const cerca = $('#elegir').getBoundingClientRect().top < innerHeight * .9; secciones.forEach(x => x.classList.toggle('activa', x === s && !ex && !cerca));
   document.body.classList.toggle('explorando', ex && r.bottom > innerHeight * .3); E.area(areaUtil(t));
   if (ex) { if (cambio) escena(); return; }
-  if (cambio) { E.salir(); E.aislar(null); E.quitarRotulos(); E.resaltar(null); E.modo('nada', t === 'calle'); }
-  E.abrir(TOMAS[t].ab ?? null); const q = TOMAS[t]; apuntar(t === 'calle' ? { ...q, az: q.az + 14 * (p + 1), alto: q.alto - 19 * Math.max(0, p), y: q.y + 10 * Math.max(0, p), el: q.el + 16 * Math.max(0, p) } : { ...q, az: q.az + p * 9, el: q.el + p * 3 });
+  if (cambio) { E.salir(); E.aislar(null); E.quitarRotulos(); E.resaltar(null); E.modo(enParada() ? 'piso' : 'nada', true); }
+  E.abrir(TOMAS[t].ab ?? null); if (cambio && enParada()) E.rotularUnidades(enPlanta(plantaToma(t)), datoUnidad, x => elegirAqui(x.id)); const q = TOMAS[t]; apuntar(t === 'calle' ? { ...q, az: q.az + 14 * (p + 1), alto: q.alto - 19 * Math.max(0, p), y: q.y + 10 * Math.max(0, p), el: q.el + 16 * Math.max(0, p) } : { ...q, az: q.az + p * 9, el: q.el + p * 3 });
 }
 addEventListener('scroll', alDesplazar, { passive: true }); addEventListener('resize', () => { alDesplazar(); if (actual !== 'explorar') return; despejar(); if (V.esp != null) E.area(areaUtil('explorar')); else escena(); }); // dentro de un espacio no devuelve a la entrada
+
+/* ---- elegir un apartamento sin salir del recorrido ---- */
+const enParada = () => !!TOMAS[actual]?.ab && actual !== 'explorar', plantaToma = t => { const a = TOMAS[t].ab; return typeof a === 'number' ? enPlanta(a).length ? a : a - 1 : a; }, datoUnidad = x => tipoDe(x).nombre;
+function elegirAqui(id) { const y = scrollY, a = TOMAS[actual].ab, u = U[id]; ir({ sel: id, nivel: typeof a === 'number' ? Math.max(0, a - u.piso) : 0 }); alExplorador(); origen = y; migas(); }
+const volver = () => { const y = origen; ir({}); scrollTo({ top: y, behavior: 'instant' }); };
+$$('[data-opciones]').forEach(c => c.append(...enPlanta(plantaToma(c.dataset.opciones)).map(u => el('button', { className: u.estado === 'vendido' ? 'v' : '', onclick: () => elegirAqui(u.id), onmouseenter: () => E?.resaltar([u.id]), onmouseleave: () => E?.resaltar(null) }, el('strong', { textContent: u.id }), el('span', { textContent: datoUnidad(u) })))));
 
 /* ---- iluminar al pasar por encima ---- */
 let senalado = null; const lienzo = $('#escena');
 function senalar(p, u) { // p: planta completa; u: una unidad de la planta abierta
   if (!E) return; const c = p == null ? null : u ? 'u' + u : 'p' + p; if (c === senalado) return; senalado = c;
-  if (p == null) { E.resaltar(null); if (!V.planta || actual !== 'explorar') E.quitarRotulos(); return; }
+  if (p == null) { E.resaltar(null); if (actual === 'calle' || actual === 'explorar' && !V.planta) E.quitarRotulos(); return; }
   if (u) { E.resaltar([u]); return; } if (actual === 'explorar' && V.planta) return;
   const l = enPlanta(p); E.resaltar(l.map(x => x.id)); if (actual === 'calle' || actual === 'explorar') E.etiquetaPiso(tituloPlanta(p), resumenPlanta(p), l[0].id);
 }
@@ -97,7 +107,7 @@ function ponerFiltro(t) { filtro = t; $$('.filtros button').forEach(b => b.setAt
 function pintarAlzado() { $$('#alzado button[data-id]').forEach(b => { const u = U[b.dataset.id]; b.className = [!pasa(u) && 'fuera', V.sel === u.id && 'sel', favs.includes(u.id) && 'g'].filter(Boolean).join(' '); b.setAttribute('aria-pressed', V.sel === u.id); }); $$('#alzado .num').forEach(b => b.classList.toggle('sel', b.dataset.p === String(V.planta))); }
 function migas() {
   const c = $('#migas'), u = U[V.sel]; c.textContent = ''; const paso = (t, f) => c.append(f ? el('button', { textContent: t, onclick: f }) : el('span', { textContent: t, 'aria-current': 'location' }));
-  if (!V.planta) return; paso('Edificio', () => ir({})); const solo = V.planta === 'local' || V.planta === 'semi'; if (!solo) paso(tituloPlanta(V.planta), u ? () => ir({ planta: V.planta }) : null);
+  if (!V.planta) return; if (origen != null) paso('Volver al recorrido', volver); paso('Edificio', () => ir({})); const solo = V.planta === 'local' || V.planta === 'semi'; if (!solo) paso(tituloPlanta(V.planta), u ? () => ir({ planta: V.planta }) : null);
   if (u) paso(nombre(u), V.esp != null ? () => ir({ sel: u.id, nivel: V.nivel }) : null); if (V.esp != null) paso(tipoDe(u).niveles[V.nivel].espacios[V.esp].nombre.replace(/ \(.*/, ''));
 }
 function barraEspacios() {
@@ -116,7 +126,7 @@ function pintarHud() {
   $('#hud-espacios').textContent = dentro ? 'Espacios' : 'Entrar';
 }
 function pista() { if (lee('pista', false)) return; guarda('pista', true); const p = $('#pista'); p.hidden = false; setTimeout(() => p.hidden = true, 5500); }
-const atras = () => { const u = U[V.sel], solo = V.planta === 'local' || V.planta === 'semi'; ir(V.esp != null ? { sel: V.sel, nivel: V.nivel } : u && !solo ? { planta: V.planta } : {}); };
+const atras = () => { if (origen != null && V.sel && V.esp == null) return volver(); const u = U[V.sel], solo = V.planta === 'local' || V.planta === 'semi'; ir(V.esp != null ? { sel: V.sel, nivel: V.nivel } : u && !solo ? { planta: V.planta } : {}); };
 $('#hud-atras').onclick = atras; $('#hud-datos').onclick = () => { document.body.classList.add('datos'); $('#cerrar-datos').focus(); };
 $('#hud-espacios').onclick = () => { document.body.classList.toggle('lista'); mostrarHud(); }; $('#hud-lente').onclick = () => { amplia = !amplia; guarda('amplia', amplia); E.amplia(amplia); pintarHud(); mostrarHud(); };
 if (E) E.amplia(amplia);
@@ -161,7 +171,7 @@ if (E) {
   const c = lienzo, mueve = (da, de = 0, zo = 1) => { const t = tomaBase(), b = { ...t, ...libre }; libre = { az: b.az + da, el: Math.max(2, Math.min(86, b.el + de)), alto: Math.max(t.alto * .35, Math.min(t.alto * 1.5, b.alto * zo)), ancho: Math.max(t.ancho * .35, Math.min(t.ancho * 1.5, b.ancho * zo)) }; apuntar({ ...t, ...libre }); };
   const gira = s => V.esp != null ? E.mirar(s * .7, 0) : mueve(-s * 30), acerca = f => V.esp != null ? E.lente(f) : mueve(0, 0, f);
   $('#girar-i').onclick = () => gira(-1); $('#girar-d').onclick = () => gira(1); $('#acercar').onclick = () => acerca(.8); $('#alejar').onclick = () => acerca(1.25); $('#arriba').onclick = () => ir({ sel: V.sel, nivel: V.nivel });
-  let ini = null, toque = [0, 0], movio = 0, dedos = new Map(), abre = 0, ultimo = null; const activo = () => actual === 'explorar' || actual === 'calle';
+  let ini = null, toque = [0, 0], movio = 0, dedos = new Map(), abre = 0, ultimo = null; const activo = () => !!actual;
   const toca = e => { const id = E.tocar(e.clientX, e.clientY); return id && { id, p: plantaDe(U[id]) }; };
   const separacion = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   /* Doble toque: dentro de un espacio camina; con el apartamento abierto entra al espacio más cercano */
@@ -174,12 +184,12 @@ if (E) {
     if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
     if (dedos.size === 2) { if (actual === 'explorar') { const s = separacion(); if (abre > 0 && s > 0) acerca(abre / s); abre = s; } return; }
     if (ini) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; movio = Math.max(movio, Math.hypot(e.clientX - toque[0], e.clientY - toque[1])); ini = [e.clientX, e.clientY]; if (actual !== 'explorar') return; const vertical = e.pointerType === 'mouse' || despejada(); if (V.esp != null) E.mirar(-dx * .0048, vertical ? dy * .0036 : 0); else mueve(-dx * .35, vertical ? dy * .25 : 0); return; }
-    if (e.pointerType === 'mouse' && activo()) { const h = toca(e); senalar(h ? h.p : null, h && actual === 'explorar' && V.planta ? h.id : null); c.style.cursor = h ? 'pointer' : actual === 'explorar' ? 'grab' : ''; } });
+    if (e.pointerType === 'mouse' && activo()) { const h = toca(e); senalar(h ? h.p : null, h && (enParada() || actual === 'explorar' && V.planta) ? h.id : null); c.style.cursor = h ? 'pointer' : actual === 'explorar' ? 'grab' : ''; } });
   const suelta = e => { dedos.delete(e.pointerId); const resto = [...dedos.values()][0]; ini = resto ? [...resto] : null; };
   c.addEventListener('pointerup', e => {
     if (ini && movio < (e.pointerType === 'mouse' ? 6 : 12) && dedos.size === 1) {
       if (V.sel && actual === 'explorar') { const t = e.timeStamp; if (ultimo && t - ultimo.t < 340 && Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) < 40) { ultimo = null; dobleToque(e.clientX, e.clientY); } else ultimo = { t, x: e.clientX, y: e.clientY }; document.body.classList.remove('lista', 'datos'); setTimeout(() => despejada() && mostrarHud(), 360); }
-      else { const h = toca(e); if (h) { senalado = null; if (actual === 'explorar' && V.planta) ir({ sel: h.id }); else { ir({ planta: h.p }); alExplorador(); } } } }
+      else { const h = toca(e); if (h) { senalado = null; if (enParada()) elegirAqui(h.id); else if (actual === 'explorar' && V.planta) ir({ sel: h.id }); else { ir({ planta: h.p }); alExplorador(); } } } }
     suelta(e); });
   c.addEventListener('pointercancel', suelta); c.addEventListener('pointerleave', () => { if (!ini) senalar(null); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && actual === 'explorar' && V.planta) atras(); });

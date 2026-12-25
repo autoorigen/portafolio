@@ -12,7 +12,7 @@
 </head>
 <body>
 <canvas id="escena" aria-label="Modelo 3D del edificio Duo 45"></canvas>
-<div id="velo" aria-hidden="true"></div>
+<canvas id="foto" aria-hidden="true"></canvas>
 <div id="rotulos" aria-hidden="true"></div>
 <div id="cargando" role="status"><span id="carga-texto">Cargando el edificio</span><i><b id="carga-barra"></b></i></div>
 
@@ -44,27 +44,30 @@
     <h2>Piso 12, dúplex por dentro</h2>
     <p>Empezamos arriba. Es el segundo nivel de un dúplex: la escalera verde llega a un estudio que mira al salón. Puede ser la tercera alcoba. Detrás quedan el vestier, el baño y la alcoba principal.</p>
     <p class="dato"><strong>8</strong> dúplex en el edificio, desde 75,76 m²</p>
-    <a class="enlace" href="#elegir" data-filtro="Dúplex">Ver los dúplex</a>
+    <div class="opciones" data-opciones="duplex2"></div>
+    <a class="enlace" href="#elegir" data-filtro="Dúplex">Ver todos los dúplex</a>
   </div></section>
 
   <section class="parada" id="duplex" data-toma="duplex1"><div class="placa">
     <h2>Piso 11, entrada del dúplex</h2>
     <p>Se entra por el centro. Al fondo hay una habitación; hacia la calle, la cocina con isla, el salón y una terraza de 3,55 × 1,75 m.</p>
     <img src="img/doble-altura-01.webp" alt="Render del salón a doble altura con la escalera verde" loading="lazy">
+    <div class="opciones" data-opciones="duplex1"></div>
   </div></section>
 
   <section class="parada" id="piso-10" data-toma="piso10"><div class="placa">
     <h2>Piso 10</h2>
     <p>El único distinto. El 1001 toma todo el frente, con dos alcobas y dos baños en un nivel. El 1002 queda atrás, más pequeño y apartado de la calle.</p>
     <img src="img/sala-1001.webp" alt="Render del salón del apartamento 1001" loading="lazy">
-    <a class="enlace" href="#elegir" data-ver="1001">Ver el 1001</a>
+    <div class="opciones" data-opciones="piso10"></div>
   </div></section>
 
   <section class="parada" id="apartaestudios" data-toma="estudio"><div class="placa">
     <h2>Apartaestudios</h2>
     <p>Pisos 4 y 7. Todo en una planta: habitación, baño, cocina abierta, zona de ropas y un balcón tan ancho como el salón.</p>
     <img src="img/sala-estudio-01.webp" alt="Render del salón de un apartaestudio" loading="lazy">
-    <a class="enlace" href="#elegir" data-filtro="Apartaestudio">Ver los apartaestudios</a>
+    <div class="opciones" data-opciones="estudio"></div>
+    <a class="enlace" href="#elegir" data-filtro="Apartaestudio">Ver todos los apartaestudios</a>
   </div></section>
 
   <section class="parada" id="piso-1" data-toma="local"><div class="placa">
