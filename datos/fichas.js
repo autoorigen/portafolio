@@ -20,6 +20,12 @@ window.FICHAS = {
     innova:[['Del celular a la web en una carpeta','Las fotos y los datos se dejan en una carpeta y una herramienta en Python arma la publicación.'],['Transparencia en cada carro','La ficha dice qué se arregló y qué está pendiente.'],['Placas cubiertas','Las fotos se publican con un tapaplacas de la marca.']],
     caps:[['autoorigen','Portada con vehículo destacado'],['autoorigen-2','Vehículos disponibles']],
     vivo:[['Inspeccionar un vehículo','simulaciones/index.html#autoorigen']]},
+  'Revê Velas y Aromas': {
+    etapa:1, sigue:['Publicarla en su propia dirección','Fotos de las piezas que faltan','Conectar el panel del negocio con el inventario'],
+    contiene:['Catálogo por colecciones, con precios y ficha por pieza','Ocho aromas disponibles','Calendario de temporadas','Encargos por cantidad para empresas','Pedido por WhatsApp con el producto ya escrito'],
+    innova:[['La vela se enciende','La portada tiene una llama animada con brasas, para que la luz sea lo primero que se siente.'],['Segunda vida','Una sección muestra cómo el recipiente se vuelve matera cuando se acaba la vela.'],['Negocio y vitrina separados','El panel de ventas, recetas e inventario es privado y no se publica con la página.']],
+    caps:[['reve','Portada con la llama animada'],['reve-2','Catálogo por colecciones'],['reve-3','Segunda vida de los recipientes']],
+    vivo:[['Recorrer la página','demos/reve/index.html']]},
   'Carolo Distribuidora': {
     etapa:1, sigue:['Fotos y precios reales','Pagos y envíos conectados','Más categorías en la tienda 3D'],
     contiene:['Cinco líneas de negocio con colores y tallas','Descuentos por docena, 100 y 1.000 unidades','Cotización para mayoristas','Carrito con barra hacia el envío gratis','Pago en tres pasos con guía de envío simulada','Recorrido 3D de la tienda'],
@@ -29,7 +35,7 @@ window.FICHAS = {
   'Duo 45': {
     etapa:1, sigue:['Confirmar los datos pendientes del proyecto','Agregar vistas de los apartamentos','Publicarla en un dominio propio'],
     contiene:['Recorrido desde el semisótano hasta el piso 12','Catorce apartamentos y un local, con medidas y planos','Parqueaderos de carro y de moto','Filtro por tipo de apartamento','Lista de guardados que se envía por WhatsApp'],
-    innova:[['El edificio es el menú','Al tocar un piso, el edificio se abre y muestra sus apartamentos.'],['Se entra a cada espacio','Al elegir un apartamento se ve solo ese, ampliado, y se recorre por dentro.']],
+    innova:[['El edificio es el menú','Al tocar un piso, el edificio se abre y muestra sus apartamentos.'],['Se camina por dentro','Al elegir un apartamento se ve solo ese, ampliado. Con doble toque se camina por sus espacios.']],
     caps:[['duo45','Portada con el edificio en 3D'],['duo45-2','Un apartamento abierto, con sus espacios'],['duo45-3','Vista desde adentro']],
     vivo:[['Recorrer el edificio','demos/duo45/index.html']]},
   'ABC en casa': {
@@ -46,10 +52,10 @@ window.FICHAS = {
     vivo:[['Mover y separar los tenis','demos/tenis/index.html']]},
   'TEC Store': {
     etapa:1, sigue:['Nombre, inventario y precios reales','Fotos de cada equipo usado','Dominio propio y sección de computadores'],
-    contiene:['Vitrina animada con 22 modelos de iPhone','Equipos nuevos y usados con filtros por generación','Accesorios, audio y cámaras','Configurador de protectores','Servicio técnico con cotizador y agenda'],
-    innova:[['Usados sin sorpresas','Cada equipo muestra batería, 12 pruebas y sus detalles físicos marcados sobre el teléfono.'],['Protector a tu gusto','Se elige vidrio, cobertura y lámina trasera, con foto o texto, y se ve al instante.'],['Teléfono desarmado','Al tocar cada capa aparece la reparación que le corresponde.'],['Ilustraciones por código','Los teléfonos se dibujan en SVG, así que cambian de color sin fotos nuevas.']],
-    caps:[['tec','Portada'],['tec-4','Teléfono desarmado por capas'],['tec-3','Configurador de protectores'],['tec-2','Catálogo']],
-    vivo:[['Recorrer la tienda','proyectos/tec-store/index.html'],['Diseñar un protector','proyectos/tec-store/protector-personalizado.html'],['Desarmar el teléfono','proyectos/tec-store/reparacion.html']]},
+    contiene:['Vitrina con 23 modelos de iPhone en 3D, incluido uno plegable','Equipos nuevos y usados con filtros por generación','Accesorios, audio y cámaras','Configurador de protectores','Servicio técnico con cotizador, recogida a domicilio y agenda','Demo del panel: revisión, contrato, ventas y finanzas'],
+    innova:[['Usados sin sorpresas','Cada equipo muestra batería, 12 pruebas y sus detalles físicos marcados sobre el teléfono.'],['Protector a tu gusto','Se elige vidrio, cobertura y lámina trasera, con foto o texto, y se ve al instante.'],['Teléfono desarmado en 3D','Son 19 piezas; al tocar cada una aparece la reparación que le corresponde.'],['Modelos propios','Los teléfonos se giran arrastrando y cambian de color sin fotos nuevas.']],
+    caps:[['tec','Portada'],['tec-4','Teléfono desarmado en 3D'],['tec-3','Configurador de protectores'],['tec-2','Catálogo']],
+    vivo:[['Recorrer la tienda','proyectos/tec-store/index.html'],['Diseñar un protector','proyectos/tec-store/protector-personalizado.html'],['Desarmar el teléfono','proyectos/tec-store/reparacion.html'],['Probar el panel administrativo','proyectos/tec-store/administracion.html']]},
   'Invitación web de XV años': {
     etapa:2, sigue:['Plantillas para bodas, grados y bautizos','Lista de asistentes en un panel','Editor para que la familia cambie los datos'],
     contiene:['Cuenta regresiva','Fecha, lugar y código de vestimenta','Lluvia de sobres','Confirmación de asistencia','Playlist colaborativa'],
@@ -67,28 +73,28 @@ window.FICHAS = {
     innova:[['IA con contexto del carro','Claude recibe la lectura y un mapa de códigos propio antes de proponer qué revisar.'],['Funciona sin internet','Explica los códigos y guarda la lectura en el teléfono; se sincroniza después.'],['Habla con carros viejos','Prueba varios protocolos y corrige errores de los adaptadores económicos.']],
     caps:[['obd2','Conexión con el adaptador']], vivo:[['Usar la app','simulaciones/index.html#obd2'],['Ver la consola de un caso real','proyectos/consola-tiida/index.html']]},
   'Finanzas': {
-    etapa:2, sigue:['Importar archivos del banco','Turnos y gasolina por vehículo','Informes listos para compartir'],
-    contiene:['Cuentas, movimientos y transferencias','Presupuestos y metas de ahorro','Deudas, cuentas por cobrar y costos fijos','Tablero con gráficas y filtros por periodo','Vehículos, inversiones y patrimonio'],
-    innova:[['Correos que se vuelven movimientos','Lee los avisos de Nu y Nequi en Gmail y los deja en una bandeja para revisar.'],['Doble factor obligatorio','Nadie entra solo con la contraseña, y cada usuario ve únicamente lo suyo.'],['Dinero con pruebas','Las reglas de cálculo tienen pruebas automáticas.']],
+    etapa:2, sigue:['Importar archivos del banco','Turnos y gasolina por vehículo','Avisos de pagos en el celular'],
+    contiene:['Cuentas, movimientos y transferencias','Presupuestos y metas de ahorro','Deudas, cuentas por cobrar y costos fijos','Tablero con gráficas y filtros por periodo','Vehículos, inversiones y patrimonio','Informes de semana, quincena y mes en PDF'],
+    innova:[['Correos que se vuelven movimientos','Lee los avisos de Nu y Nequi en Gmail y los deja en una bandeja para revisar.'],['Doble factor obligatorio','Nadie entra solo con la contraseña, y cada usuario ve únicamente lo suyo.'],['Informes que se arman solos','Muestran en qué se fue la plata y dónde se puede mejorar.'],['Dinero con pruebas','Las reglas de cálculo tienen pruebas automáticas.']],
     caps:[['finanzas-sim','Simulación con datos inventados'],['finanzas','Ingreso a la app real']],
     vivo:[['Usar la app','simulaciones/index.html#finanzas']]},
   'Copiloto para conductores': {
     etapa:1, sigue:['Más pruebas en la calle','Mapa de zonas con mejor demanda','Umbrales que aprenden de cada turno'],
-    contiene:['Lectura de la oferta en pantalla','Meta por hora y hora de fin de turno','Precio del galón y consumo','Manómetros del carro por OBD2','Cuatro skins: Retro neón digital, Origami ninja, Metalúrgica y Glasses Colors'],
+    contiene:['Lectura de la oferta en pantalla','Meta por hora y hora de fin de turno','Precio del galón y consumo','Manómetros del carro por OBD2','Sesiones del carro con y sin carrera','Carpeta de carreras para revisar cada una','Cuatro skins: Retro neón digital, Origami ninja, Metalúrgica y Glasses Colors'],
     innova:[['Decide con números','Muestra si conviene tomar o rechazar según la meta y el tiempo que queda de turno.'],['Une carro y trabajo','El consumo sale del propio vehículo.'],['Cambia de piel sin detenerse','La skin cambia colores, letras, botones, agujas y burbuja sin cortar la conexión con el carro ni la carrera. Agregar otra es crear un archivo, sin tocar las pantallas.']],
     caps:[['copiloto-skins','Simulación de las cuatro skins'],['copiloto-sim','Simulación de los manómetros'],['copiloto','Pantalla real: estado de los lectores']],
     vivo:[['Usar la app y cambiar de skin','simulaciones/index.html#copiloto']]},
   'Panel Madre': {
     etapa:2, sigue:['Fecha y próxima acción por proyecto','Avisos al celular','Análisis con IA de cada avance'],
-    contiene:['Avance, seguridad y proyección de cada proyecto','Estado de repositorios y sitios en línea','Vencimiento de certificados','Radar de la red de la casa','Copia para el celular y app de iPhone'],
+    contiene:['Avance, seguridad y proyección de cada proyecto','Estado de repositorios y sitios en línea','Vencimiento de certificados','Radar de la red de la casa','Medición del internet y del Wi-Fi','Auditoría de seguridad de los proyectos propios','Copia para el celular y app de iPhone'],
     innova:[['Se actualiza solo','Recorre las carpetas y calcula los indicadores sin llenar formularios.'],['Alertas primero','Lo urgente aparece antes que las estadísticas.']],
     caps:[['panel','Inicio, con los datos de red ocultos']],
     vivo:[['Ver proyecciones','simulaciones/index.html#panel']]},
   'Bitácora de gimnasio': {
-    etapa:2, sigue:['Rutinas sugeridas según el progreso','Comparar semanas y meses','Versión para iPhone'],
-    contiene:['Rutina del día','Peso, series y repeticiones','Cardio y calorías','Progreso y récords','Guía de ejercicios'],
-    innova:[['Máquinas con foto','Se toma la foto y la IA sugiere de qué máquina se trata.'],['Guarda primero en el celular','No se pierde nada si falla la señal; luego sube a la nube.']],
-    caps:[['gimnasio-3','Rutina de hoy'],['gimnasio','Máquinas'],['gimnasio-2','Progreso']],
+    etapa:2, sigue:['Rutinas sugeridas según el progreso','Comparar semanas y meses','Probar la versión de iPhone'],
+    contiene:['Calendario de gimnasio, trote y skate','Rutina del día','Peso, series y repeticiones','Cardio y calorías','Progreso y récords','Guía de ejercicios animados'],
+    innova:[['El cuerpo es el menú','Se toca un músculo y aparecen sus ejercicios, con una figura que muestra el movimiento.'],['Máquinas con foto','Se toma la foto y la IA sugiere de qué máquina se trata.'],['Guarda primero en el celular','No se pierde nada si falla la señal; luego sube a la nube.']],
+    caps:[['gimnasio','Inicio, músculos y calendario (datos de ejemplo)'],['gimnasio-2','Calendario y progreso'],['gimnasio-3','Se elige el ejercicio tocando el músculo']],
     vivo:[['Usar la app','proyectos/gimnasio/index.html']]},
   'Plataforma Autoorigen': {
     etapa:1, sigue:['Unirla con la página del taller','Recordatorios de mantenimiento','Lecturas de AO OBD2 en el historial'],

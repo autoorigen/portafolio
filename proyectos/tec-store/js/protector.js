@@ -32,7 +32,7 @@
   let S = init();
 
   const $ = (id) => document.getElementById(id);
-  $("model").innerHTML = MODELS.slice().reverse().map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
+  $("model").innerHTML = MODELS.filter((m) => !m.fold).reverse().map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
 
   const optCards = (el, list, key) => {
     $(el).innerHTML = list.map((o) => `<button class="opt-card ${S[key] === o.k ? "active" : ""}" data-k="${o.k}">${o.p ? `<span class="plus">${key === "cover" ? "+" : ""}${fmt(o.p)}</span>` : key === "cover" ? `<span class="plus">Incluido</span>` : ""}<b>${o.n}</b><span>${o.d}</span></button>`).join("");

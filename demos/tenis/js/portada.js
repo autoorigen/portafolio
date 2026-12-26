@@ -83,14 +83,14 @@ window.Portada = {
     $(".separar").onclick = () => { if (fase !== "quieto") return; auto = false; abrir = !abrir; rotulos(); };
     $(".pausa").onclick = () => { auto = !auto; t = abrir ? ABRE + .1 : 0; rotulos(); };
     $(".puntos").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b && +b.dataset.k !== i) ir(+b.dataset.k); };
-    const mira = new IntersectionObserver(([e]) => { aLaVista = e.isIntersecting; }); mira.observe(raiz); // fuera de la vista no se dibuja
+    const mira = new IntersectionObserver((l) => { aLaVista = l.at(-1).isIntersecting; }); mira.observe(raiz); // fuera de la vista no se dibuja
     addEventListener("resize", ajustar); vestir(false); rotulos();
     pedirVisor().then(async (v) => {
       if (!vivo) return; const n = i; v.soltar(); await v.poner(...modelo(n)); if (!vivo) return;
       visor = v; vigilar = cuidarFluidez(v); v.lienzo.setAttribute("aria-label", "Modelo 3D. Arrastra para girarlo."); pista.prepend(v.lienzo); v.lienzo.onpointerdown = alBajar; v.lienzo.onpointermove = alMover; v.lienzo.onpointerup = v.lienzo.onpointercancel = alSoltar;
       ajustar(); v.giro = giro; v.dibujar(); raiz.classList.add("con3d"); $(".separar").disabled = false; ant = performance.now(); cuadro = requestAnimationFrame(paso); if (n !== i) { const m = i; i = n; ir(m); }
       for (let q = 1; q < total && vivo; q++) { await new Promise((ok) => setTimeout(ok, q < 2 ? 300 : 1500)); if (vivo) await preparar(i + q); } // el resto se va cargando de a uno
-    }).catch(() => { if (!vivo) return; raiz.classList.add("sin3d"); $(".separar").hidden = true; reloj = setInterval(() => auto && ir(i + 1), 4200); }); // sin 3D: pasan las imágenes
+    }).catch((e) => { console.error("3D:", e); if (!vivo) return; raiz.classList.add("sin3d"); $(".separar").hidden = true; reloj = setInterval(() => auto && ir(i + 1), 4200); }); // sin 3D: pasan las imágenes
     return () => { vivo = false; cancelAnimationFrame(cuadro); clearInterval(reloj); mira.disconnect(); removeEventListener("resize", ajustar); if (visor) { visor.lienzo.remove(); visor.soltar(); } };
   },
 };

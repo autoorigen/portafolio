@@ -1,7 +1,7 @@
 // =========================================================
-// Ilustraciones vectoriales de iPhone (hechas a mano en SVG)
-// No son renders oficiales de Apple: sirven de marcador visual
-// hasta que pongas tus propias fotos (ver assets/img/LEEME.md).
+// Imagen de cada iPhone en tarjetas y fichas.
+// Usa las imágenes de assets/img/equipos/, generadas con nuestros propios
+// modelos 3D (js/iphone3d.js), y dibuja encima las marcas de uso.
 // =========================================================
 (function () {
   let uid = 0;
@@ -18,56 +18,6 @@
   // pseudo aleatorio determinista
   const rng = (seed) => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
 
-  function lens(cx, cy, r, ring, id) {
-    return `
-      <circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="${ring}" stroke="${lighten(ring, .35)}" stroke-width="1"/>
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b0c10"/>
-      <circle cx="${cx}" cy="${cy}" r="${r * .72}" fill="url(#lg${id})"/>
-      <circle cx="${cx}" cy="${cy}" r="${r * .3}" fill="#05060a"/>
-      <circle cx="${cx - r * .32}" cy="${cy - r * .32}" r="${r * .16}" fill="#fff" opacity=".55"/>`;
-  }
-  const flash = (cx, cy, r = 5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6efe0" stroke="#bbb" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="${r * .5}" fill="#ffe7a8" opacity=".8"/>`;
-  const dotSensor = (cx, cy, r = 4) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1a1b20"/>`;
-
-  function cameraModule(design, body, id) {
-    const dark = lum(body) < 0.35;
-    const mod = dark ? lighten(body, .08) : darken(body, .06);
-    const ring = dark ? lighten(body, .18) : darken(body, .25);
-    const modStroke = dark ? lighten(body, .25) : "rgba(255,255,255,.8)";
-    switch (design) {
-      case "n13": case "n14": case "di15": {
-        const s = design === "n13" ? 70 : 74;
-        return `<rect x="22" y="20" width="${s}" height="${s}" rx="20" fill="${mod}" stroke="${modStroke}" stroke-width="1.2"/>
-          ${lens(42, 40, 12, ring, id)}${lens(22 + s - 20, 20 + s - 20, 12, ring, id)}
-          ${flash(22 + s - 18, 38, 4)}${dotSensor(40, 20 + s - 18, 2)}`;
-      }
-      case "n13p": case "di14p": case "di15p": case "di16p": {
-        const s = design === "n13p" ? 86 : 90;
-        const r = design === "n13p" ? 15 : 16;
-        return `<rect x="18" y="16" width="${s}" height="${s}" rx="24" fill="${mod}" stroke="${modStroke}" stroke-width="1.2"/>
-          ${lens(42, 40, r, ring, id)}${lens(42, 16 + s - 24, r, ring, id)}${lens(18 + s - 24, 16 + s / 2, r, ring, id)}
-          ${flash(18 + s - 22, 30, 5)}${dotSensor(18 + s - 22, 16 + s - 14, 5)}`;
-      }
-      case "di16": case "di17": {
-        return `<rect x="22" y="20" width="44" height="90" rx="22" fill="${mod}" stroke="${modStroke}" stroke-width="1.2"/>
-          ${lens(44, 42, 14, ring, id)}${lens(44, 88, 14, ring, id)}
-          ${flash(80, 40, 4.5)}${dotSensor(80, 56, 2)}`;
-      }
-      case "air": {
-        return `<rect x="12" y="20" width="176" height="50" rx="25" fill="${mod}" stroke="${modStroke}" stroke-width="1.2"/>
-          ${lens(38, 45, 15, ring, id)}${flash(72, 45, 5)}${dotSensor(90, 45, 2.5)}`;
-      }
-      case "p17": case "p18": {
-        const plate = dark ? lighten(body, .12) : lighten(body, .25);
-        return `<rect x="9" y="12" width="182" height="116" rx="30" fill="${plate}" stroke="${modStroke}" stroke-width="1.2"/>
-          <rect x="9" y="12" width="182" height="116" rx="30" fill="url(#sheen${id})" opacity=".6"/>
-          ${lens(42, 44, 17, ring, id)}${lens(42, 96, 17, ring, id)}${lens(86, 70, 17, ring, id)}
-          ${flash(158, 46, 6)}${dotSensor(158, 94, 6)}${dotSensor(140, 70, 2)}`;
-      }
-    }
-    return "";
-  }
-
   // ---------- defectos ----------
   function drawDefect(d, i) {
     const R = rng(Math.round(d.x * 31 + d.y * 17 + i * 7));
@@ -83,19 +33,21 @@
           px += Math.cos(ang) * step; py += Math.sin(ang) * step;
           px = Math.max(12, Math.min(188, px)); py = Math.max(8, Math.min(402, py));
           pts += ` ${px.toFixed(1)},${py.toFixed(1)}`;
-          if (R() > .7) { const bx = px + Math.cos(ang + 1.2) * 14, by = py + Math.sin(ang + 1.2) * 14; s += `<polyline points="${px},${py} ${bx},${by}" fill="none" stroke="#fff" stroke-width=".7" opacity=".8"/>`; }
+          if (R() > .7) { const bx = px + Math.cos(ang + 1.2) * 14, by = py + Math.sin(ang + 1.2) * 14; s += `<polyline points="${px},${py} ${bx},${by}" fill="none" stroke="#fff" stroke-width=".4" opacity=".75"/>`; }
         }
-        s += `<polyline points="${pts}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.8" transform="translate(.6 .8)"/>
-              <polyline points="${pts}" fill="none" stroke="#fff" stroke-width="1.1" opacity=".95"/>`;
+        s += `<polyline points="${pts}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1" transform="translate(.35 .5)"/>
+              <polyline points="${pts}" fill="none" stroke="#fff" stroke-width=".6" opacity=".92"/>`;
       }
       return `<g class="defect-art">${s}<circle cx="${x}" cy="${y}" r="4" fill="#fff" opacity=".85"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width=".6" opacity=".7"/></g>`;
     }
     if (d.type === "dent") {
+      const pts = Array.from({ length: 11 }, (_, k) => { const a = k / 11 * Math.PI * 2, r = 5.2 + R() * 3.2; return [x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * .85]; });
+      const poly = (k, dx = 0, dy = 0) => pts.map(([a, b]) => `${(x + (a - x) * k + dx).toFixed(1)},${(y + (b - y) * k + dy).toFixed(1)}`).join(" ");
+      let nicks = ""; for (let k = 0; k < 5; k++) { const a = R() * 6.28, r = 8 + R() * 5; nicks += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${(.4 + R() * .7).toFixed(1)}" fill="#d9dbe0" opacity=".8"/>`; }
       return `<g class="defect-art">
-        <ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="rgba(0,0,0,.5)"/>
-        <ellipse cx="${x + 1.5}" cy="${y + 1.2}" rx="6" ry="4" fill="rgba(255,255,255,.6)"/>
-        <path d="M${x - 8},${y - 3} q4,6 9,1 q4,-4 8,2" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1"/>
-        <circle cx="${x - 3}" cy="${y + 4}" r="1.3" fill="#c9ccd4"/></g>`;
+        <polygon points="${poly(1.35)}" fill="#000" opacity=".22"/>
+        <polygon points="${poly(1)}" fill="#55575d"/><polygon points="${poly(.92, .9, 1.1)}" fill="#a9acb3"/><polygon points="${poly(.6, -.3, -.4)}" fill="#6e7178"/>
+        <polyline points="${pts.slice(1, 6).map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width=".7" opacity=".85" stroke-linejoin="round"/>${nicks}</g>`;
     }
     if (d.type === "scratch") {
       let s = "";
@@ -115,82 +67,70 @@
     return "";
   }
 
+  // Las marcas se guardan en data.js sobre un dibujo de 200 × 410 con el cuerpo de 184 de ancho.
+  // Los modelos 3D respetan el ancho real de cada equipo, así que x se ajusta a su silueta.
+  const bodyW = (m) => (402 * IPHONE3D.size(m)[0]) / IPHONE3D.fit(m);
+  const defectPos = (m, d) => ({ ...d, x: 100 + (d.x - 100) * (bodyW(m) / 184) });
+
+  const outlinePath = (w, h, r, cx, cy) => IPHONE3D.outline(w, h, r, 14).map(([x, y], i) => `${i ? "L" : "M"}${(cx + x).toFixed(1)},${(cy + y).toFixed(1)}`).join("") + "Z";
+  const imageURL = (m, col, view) => `assets/img/equipos/${m.id}-${col.hex.slice(1)}-${view}.webp`;
+
+  // Si falta la imagen (por ejemplo, cambiaste un color en data.js) se dibuja en el momento
+  const made = {};
+  window.phoneImgFallback = (el) => {
+    el.removeAttribute("onerror");
+    const { m, c, v } = el.dataset, key = `${m}|${c}|${v}`;
+    if (!IPHONE3D.supported()) return;
+    made[key] = made[key] || IPHONE3D.still(modelById(m), { color: +c, view: v, h: 984 }).toDataURL("image/webp", .9);
+    el.setAttribute("href", made[key]);
+  };
+
   /**
-   * phoneSVG(model, { color, view, defects, wall })
+   * phoneSVG(model, { color, view: "back" | "front" | (plegable) "open" | "par", defects, skin })
+   * Imagen del modelo 3D (js/iphone3d.js) + marcas de uso o lámina encima, en un lienzo de 200 × 410.
    */
   function phoneSVG(m, o = {}) {
-    const id = ++uid;
-    const col = m.colors[o.color || 0] || m.colors[0];
-    const body = col.hex;
-    const view = o.view || "back";
-    const titanium = /p$/.test(m.design) && m.gen >= 15 && m.gen <= 16;
-    const frame = titanium ? mix(body, "#9a9ca3", .45) : (m.design === "p17" || m.design === "p18" ? lighten(body, .05) : mix(body, "#b8bcc6", m.design.includes("p") ? .55 : .2));
-    const frameHi = lighten(frame, .5), frameLo = darken(frame, .35);
-    const defects = (o.defects || []).filter((d) => d.view === view);
-    const glassBack = body;
-    const frosted = m.gen >= 15 && !/p17|p18|air/.test(m.design);
-
-    const defs = `<defs>
-      <linearGradient id="fr${id}" x1="0" x2="1"><stop offset="0" stop-color="${frameLo}"/><stop offset=".08" stop-color="${frameHi}"/><stop offset=".5" stop-color="${frame}"/><stop offset=".92" stop-color="${frameHi}"/><stop offset="1" stop-color="${frameLo}"/></linearGradient>
-      <linearGradient id="bk${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lighten(glassBack, .18)}"/><stop offset=".55" stop-color="${glassBack}"/><stop offset="1" stop-color="${darken(glassBack, .12)}"/></linearGradient>
-      <linearGradient id="sheen${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <radialGradient id="lg${id}" cx=".4" cy=".35"><stop offset="0" stop-color="#4b4f9a"/><stop offset=".45" stop-color="#1c1d3a"/><stop offset="1" stop-color="#07080e"/></radialGradient>
-      <linearGradient id="wp${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${o.wall?.[0] || "#8f7bff"}"/><stop offset=".5" stop-color="${o.wall?.[1] || "#4f8fff"}"/><stop offset="1" stop-color="${o.wall?.[2] || mix(body, "#7fe6ff", .5)}"/></linearGradient>
-      <radialGradient id="wpg${id}" cx=".25" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <filter id="blurD"><feGaussianBlur stdDeviation="1.5"/></filter>
-      <clipPath id="cp${id}"><rect x="12" y="8" width="176" height="394" rx="31"/></clipPath>
-      <clipPath id="sc${id}"><rect x="17" y="13" width="166" height="384" rx="27"/></clipPath>
-    </defs>`;
-
-    const buttons = view === "back"
-      ? `<rect x="191" y="88" width="4" height="22" rx="2" fill="url(#fr${id})"/><rect x="191" y="122" width="4" height="38" rx="2" fill="url(#fr${id})"/><rect x="191" y="168" width="4" height="38" rx="2" fill="url(#fr${id})"/><rect x="5" y="130" width="4" height="56" rx="2" fill="url(#fr${id})"/>`
-      : `<rect x="5" y="88" width="4" height="22" rx="2" fill="url(#fr${id})"/><rect x="5" y="122" width="4" height="38" rx="2" fill="url(#fr${id})"/><rect x="5" y="168" width="4" height="38" rx="2" fill="url(#fr${id})"/><rect x="191" y="130" width="4" height="56" rx="2" fill="url(#fr${id})"/>`;
-
-    let inner;
-    if (view === "back") {
-      const p17glass = (m.design === "p17" || m.design === "p18")
-        ? `<rect x="40" y="250" width="120" height="120" rx="20" fill="${darken(body, .04)}" opacity=".35"/>` : "";
-      inner = `
-        <rect x="12" y="8" width="176" height="394" rx="31" fill="url(#bk${id})"/>
-        ${frosted ? `<rect x="12" y="8" width="176" height="394" rx="31" fill="#fff" opacity=".08"/>` : ""}
-        <g clip-path="url(#cp${id})">
-          ${o.skin ? o.skin(id) : ""}
-          ${o.skin ? "" : p17glass}
-          <circle cx="100" cy="230" r="44" fill="none" stroke="${lum(body) < .4 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.04)"}" stroke-width="5"/>
-          ${cameraModule(m.design, body, id)}
-          ${defects.map(drawDefect).join("")}
-          <rect x="12" y="8" width="176" height="394" rx="31" fill="url(#sheen${id})"/>
-        </g>`;
-    } else {
-      const notch = m.design.startsWith("n")
-        ? `<path d="M${m.design === "n13p" ? 66 : 64},13 h${m.design === "n13p" ? 68 : 72} v6 q0,14 -14,14 h-${m.design === "n13p" ? 40 : 44} q-14,0 -14,-14z" fill="#05060a"/>`
-        : `<rect x="${m.design === "p18" ? 78 : 72}" y="22" width="${m.design === "p18" ? 44 : 56}" height="17" rx="8.5" fill="#05060a"/>`;
-      inner = `
-        <rect x="12" y="8" width="176" height="394" rx="31" fill="#0a0b10"/>
-        <g clip-path="url(#sc${id})">
-          <rect x="17" y="13" width="166" height="384" fill="url(#wp${id})"/>
-          <circle cx="40" cy="330" r="110" fill="${mix(body, "#c6a6ff", .4)}" opacity=".55"/>
-          <circle cx="170" cy="120" r="80" fill="#7fe6ff" opacity=".35"/>
-          <rect x="17" y="13" width="166" height="384" fill="url(#wpg${id})"/>
-          <text x="100" y="96" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#fff" opacity=".85">sábado 19 de diciembre</text>
-          <text x="100" y="140" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="50" font-weight="600" fill="#fff" opacity=".95">9:41</text>
-          <rect x="70" y="384" width="60" height="4" rx="2" fill="#fff" opacity=".8"/>
-          ${notch}
-          ${defects.map(drawDefect).join("")}
-          <rect x="17" y="13" width="166" height="384" fill="url(#sheen${id})" opacity=".7"/>
-        </g>`;
+    const id = ++uid, view = o.view || "back", ci = m.colors[o.color] ? o.color : 0, col = m.colors[ci];
+    const defects = (o.defects || []).filter((d) => d.view === view).map((d) => defectPos(m, d));
+    const [w, h] = IPHONE3D.size(m), k = 402 / IPHONE3D.fit(m), D = IPHONE3D.design(m), bw = bodyW(m), body = outlinePath(bw, h * k, D.R * k, 100, 205);
+    if (view === "par") return `<svg class="ph-svg" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${m.name} ${col.name}, cerrado y abierto"><image href="${imageURL(m, col, view)}" width="440" height="300" data-m="${m.id}" data-c="${ci}" data-v="${view}" onerror="phoneImgFallback(this)"/></svg>`;
+    let skin = "";
+    if (o.skin && view === "back") {
+      const [bx, by, b0, bh, br] = D.b, W = b0 || w - bx * 2, left = 100 - bw / 2, g = 1, f = D.flash, out = f[0] > bx + W;
+      const inner = outlinePath(bw - 3.4 * k, 402 - 3.4 * k, (D.R - 1.4) * k, 100, 205);
+      skin = `<defs><mask id="mk${id}"><path d="${inner}" fill="#fff"/>
+          <path d="${outlinePath((W + g * 2) * k, (bh + g * 2) * k, (br + g) * k, left + (bx + W / 2) * k, 4 + (by + bh / 2) * k)}" fill="#000"/>${out ? `<circle cx="${left + f[0] * k}" cy="${4 + f[1] * k}" r="${(f[2] + .7) * k}" fill="#000"/>` : ""}</mask>
+          <linearGradient id="sl${id}" x1=".1" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".6" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+        <g mask="url(#mk${id})"><g transform="translate(100 205) scale(1.12 1.02) translate(-100 -205)">${o.skin(id)}</g><path d="${body}" fill="url(#sl${id})"/><path d="${inner}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/></g>`;
     }
-
     return `<svg class="ph-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${m.name} ${col.name}">
-      ${defs}
-      ${buttons}
-      <rect x="8" y="4" width="184" height="402" rx="35" fill="url(#fr${id})"/>
-      <rect x="9.5" y="5.5" width="181" height="399" rx="34" fill="none" stroke="${frameHi}" stroke-width="1" opacity=".8"/>
-      ${inner}
+      <defs><clipPath id="cp${id}"><path d="${body}"/></clipPath><filter id="blurD"><feGaussianBlur stdDeviation="1.5"/></filter></defs>
+      <image href="${imageURL(m, col, view)}" width="${W}" height="${H}" data-m="${m.id}" data-c="${ci}" data-v="${view}" onerror="phoneImgFallback(this)"/>
+      ${skin}
+      ${defects.length ? `<g clip-path="url(#cp${id})">${defects.map(drawDefect).join("")}</g>` : ""}
     </svg>`;
   }
 
-  // Devuelve HTML: tu foto real si STORE.useRealImages = true, si no la ilustración
+  // Marcas de un lado como textura para el visor 3D
+  function defectLayer(m, defects, view) {
+    const list = (defects || []).filter((d) => d.view === view).map((d) => defectPos(m, d));
+    if (!list.length) return Promise.resolve(null);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2050" viewBox="0 0 ${W} ${H}"><defs><filter id="blurD"><feGaussianBlur stdDeviation="1.5"/></filter></defs>${list.map(drawDefect).join("")}</svg>`;
+    return new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = 1000; c.height = 2050; c.getContext("2d").drawImage(i, 0, 0); ok(c); }; i.onerror = () => ok(null); i.src = "data:image/svg+xml," + encodeURIComponent(svg); });
+  }
+
+  // Piezas para dibujar cosas sobre un equipo (fundas, vidrios): siluetas en el lienzo de 200 × 410; "off" en mm hacia afuera
+  function phoneParts(m) {
+    const [w, h] = IPHONE3D.size(m), k = 402 / h, D = IPHONE3D.design(m), bw = bodyW(m), left = 100 - bw / 2, [bx, by, b0, bh, br] = D.b, W0 = b0 || w - bx * 2, f = D.flash;
+    return {
+      k, body: (off = 0) => outlinePath(bw + off * 2 * k, 402 + off * 2 * k, (D.R + off) * k, 100, 205),
+      bump: (off = 0) => outlinePath((W0 + off * 2) * k, (bh + off * 2) * k, (br + off) * k, left + (bx + W0 / 2) * k, 4 + (by + bh / 2) * k),
+      flash: f[0] > bx + W0 ? { x: left + f[0] * k, y: 4 + f[1] * k, r: f[2] * k } : null, // solo si está fuera del módulo
+      image: (view = "back", ci = 0) => `<image href="${imageURL(m, m.colors[ci], view)}" width="${W}" height="${H}" data-m="${m.id}" data-c="${ci}" data-v="${view}" onerror="phoneImgFallback(this)"/>`,
+    };
+  }
+
+  // Devuelve HTML: tu foto real si STORE.useRealImages = true, si no la imagen del modelo 3D
   function phoneHTML(m, o = {}) {
     const svg = phoneSVG(m, o);
     if (window.STORE?.useRealImages && !(o.defects && o.defects.length)) {
@@ -205,5 +145,7 @@
 
   window.phoneSVG = phoneSVG;
   window.phoneHTML = phoneHTML;
+  window.phoneParts = phoneParts;
+  window.phoneDefects = { pos: defectPos, layer: defectLayer };
   window.colorUtil = { mix, lighten, darken, lum };
 })();

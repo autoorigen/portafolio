@@ -8,10 +8,10 @@ window.tinta = (hex) => {
 // Carga el motor 3D una sola vez, cuando hace falta
 window.cargar3D = () => (window.promesa3D ||= new Promise((ok, mal) => {
   if (window.Tenis3D) return ok(Tenis3D);
-  const s = document.createElement("script"); s.src = "js/tenis3d.js?v=1798005195"; s.onload = () => ok(Tenis3D); s.onerror = mal; document.head.append(s);
+  const s = document.createElement("script"); s.src = "js/tenis3d.js?v=1798302987"; s.onload = () => ok(Tenis3D); s.onerror = mal; document.head.append(s);
 }));
 // Un solo visor para toda la tienda: al pasar de una página a otra no se vuelve a crear nada
 const nitidezGuardada = () => { try { return +sessionStorage.getItem("tenis_nitidez"); } catch { return 0; } };
 window.pedirVisor = () => (window.promesaVisor ||= cargar3D().then((M) => { const l = document.createElement("canvas"); l.setAttribute("role", "img"); return new M.Visor(l, { calidad: Math.min(devicePixelRatio || 1, 2, nitidezGuardada() || 2) }); }).catch((e) => { window.promesaVisor = null; throw e; }));
 // Si el equipo no alcanza a dibujar a tiempo, baja un poco la nitidez para que siga fluido
-window.cuidarFluidez = (v) => { let q = v.r.getPixelRatio(), cuenta = 0, malos = 0; return (d) => { if (d > .2) return; cuenta++; if (d > .024) malos++; if (cuenta < 45) return; if (malos > 18 && q > 1) { q = Math.max(1, q * .8); v.calidad(q); try { sessionStorage.setItem("tenis_nitidez", q); } catch {} } cuenta = malos = 0; }; };
+window.cuidarFluidez = (v) => { const piso = devicePixelRatio >= 2 ? 1.4 : 1; let q = v.r.getPixelRatio(), cuenta = 0, malos = 0; return (d) => { if (d > .2) return; cuenta++; if (d > .024) malos++; if (cuenta < 45) return; if (malos > 18 && q > piso) { q = Math.max(piso, q * .8); v.calidad(q); try { sessionStorage.setItem("tenis_nitidez", q); } catch {} } cuenta = malos = 0; }; };

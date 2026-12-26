@@ -40,9 +40,9 @@ window.MODELS = [
 
   // ---------- iPhone 16 ----------
   { id: "16", gen: 16, tier: "base", name: "iPhone 16", design: "di16", size: 0.95, year: 2024, chip: "A18", screen: '6,1"', cams: "Dual 48 MP · Control de Cámara", price: 3950000,
-    colors: [C("Negro", "#3c4042"), C("Blanco", "#f8f8f8"), C("Rosa", "#f3c1d5"), C("Verde azulado", "#b0d4d2"), C("Ultramarino", "#9aadf6")] },
+    colors: [C("Negro", "#3c4042"), C("Blanco", "#f8f8f8"), C("Rosa", "#f2b0da"), C("Verde azulado", "#a3d3cc"), C("Ultramarino", "#9aadf6")] },
   { id: "16-plus", gen: 16, tier: "plus", name: "iPhone 16 Plus", design: "di16", size: 1, year: 2024, chip: "A18", screen: '6,7"', cams: "Dual 48 MP · Control de Cámara", price: 4350000,
-    colors: [C("Negro", "#3c4042"), C("Blanco", "#f8f8f8"), C("Rosa", "#f3c1d5"), C("Verde azulado", "#b0d4d2"), C("Ultramarino", "#9aadf6")] },
+    colors: [C("Negro", "#3c4042"), C("Blanco", "#f8f8f8"), C("Rosa", "#f2b0da"), C("Verde azulado", "#a3d3cc"), C("Ultramarino", "#9aadf6")] },
   { id: "16-pro", gen: 16, tier: "pro", name: "iPhone 16 Pro", design: "di16p", size: 0.96, year: 2024, chip: "A18 Pro", screen: '6,3" ProMotion', cams: "Triple 48 MP · Zoom 5x", price: 5250000,
     colors: [C("Titanio del desierto", "#bfa48f"), C("Titanio natural", "#c2bcb2"), C("Titanio blanco", "#efeeea"), C("Titanio negro", "#3c3c3d")] },
   { id: "16-pro-max", gen: 16, tier: "promax", name: "iPhone 16 Pro Max", design: "di16p", size: 1, year: 2024, chip: "A18 Pro", screen: '6,9" ProMotion', cams: "Triple 48 MP · Zoom 5x", price: 5850000,
@@ -50,7 +50,7 @@ window.MODELS = [
 
   // ---------- iPhone 17 ----------
   { id: "17", gen: 17, tier: "base", name: "iPhone 17", design: "di17", size: 0.96, year: 2025, chip: "A19", screen: '6,3" ProMotion', cams: "Dual 48 MP", price: 4450000,
-    colors: [C("Lavanda", "#dcd0ec"), C("Salvia", "#c4cfb5"), C("Azul niebla", "#a9bcd6"), C("Blanco", "#f4f4f4"), C("Negro", "#2d2f33")] },
+    colors: [C("Lavanda", "#dcd0ec"), C("Salvia", "#a9b98a"), C("Azul niebla", "#9ab1d4"), C("Blanco", "#f4f4f4"), C("Negro", "#2d2f33")] },
   { id: "17-air", gen: 17, tier: "plus", name: "iPhone Air", design: "air", size: 1, year: 2025, chip: "A19 Pro", screen: '6,5" ProMotion', cams: "48 MP Fusion · 5,6 mm", price: 5450000,
     colors: [C("Azul cielo", "#c9dcef"), C("Oro claro", "#eee1c4"), C("Blanco nube", "#f5f5f3"), C("Negro espacial", "#2b2c2f")] },
   { id: "17-pro", gen: 17, tier: "pro", name: "iPhone 17 Pro", design: "p17", size: 0.96, year: 2025, chip: "A19 Pro", screen: '6,3" ProMotion', cams: "Triple 48 MP · Zoom 8x", price: 6450000,
@@ -60,9 +60,13 @@ window.MODELS = [
 
   // ---------- iPhone 18 ----------
   { id: "18-pro", gen: 18, tier: "pro", name: "iPhone 18 Pro", design: "p18", size: 0.96, year: 2026, chip: "A20 Pro", screen: '6,3" ProMotion', cams: "48 MP apertura variable", price: 6950000,
-    colors: [C("Negro", "#2a2a2c"), C("Plata", "#e1e3e6"), C("Glaciar", "#cfe2ea"), C("Burdeos", "#6b2235")] },
+    colors: [C("Negro", "#2a2a2c"), C("Plata", "#e1e3e6"), C("Glaciar", "#afc5e2"), C("Burdeos", "#642a36")] },
   { id: "18-pro-max", gen: 18, tier: "promax", name: "iPhone 18 Pro Max", design: "p18", size: 1, year: 2026, chip: "A20 Pro", screen: '6,9" ProMotion', cams: "48 MP apertura variable", price: 7650000,
-    colors: [C("Negro", "#2a2a2c"), C("Plata", "#e1e3e6"), C("Glaciar", "#cfe2ea"), C("Burdeos", "#6b2235")] },
+    colors: [C("Negro", "#2a2a2c"), C("Plata", "#e1e3e6"), C("Glaciar", "#afc5e2"), C("Burdeos", "#642a36")] },
+  // Plegable: precios por capacidad publicados en Colombia en octubre de 2026 (de referencia, cámbialos por los tuyos)
+  { id: "duo", gen: 18, tier: "duo", fold: true, name: "iPhone Duo", design: "duo", size: 0.8, year: 2026, chip: "A20 Pro", screen: '7,6" plegable + 5,4" exterior', cams: "Dual 48 MP", price: 9199000,
+    prices: { "256 GB": 9199000, "512 GB": 9999000, "1 TB": 11999000, "2 TB": 14799000 },
+    colors: [C("Blanco estrella", "#f1efea"), C("Cielo nocturno", "#344152")] },
 ];
 
 window.STORAGE_STEPS = { "128 GB": 0, "256 GB": 450000, "512 GB": 1150000, "1 TB": 1950000, "2 TB": 3400000 };
@@ -140,4 +144,4 @@ window.GRADES = {
 };
 
 // Precio de un modelo nuevo según capacidad (m.price = precio de la capacidad más baja)
-window.priceFor = (m, s) => m.price + STORAGE_STEPS[s || storageFor(m)[0]] - STORAGE_STEPS[storageFor(m)[0]];
+window.priceFor = (m, s) => m.prices ? m.prices[s || storageFor(m)[0]] : m.price + STORAGE_STEPS[s || storageFor(m)[0]] - STORAGE_STEPS[storageFor(m)[0]];

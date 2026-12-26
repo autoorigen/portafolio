@@ -13,6 +13,11 @@ window.STORE = {
   locale: "es-CO",
   warrantyNewMonths: 12,
   warrantyUsedMonths: 3,
+  // Recogida y entrega a domicilio (página de servicio técnico)
+  pickup: {
+    slots: ["Mañana (9 a. m. – 12 m.)", "Tarde (2 – 6 p. m.)"],               // franjas que ofreces
+    cost: "El valor del domicilio depende de tu zona y te lo confirmamos por WhatsApp antes de ir.",
+  },
   // Pon true cuando subas tus fotos a assets/img/iphone/ (ver assets/img/LEEME.md)
   useRealImages: false,
 };

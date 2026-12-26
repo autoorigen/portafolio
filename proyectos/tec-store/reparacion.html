@@ -7,32 +7,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-<meta name="robots" content="noindex">
+  <meta name="robots" content="noindex">
 </head>
 <body data-page="reparacion">
 <p style="position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 12px;border-radius:99px;background:#14161d;color:#fff;font:600 13px Inter,sans-serif">Demo · precios e inventario de ejemplo</p>
   <main>
     <section class="hero container">
-      <div class="hero-grid">
-        <div class="reveal">
+      <div class="rx-hero">
+        <div class="rx-head reveal">
           <span class="eyebrow">Servicio técnico especializado</span>
           <h1 class="title-xl"><span class="chrome-text">Tu iPhone,</span><br><span class="iri-text">como nuevo.</span></h1>
-          <p class="lead">Técnicos especializados en iPhone. Pantallas, baterías, tapas, cámaras, Face ID y más, con repuestos de calidad, diagnóstico gratis y garantía por escrito.</p>
-          <div class="flex" style="margin-top:24px"><a class="btn primary" href="#cotizar">Cotizar reparación</a><a class="btn" href="#servicios">Ver servicios</a></div>
+        </div>
+        <div class="rx-stage" id="rxStage">
+          <canvas id="rxCanvas" role="img" aria-label="Despiece 3D de un iPhone 17 Pro con sus piezas internas"></canvas>
+          <svg class="rx-lines" id="rxLines" aria-hidden="true"></svg>
+          <div class="rx-tags" id="rxTags"></div>
+          <div class="rx-card glass" id="rxCard" aria-live="polite"></div>
+          <div class="rx-bar"><button class="btn sm" id="rxToggle">Armar</button><span class="small muted">Toca una pieza · arrastra para girar</span></div>
+        </div>
+        <div class="rx-body reveal">
+          <p class="lead">Conocemos cada pieza por dentro: pantalla, batería, tarjeta madre, cámaras, Face ID, señal, vibrador, altavoz y micrófonos. Diagnóstico gratis y garantía por escrito.</p>
+          <div class="flex" style="margin-top:24px"><a class="btn primary" href="#cotizar">Cotizar reparación</a><a class="btn" href="#domicilio">Recogida a domicilio</a></div>
           <div class="stats">
             <div class="stat"><b class="iri-text">Gratis</b><span>diagnóstico</span></div>
             <div class="stat"><b class="iri-text">1 h</b><span>pantallas y baterías*</span></div>
             <div class="stat"><b class="iri-text">90 días</b><span>de garantía</span></div>
           </div>
-        </div>
-        <div class="reveal">
-          <div class="exploded" id="exploded">
-            <div class="layer l-back" data-g="back"><span class="tag">Tapa trasera</span></div>
-            <div class="layer l-battery" data-g="battery"><svg viewBox="0 0 220 450" style="width:100%;height:100%"><rect x="40" y="150" width="140" height="220" rx="16" fill="#2a2d38"/><rect x="48" y="158" width="124" height="204" rx="10" fill="url(#bg1)"/><defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1fb57a"/><stop offset="1" stop-color="#5fd4ff"/></linearGradient></defs><path d="M118 200 l-26 50 h20 l-8 44 30 -56 h-20z" fill="#fff"/></svg><span class="tag">Batería</span></div>
-            <div class="layer l-board" data-g="board"><svg viewBox="0 0 220 450" style="width:100%;height:100%"><rect x="20" y="20" width="80" height="80" rx="18" fill="#141820"/><circle cx="45" cy="45" r="14" fill="#2a2d6a"/><circle cx="45" cy="78" r="14" fill="#2a2d6a"/><circle cx="76" cy="62" r="14" fill="#2a2d6a"/><g stroke="#7fd1a9" stroke-width="1.5" opacity=".6" fill="none"><path d="M120 40 h60 v60 M120 70 h40 v80 h30 M30 130 h150 M60 160 v40 h100"/></g><rect x="120" y="110" width="50" height="40" rx="4" fill="#0d1015" stroke="#9aa0ad"/><text x="145" y="135" font-size="9" fill="#9aa0ad" text-anchor="middle" font-family="Inter">A-chip</text></svg><span class="tag">Cámaras · Face ID · Placa</span></div>
-            <div class="layer l-screen" data-g="screen"><span class="tag">Pantalla</span></div>
-          </div>
-          <p class="small muted" style="text-align:center">Toca una pieza para ver el servicio</p>
+          <span class="placeholder-note" style="margin-top:20px">Ilustración propia de un iPhone 17 Pro. La distribución cambia según el modelo.</span>
         </div>
       </div>
     </section>
@@ -66,6 +67,26 @@
       </div>
     </section>
 
+    <section class="section container" id="domicilio">
+      <div class="glass card pickup reveal">
+        <div>
+          <span class="eyebrow">Servicio a domicilio</span>
+          <h2 class="title-lg">Lo recogemos dañado, <span class="iri-text">te lo llevamos arreglado</span></h2>
+          <p>No tienes que venir a la tienda. Pasamos por tu iPhone, lo reparamos en el laboratorio y te lo devolvemos en la dirección que elijas.</p>
+          <div class="flex"><button class="btn primary" id="pickBtn">Pedir recogida</button></div>
+          <p class="small muted" id="pickCost" style="margin:16px 0 0"></p>
+        </div>
+        <div class="route" id="route" aria-hidden="true"></div>
+        <ol class="pick-steps">
+          <li><b>Pides la recogida</b><span>Nos dejas dirección, fecha y qué le pasa.</span></li>
+          <li><b>Lo recogemos</b><span>Anotamos contigo el estado del equipo.</span></li>
+          <li><b>Diagnóstico y precio</b><span>Te escribimos y solo reparamos si lo apruebas.</span></li>
+          <li><b>Te lo llevamos</b><span>Lo pruebas en la puerta antes de recibirlo.</span></li>
+        </ol>
+        <div class="pick-tips"><b>Antes de entregarlo</b> haz una copia en iCloud, retira la SIM y la funda. No envíes la clave del iPhone por el chat.</div>
+      </div>
+    </section>
+
     <section class="section container" id="cotizar">
       <div class="grid g2" style="align-items:start">
         <div class="glass card reveal" style="padding:34px">
@@ -79,15 +100,26 @@
           <p class="small muted" style="margin-top:10px">Valores de referencia. El precio final se confirma con el diagnóstico.</p>
         </div>
         <form class="glass card reveal" style="padding:34px" id="bookForm">
-          <span class="eyebrow">Agenda tu cita</span>
-          <h2 class="title-md">Te esperamos en el laboratorio</h2>
-          <div class="opt-group"><label>Nombre</label><input class="input" style="width:100%" name="name" required placeholder="Tu nombre"></div>
-          <div class="opt-group"><label>¿Qué le pasa al equipo?</label><textarea class="input" name="issue" required placeholder="Ej: se cayó y se quebró la pantalla, el táctil funciona"></textarea></div>
+          <span class="eyebrow">Agenda tu servicio</span>
+          <h2 class="title-md" id="bookTitle">Te esperamos en la tienda</h2>
+          <div class="opt-group"><label>¿Cómo lo hacemos?</label>
+            <div class="mode" id="mode"><label><input type="radio" name="mode" value="store" checked><span>Lo llevo a la tienda</span></label><label><input type="radio" name="mode" value="pickup"><span>Recójanlo a domicilio</span></label></div></div>
+          <p class="small book-sum" id="bookSum"></p>
+          <div class="opt-group"><label for="bName">Nombre</label><input class="input" style="width:100%" id="bName" name="name" autocomplete="name" required placeholder="Tu nombre"></div>
+          <div class="opt-group"><label for="bIssue">¿Qué le pasa al equipo?</label><textarea class="input" id="bIssue" name="issue" required placeholder="Ej: se cayó y se quebró la pantalla, el táctil funciona"></textarea></div>
+          <fieldset class="pick-fields" id="pickFields" disabled hidden>
+            <div class="opt-group"><label for="bPhone">Celular de contacto</label><input class="input" style="width:100%" id="bPhone" name="phone" type="tel" autocomplete="tel" required placeholder="Otro número, por si el tuyo es el dañado"></div>
+            <div class="opt-group"><label for="bAddr">Dirección de recogida</label><input class="input" style="width:100%" id="bAddr" name="address" autocomplete="street-address" required placeholder="Calle, número, apartamento"></div>
+            <div class="opt-group"><label for="bZone">Barrio y ciudad</label><input class="input" style="width:100%" id="bZone" name="zone" required placeholder="Ej: Barrio, ciudad"></div>
+            <div class="opt-group"><label for="bOn">¿El iPhone enciende?</label><select class="input" style="width:100%" id="bOn" name="on"><option>Sí</option><option>No</option><option>A veces</option></select></div>
+            <label class="check"><input type="checkbox" id="bSame" name="same" checked> Entregarlo en la misma dirección</label>
+            <div class="opt-group" id="backWrap" hidden><label for="bBack">Dirección de entrega</label><input class="input" style="width:100%" id="bBack" name="back" placeholder="Calle, número, barrio" disabled required></div>
+          </fieldset>
           <div class="grid g2" style="gap:10px">
-            <div class="opt-group" style="margin:0"><label>Fecha</label><input class="input" style="width:100%;min-width:0" type="date" name="date"></div>
-            <div class="opt-group" style="margin:0"><label>Modalidad</label><select class="input" style="width:100%;min-width:0" name="mode"><option>En tienda</option><option>Recogida a domicilio</option></select></div>
+            <div class="opt-group" style="margin:0"><label for="bDate">Fecha</label><input class="input" style="width:100%;min-width:0" type="date" id="bDate" name="date"></div>
+            <div class="opt-group" style="margin:0"><label for="bSlot">Horario</label><select class="input" style="width:100%;min-width:0" id="bSlot" name="slot"></select></div>
           </div>
-          <button class="btn primary" style="margin-top:22px" type="submit">Agendar por WhatsApp</button>
+          <button class="btn primary" style="margin-top:22px" type="submit" id="bookBtn">Agendar por WhatsApp</button>
         </form>
       </div>
     </section>
@@ -100,7 +132,11 @@
 
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/iphone3d.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/despiece3d.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/listas.js"></script>
   <script src="js/reparacion.js"></script>
 </body>
 </html>

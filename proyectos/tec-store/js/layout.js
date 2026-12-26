@@ -43,13 +43,14 @@
           <a class="logo" href="index.html"><span class="logo-mark">T</span><span class="chrome-text">${STORE.name}</span></a>
           <p class="small" style="margin-top:14px">${STORE.slogan}. ${STORE.address}, ${STORE.city}.</p>
           <p class="small muted">${STORE.hours}</p>
-          <span class="placeholder-note">Las imágenes de equipos son ilustraciones de referencia.</span>
+          <span class="placeholder-note">Las imágenes de equipos son modelos 3D propios, de referencia.</span>
         </div>
         <div><h4>Tienda</h4><a href="iphone.html">iPhone nuevos</a><a href="iphone.html?tipo=usados">iPhone usados</a><a href="accesorios.html">Accesorios</a><a href="tecnologia.html">Audio y cámaras</a></div>
-        <div><h4>Servicios</h4><a href="reparacion.html">Servicio técnico</a><a href="protector-personalizado.html">Protector a tu gusto</a><a href="reparacion.html#cotizar">Cotizar reparación</a></div>
+        <div><h4>Servicios</h4><a href="reparacion.html">Servicio técnico</a><a href="protector-personalizado.html">Protector a tu gusto</a><a href="reparacion.html#cotizar">Cotizar reparación</a><a href="reparacion.html#domicilio">Recogida a domicilio</a></div>
         <div><h4>Contacto</h4><a target="_blank" rel="noopener" href="${waLink("Hola")}">WhatsApp</a><a href="${STORE.instagram}">Instagram</a></div>
       </div>
       <p class="small muted" style="text-align:center;margin-top:22px">© ${new Date().getFullYear()} ${STORE.name}. iPhone es una marca de Apple Inc. Tienda independiente, sin afiliación con Apple.</p>
+      <p style="text-align:center;margin-top:14px"><a class="btn sm" href="administracion.html" rel="nofollow">Administración</a></p>
     </footer>`;
 
   document.body.insertAdjacentHTML("afterbegin", `<div class="bg-fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>${header}`);

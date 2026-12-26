@@ -89,7 +89,19 @@ const CATALOGO = [
   ['escaladora', 'Escaladora', 'cardio', 'cardio', 'cardio', 'Glúteo, piernas', 'No cargues el peso en los brazos.'],
   ['remo-cardio', 'Máquina de remo (cardio)', 'cardio', 'cardio', 'cardio', 'Cuerpo completo', 'Primero empujan las piernas, luego el tronco y al final los brazos.'],
   ['lazo', 'Saltar lazo', 'cardio', 'cardio', 'cardio', 'Pantorrilla, corazón', 'Saltos bajos, girando con las muñecas.'],
+
+  // Sesiones que se anotan desde el calendario, no desde la lista de máquinas.
+  ['gimnasio', 'Gimnasio', 'cardio', 'cardio', 'sesion', '', ''],
+  ['trote', 'Trote', 'cardio', 'cardio', 'cardio', 'Piernas, pantorrilla', 'Empieza suave cinco minutos. Pasos cortos y hombros sueltos.'],
+  ['skate', 'Skate', 'cardio', 'cardio', 'cardio', 'Piernas, glúteo, pantorrilla', 'Rodillas flexionadas y peso al centro de la tabla.'],
 ].map(([id, nombre, grupo, equipo, tipo, musculos, tecnica]) => ({ id, nombre, grupo, equipo, tipo, musculos, tecnica }));
+
+// Tipos de día para el calendario. El color identifica siempre a la misma actividad.
+const ACTIVIDADES = {
+  gimnasio: { nombre: 'Gimnasio', hecho: 'Fui al gimnasio', color: 'var(--azul)', lugares: [] },
+  trote: { nombre: 'Trote', hecho: 'Salí a trotar', color: 'var(--naranja)', lugares: ['Calle', 'Cancha', 'Pista', 'Parque'] },
+  skate: { nombre: 'Skate', hecho: 'Monté skate', color: 'var(--verde)', lugares: ['Skatepark', 'Calle', 'Parque'] },
+};
 
 const RUTINAS = {
   completoA: ['Cuerpo completo A', ['caminadora', 'prensa', 'press-pecho-maquina', 'jalon-pecho', 'press-hombro-maquina', 'abdominales']],
@@ -114,4 +126,5 @@ const MET_CORRER = [[0, 6.5], [4.3, 7.8], [5, 8.5], [5.5, 9.0], [6, 9.3], [6.7, 
 const MET_ESFUERZO = {
   eliptica: [5.0, 5.0, 9.0], bicicleta: [4.0, 6.0, 8.0], escaladora: [9.3, 9.3, 9.3],
   'remo-cardio': [5.0, 5.0, 7.5], lazo: [9.0, 11.0, 11.0],
+  skate: [5.0, 5.0, 6.0],
 };

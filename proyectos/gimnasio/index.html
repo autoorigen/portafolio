@@ -1,1 +1,26 @@
-<!DOCTYPE html><html lang="es"><head><title>Bitácora de gimnasio · demo</title><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="estilos.css"></head><body><main id="vista" tabindex="-1"></main><div id="descanso" hidden></div><div id="aviso"></div><nav id="menu"><a href="#hoy">Hoy</a><a href="#maquinas">Máquinas</a><a href="#progreso">Progreso</a><a href="#guia">Guía</a></nav><script src="semilla.js"></script><script src="datos.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitácora de gimnasio · demo</title>
+<meta name="theme-color" content="#060607">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="apertura" aria-hidden="true"></div>
+<main id="vista" tabindex="-1"></main>
+<div id="descanso" hidden></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<nav id="menu" aria-label="Secciones"></nav>
+<div id="hoja" hidden></div>
+<script src="semilla.js"></script>
+<script src="datos.js"></script>
+<script src="cuerpo.js"></script>
+<script src="figura.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

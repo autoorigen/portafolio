@@ -7,7 +7,7 @@
   const params = new URLSearchParams(location.search);
   const state = { mode: params.get("tipo") === "usados" ? "usados" : "nuevos", gen: 0, tier: "", sort: "new" };
   const grid = document.getElementById("grid");
-  const TIER_ORDER = { base: 0, plus: 1, pro: 2, promax: 3 };
+  const TIER_ORDER = { base: 0, plus: 1, pro: 2, promax: 3, duo: 4 };
 
   // ---------- filtros ----------
   const gens = [...new Set(MODELS.map((m) => m.gen))];
@@ -38,7 +38,7 @@
     return `<span class="badge ok">100 % funcional</span>`;
   };
   const battClass = (b) => (b >= 85 ? "" : b >= 80 ? "mid" : "low");
-  const art = (m, o) => phoneHTML(m, o).replace("<svg", '<svg class="ph"').replace("<img", '<img class="ph"');
+  const art = (m, o) => phoneHTML(m, m.fold && !o.defects ? { ...o, view: "par" } : o).replace("<svg", '<svg class="ph"').replace("<img", '<img class="ph"');
 
   // ---------- listado ----------
   function items() {
@@ -101,21 +101,62 @@
   // ---------- modal ----------
   const modal = document.getElementById("modal"), box = document.getElementById("modalBox");
   const openModal = (html) => { box.innerHTML = `<button class="btn icon sm modal-close" aria-label="Cerrar">${ICON.close}</button>` + html; modal.classList.add("open"); box.scrollTop = 0; document.body.style.overflow = "hidden"; };
-  const closeModal = () => { modal.classList.remove("open"); document.body.style.overflow = ""; };
+  const closeModal = () => { modal.classList.remove("open"); document.body.style.overflow = ""; if (live) { const v = live; live = null; setTimeout(() => v.destroy(), 400); } };
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest(".modal-close")) closeModal(); });
   addEventListener("keydown", (e) => e.key === "Escape" && closeModal());
 
-  function viewerHTML() {
+  function viewerHTML(m) {
     return `<div class="viewer">
       <div class="viewer-tools">
-        <div class="seg" id="viewSeg"><button data-v="back" class="active">Trasera</button><button data-v="front">Frontal</button></div>
+        <div class="seg ${m.fold ? "three" : ""}" id="viewSeg"><button data-v="back" class="active">Trasera</button><button data-v="front">Frontal</button>${m.fold ? `<button data-v="open">Abierto</button>` : ""}</div>
         <button class="btn sm icon" id="rotBtn" title="Girar">${ICON.rotate}</button>
       </div>
       <div class="viewer-phone" id="vPhone"></div>
+      ${IPHONE3D.supported() ? `<div class="viewer-hint">Arrastra para girar</div>` : ""}
     </div>`;
   }
 
+  // Visor 3D: se gira arrastrando; los puntos de cada detalle siguen al equipo
+  let live = null;
+  function mountViewer3D(m, getOpts, { hotspots = false } = {}) {
+    const vp = box.querySelector("#vPhone"), vw = box.querySelector(".viewer"), canvas = document.createElement("canvas");
+    vw.prepend(canvas); vw.classList.add("live"); vw.querySelectorAll(".hotspot").forEach((x) => x.remove());
+    const vseg = box.querySelector("#viewSeg"), [w, h, d] = IPHONE3D.size(m), fit = IPHONE3D.fit(m), defects = (hotspots && getOpts().defects) || [];
+    let zoomed = -1, pick = false;
+    const spots = defects.map((q, i) => {
+      vw.insertAdjacentHTML("beforeend", `<button class="hotspot ${q.sev === "minor" ? "minor" : ""} ${q.y > 280 ? "up" : ""}" data-i="${i}">${i + 1}<span class="tip"><b>${q.title}</b><br>${q.desc}</span></button>`);
+      const p = phoneDefects.pos(m, q), s = q.view === "back" ? -1 : 1;
+      return { el: vw.lastElementChild, p: [((p.x - 100) * fit / 402) * s, ((205 - p.y) * fit) / 402, (d / 2) * s], n: [0, 0, s] };
+    });
+    const v = live = IPHONE3D.view(canvas, {
+      pad: vw.clientHeight / 445, shift: 24, ease: 6, // el equipo mide 445 px y el lienzo ocupa todo el panel
+      onFrame: (e) => { e.o.pad = vw.clientHeight / 445; spots.forEach((s) => { const q = e.project(s.p, s.n); s.el.style.left = q.x * 100 + "%"; s.el.style.top = q.y * 100 + "%"; const W = vw.clientWidth, x = q.x * W; s.el.style.setProperty("--tip", Math.max(120, Math.min(W - 120, x)) - x + "px"); s.el.classList.toggle("away", q.facing < .15); }); },
+      onDrag: (e) => { vw.classList.add("touched"); if (e.t.fold < 1) mark(e.facing()); },
+      onTap: () => zoomed >= 0 && reset(),
+      onLost: () => { if (live !== v) return; live = null; vw.classList.remove("live"); canvas.remove(); spots.forEach((s) => s.el.remove()); vp.innerHTML = phoneSVG(m, getOpts()); },
+    });
+    const mark = (f) => { const b = vseg.querySelector(`[data-v="${f}"]`); if (b.classList.contains("active")) return; pick = true; b.click(); pick = false; };
+    const reset = () => { zoomed = -1; vw.classList.remove("zoomed"); Object.assign(v.t, { z: 1, cx: 0, cy: 0 }); spots.forEach((s) => s.el.classList.remove("show")); v.kick(); };
+    const paint = () => { v.set(m, getOpts().color); if (defects.length) Promise.all(["back", "front"].map((f) => phoneDefects.layer(m, defects, f))).then(([b, f]) => live === v && v.setDefects(b, f)); };
+    const ctl = initSeg(vseg, (f) => { if (pick) return; reset(); v.fold(f === "open"); if (f === "open") return v.face("front", -.16); v.face(f, defects.length ? 0 : f === "back" ? .32 : -.32); });
+    box.querySelector("#rotBtn").onclick = () => vseg.querySelector(`[data-v="${v.t.fold > 1 ? "back" : v.facing() === "back" ? "front" : m.fold ? "open" : "back"}"]`).click();
+    paint(); v.s.yaw = Math.PI - 1.1; v.face("back", defects.length ? 0 : .32);
+    return {
+      redraw: paint, ctl,
+      focus: (i) => {
+        if (zoomed === i) return reset();
+        const q = defects[i], s = spots[i]; reset(); vw.classList.add("touched"); mark(q.view); v.face(q.view, q.view === "back" ? .12 : -.12); zoomed = i; vw.classList.add("zoomed");
+        // centro de la cámara sobre la marca, ya girada hacia el cliente
+        const lim = (a, b) => Math.max(-b, Math.min(b, a)); Object.assign(v.t, { z: 2.1, cx: lim(s.p[0] * s.n[2], w * .3), cy: lim(s.p[1], h * .36) });
+        s.el.classList.add("show"); v.kick();
+        if (innerWidth < 860) vw.scrollIntoView({ behavior: "smooth", block: "center" });
+      },
+    };
+  }
+
   function mountViewer(m, getOpts, { hotspots = false } = {}) {
+    if (live) { const v = live; live = null; v.destroy(); }
+    if (IPHONE3D.supported()) { try { return mountViewer3D(m, getOpts, { hotspots }); } catch (e) { console.warn("Visor 3D no disponible:", e.message); live = null; box.querySelectorAll(".viewer > canvas, .viewer > .hotspot").forEach((x) => x.remove()); box.querySelector(".viewer").classList.remove("live"); box.querySelector(".viewer-hint")?.remove(); } }
     const vp = box.querySelector("#vPhone");
     let view = "back";
     const draw = (anim = true) => {
@@ -127,20 +168,20 @@
     const paint = (o) => {
       vp.innerHTML = phoneSVG(m, { ...o, view });
       if (hotspots && o.defects) {
-        o.defects.forEach((d, i) => {
-          if (d.view !== view) return;
+        o.defects.forEach((q, i) => {
+          if (q.view !== view) return; const d = phoneDefects.pos(m, q);
           vp.insertAdjacentHTML("beforeend", `<button class="hotspot ${d.sev === "minor" ? "minor" : ""} ${d.x > 120 ? "left" : ""}" data-i="${i}" style="left:${(d.x / 200) * 100}%;top:${(d.y / 410) * 100}%">${i + 1}<span class="tip"><b>${d.title}</b><br>${d.desc}</span></button>`);
         });
       }
     };
     const vseg = box.querySelector("#viewSeg");
     const ctl = initSeg(vseg, (v) => { view = v; draw(); });
-    box.querySelector("#rotBtn").onclick = () => vseg.querySelector(`[data-v="${view === "back" ? "front" : "back"}"]`).click();
+    box.querySelector("#rotBtn").onclick = () => vseg.querySelector(`[data-v="${view === "back" ? "front" : m.fold && view === "front" ? "open" : "back"}"]`).click();
     draw(false);
     return {
       redraw: () => draw(false),
       focus: (i) => {
-        const d = getOpts().defects[i];
+        const d = phoneDefects.pos(m, getOpts().defects[i]);
         const go = () => {
           vp.style.transformOrigin = `${(d.x / 200) * 100}% ${(d.y / 410) * 100}%`;
           vp.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1)";
@@ -159,7 +200,7 @@
     const st = storageFor(m);
     let color = 0, storage = st[0];
     openModal(`<div class="detail">
-      ${viewerHTML()}
+      ${viewerHTML(m)}
       <div>
         <span class="badge new">Nuevo · Sellado</span>
         <h2 style="margin-top:12px">${m.name}</h2>
@@ -172,7 +213,7 @@
           <div class="flex" style="justify-content:space-between"><div><span class="small muted">Precio</span><div class="title-md" id="price"></div></div>
           <div class="flex small" style="color:var(--ok);font-weight:700"><span style="width:22px;color:var(--ok)">${ICON.shield}</span> Garantía ${STORE.warrantyNewMonths} meses</div></div>
         </div>
-        <div class="flex"><a class="btn primary" id="buy" target="_blank" rel="noopener">${ICON.wa} Lo quiero</a><a class="btn" href="accesorios.html">Agregar forro y vidrio</a></div>
+        <div class="flex"><a class="btn primary" id="buy" target="_blank" rel="noopener">${ICON.wa} Lo quiero</a>${m.fold ? "" : `<a class="btn" href="accesorios.html">Agregar forro y vidrio</a>`}</div>
         <p class="small muted" style="margin-top:16px">Precios de referencia; confirma disponibilidad por WhatsApp.</p>
       </div></div>`);
     const v = mountViewer(m, () => ({ color }));
@@ -194,8 +235,8 @@
     const newPrice = priceFor(m);
     openModal(`<div class="detail">
       <div>
-        ${viewerHTML()}
-        ${u.photos && u.photos.length ? `<div class="flex" style="margin-top:12px">${u.photos.map((p) => `<a href="${p}" target="_blank"><img src="${p}" style="width:76px;height:76px;object-fit:cover;border-radius:12px" alt="Foto real"></a>`).join("")}</div>` : `<p class="small muted" style="margin-top:12px;text-align:center">Toca los puntos o la lista para acercar cada detalle. Ilustración de referencia: las fotos reales del equipo se agregan en <code>photos</code>.</p>`}
+        ${viewerHTML(m)}
+        ${u.photos && u.photos.length ? `<div class="flex" style="margin-top:12px">${u.photos.map((p) => `<a href="${p}" target="_blank"><img src="${p}" style="width:76px;height:76px;object-fit:cover;border-radius:12px" alt="Foto real"></a>`).join("")}</div>` : `<p class="small muted" style="margin-top:12px;text-align:center">Toca los puntos o la lista para acercar cada detalle. Modelo 3D de referencia: las fotos reales del equipo se agregan en <code>photos</code>.</p>`}
       </div>
       <div>
         <div class="flex"><span class="badge used">Usado certificado</span><span class="badge">SKU ${u.sku}</span></div>
@@ -226,7 +267,7 @@
       </div></div>`);
     const v = mountViewer(m, () => ({ color: u.color, defects: u.defects }), { hotspots: true });
     box.querySelectorAll(".defect[data-i]").forEach((el) => el.addEventListener("click", () => v.focus(+el.dataset.i)));
-    box.querySelector("#vPhone").addEventListener("click", (e) => { const h = e.target.closest(".hotspot"); if (h) v.focus(+h.dataset.i); });
+    box.querySelector(".viewer").addEventListener("click", (e) => { const h = e.target.closest(".hotspot"); if (h) v.focus(+h.dataset.i); });
   }
 
   // ---------- pruebas (sección inferior) ----------

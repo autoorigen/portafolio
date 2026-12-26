@@ -1,5 +1,6 @@
 :root { color-scheme: light; --fondo: #fff; --tinta: #121214; --linea: #d9d9de; }
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: #121214; font: 17px/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, dl, dd, ol, fieldset { margin: 0; padding: 0; border: 0; }
@@ -90,7 +91,7 @@ main:focus { outline: 0; }
 .ficha-foto { background: radial-gradient(ellipse 60% 42% at 50% 55%, #ffffff8c, #ffffff00 72%) var(--fondo); color: var(--tinta); transition: background-color .4s; display: grid; align-content: center; padding: 24px max(3vw, 18px); overflow: hidden; }
 .ficha-nombre { font-size: clamp(44px, 7.4vw, 124px); line-height: .9; text-transform: uppercase; text-align: center; white-space: nowrap; }
 .ficha-3d { position: relative; aspect-ratio: 1.12; } .ficha-3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; cursor: grab; } .ficha-3d.con3d canvas { opacity: 1; }
-.barra-capas { display: grid; gap: 6px; font-weight: 700; max-width: 420px; margin-inline: auto; } .barra-capas[hidden] { display: grid; visibility: hidden; } .barra-capas input { width: 100%; height: 44px; margin: 0; accent-color: var(--tinta); }
+.barra-capas { display: grid; gap: 6px; font-weight: 700; max-width: 420px; margin-inline: auto; } .barra-capas[hidden] { display: grid !important; visibility: hidden; } .barra-capas input { width: 100%; height: 44px; margin: 0; accent-color: var(--tinta); }
 .foto-real { margin: 0; } .foto-real img { width: 100%; max-height: 640px; object-fit: cover; } .foto-real figcaption { padding: 10px max(5vw, 18px); font-size: 14px; }
 .legal { font-size: 14px; max-width: 75ch; opacity: .85; }
 .ficha-datos { padding: clamp(22px, 3.4vw, 52px) max(3.4vw, 18px); display: grid; gap: 18px; align-content: start; }
