@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CarVegas taller</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Página web y sistema de taller automotriz en una sola aplicación: modelo 3D del local con un módulo animado por puesto (llantas y rines, frenos, suspensión, motor, batería, pintura), tienda de repuestos y cita por WhatsApp. El panel interno recibe vehículos, sigue cada reparación por estados, guarda escaneos OBD2, arma cotizaciones y lleva hojas de vida y finanzas. Azul, negro y amarillo de placa.">
+<meta name="claude:search" content="Página de un taller automotriz contada como historia: al bajar, la cámara recorre un taller 3D realista puesto por puesto, y también se puede caminar por dentro. Las piezas se abren sobre fondo oscuro con contorno luminoso. Incluye tiendas de llantas, lubricantes y repuestos con pedido por WhatsApp, y el sistema interno del taller.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -17,54 +17,25 @@
 </header>
 
 <main id="publico">
-  <section class="portada" id="inicio">
-    <div class="intro">
-      <h1>Todo para tu carro en un solo taller</h1>
-      <p>Mecánica, llantas, alineación, frenos, escáner y pintura en Envigado. Entra al local y toca un puesto para ver cómo se trabaja.</p>
-      <div class="fila">
-        <a class="btn amarillo" href="#contacto">Pedir cita</a>
-        <a class="btn linea" href="#servicios">Ver servicios</a>
-      </div>
-    </div>
-    <div class="escena">
-      <canvas id="local3d" aria-label="Modelo 3D del taller CarVegas. Arrastra para girarlo; con dos dedos se acerca."></canvas>
+  <section class="historia" id="inicio">
+    <div class="escena" id="escena">
+      <canvas id="local3d" aria-label="Taller CarVegas en 3D. Baja para recorrerlo, o entra a caminar."></canvas>
+      <div id="etiquetas"></div>
+      <div class="mandos"><button type="button" class="btn chico amarillo" id="salir" hidden>Volver a la historia</button><button type="button" class="btn chico oscuro" id="caminar">Caminar por el taller</button><button type="button" class="btn chico oscuro" id="plano">Ver plano</button></div>
       <div class="zoom"><button type="button" id="mas" aria-label="Acercar">+</button><button type="button" id="menos" aria-label="Alejar">−</button></div>
-      <div id="etiquetas" hidden></div>
-      <button type="button" class="btn amarillo" id="entrar" hidden>Entrar al taller</button>
-      <p id="zona" class="zona" aria-live="polite"></p>
+      <div id="palanca" aria-hidden="true" hidden><i></i></div>
+      <p id="ayuda" role="status"></p>
+      <aside id="modulo" aria-label="Módulo del puesto" hidden></aside>
+      <div id="carga"><p>Abriendo el taller</p><div><i id="carga-b"></i></div></div>
     </div>
-    <aside id="modulo" aria-label="Módulo del puesto" hidden></aside>
-    <div class="zonas" id="zonas" role="group" aria-label="Zonas del local"></div>
+    <nav id="indice" aria-label="Capítulos"></nav>
+    <div id="capitulos"></div>
   </section>
 
-  <section class="servicios" id="servicios">
-    <div class="ancho">
-      <h2>Línea de servicios</h2>
-      <p class="bajada">Marca lo que necesita tu carro y lo sumamos al mensaje de la cita.</p>
-      <div id="lista-servicios"></div>
-    </div>
-  </section>
-
-  <section class="tienda" id="tienda">
-    <div class="ancho">
-      <h2>Tienda de repuestos</h2>
-      <p class="bajada">Arma tu pedido y lo confirmamos por WhatsApp, con precio y compatibilidad para tu carro.</p>
-      <div class="tcol">
-        <div>
-          <label class="tb">Buscar repuesto<input id="t-buscar" type="search" placeholder="Pastillas, batería, 205/55"></label>
-          <div class="filtros" id="t-cats" role="group" aria-label="Categorías"></div>
-          <div id="productos"></div>
-        </div>
-        <a class="btn azul" id="p-ir" href="#pedido" hidden>Ver pedido</a>
-        <form class="pedido" id="pedido">
-          <h3>Tu pedido <span id="p-n"></span></h3>
-          <ul class="lista" id="p-lista"></ul>
-          <p id="p-total" class="ptotal" aria-live="polite"></p>
-          <label>¿Para qué carro?<input id="p-carro" placeholder="Marca, línea, año y motor"></label>
-          <a class="btn amarillo" id="p-enviar" target="_blank" rel="noopener" href="https://wa.me/573127328917" hidden>Enviar pedido por WhatsApp</a>
-        </form>
-      </div>
-    </div>
+  <section class="tiendas" id="tiendas">
+    <a href="#tienda-llantas"><div data-vitrina="llanta-235-60-18" aria-hidden="true"></div><h2>Llantas y rines</h2><p>Por medida, diseño y labrado</p></a>
+    <a href="#tienda-lubricantes"><div data-vitrina="aceite-sintetico" aria-hidden="true"></div><h2>Lubricantes</h2><p>Aceites y filtros por grado</p></a>
+    <a href="#tienda-repuestos"><div data-vitrina="mordaza" aria-hidden="true"></div><h2>Repuestos</h2><p>Frenos, suspensión, baterías y motor</p></a>
   </section>
 
   <section class="foto">
@@ -86,6 +57,7 @@
         <label>Tu nombre<input id="c-nombre" autocomplete="name"></label>
         <label>Vehículo<input id="c-vehiculo" placeholder="Marca, línea y año"></label>
         <label>¿Qué le pasa?<textarea id="c-detalle" rows="3" placeholder="Suena al frenar, por ejemplo"></textarea></label>
+        <div class="chips" id="lista-servicios" role="group" aria-label="Servicios"></div>
         <p id="c-servicios" class="nota"></p>
         <a class="btn amarillo" id="c-enviar" target="_blank" rel="noopener" href="https://wa.me/573127328917">Abrir en WhatsApp</a>
         <p class="nota">Revisas el mensaje en WhatsApp antes de enviarlo.</p>
@@ -94,6 +66,28 @@
   </section>
 
   <footer><div class="ancho"><b>CarVegas</b><span>Versión de demostración. Datos del local tomados de su aviso; dirección por confirmar.</span><a href="#ingreso">Ingreso del taller</a></div></footer>
+</main>
+
+<main id="tienda" class="tienda" hidden>
+  <header class="tcab"><div class="ancho">
+    <nav id="t-nav" aria-label="Tiendas"></nav>
+    <div class="tpor"><div><h1 id="t-h"></h1><p id="t-t"></p><button type="button" class="btn linea" id="t-3d"></button></div><div id="t-foto" aria-hidden="true"></div></div>
+  </div></header>
+  <div class="ancho tcol">
+    <div>
+      <label class="tb">Buscar<input id="t-buscar" type="search" placeholder="Nombre o medida"></label>
+      <div class="filtros" id="t-cats" role="group" aria-label="Categorías"></div>
+      <div id="productos"></div>
+    </div>
+    <a class="btn amarillo" id="p-ir" href="#pedido" hidden>Ver pedido</a>
+    <form class="pedido" id="pedido">
+      <h2>Tu pedido <span id="p-n"></span></h2>
+      <ul class="lista" id="p-lista"></ul>
+      <p id="p-total" class="ptotal" aria-live="polite"></p>
+      <label>¿Para qué carro?<input id="p-carro" placeholder="Marca, línea, año y motor"></label>
+      <a class="btn amarillo" id="p-enviar" target="_blank" rel="noopener" href="https://wa.me/573127328917" hidden>Enviar pedido por WhatsApp</a>
+    </form>
+  </div>
 </main>
 
 <main id="panel" hidden>
@@ -107,7 +101,11 @@
 <script src="js/tienda.js"></script>
 <script src="js/panel.js"></script>
 <script src="js/sitio.js"></script>
+<script src="modelo/luz.js"></script>
+<script src="js/historia.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/meshopt_decoder.js"></script>
 <script src="js/local3d.js"></script>
 <script src="js/ingreso.js"></script>
 <script src="js/modulos.js"></script>

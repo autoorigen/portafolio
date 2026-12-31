@@ -35,9 +35,9 @@ window.FICHAS = {
     vivo:[['Entrar a la tienda 3D','demos/carolo/experiencia-3d/index.html'],['Probar el carrito','demos/carolo/index.html']]},
   'CarVegas': {
     etapa:1, sigue:['Usuarios y contraseñas con servidor propio','Medidas y distribución reales del local','Precios y existencias de la tienda'],
-    contiene:['Local en 3D que se abre para ver los puestos','Módulos de alineación y balanceo, llantas y rines, frenos, suspensión, lubricación, motor, escáner, baterías y pintura','Carro que entra, pasa por recepción y se parquea','Tienda de repuestos con pedido por WhatsApp','Panel: recepción, órdenes, cotizador, hojas de vida, finanzas y base de datos'],
+    contiene:['Historia por capítulos que recorre el taller en 3D, con caminata libre y plano','Módulos de alineación y balanceo, llantas y rines, frenos, suspensión, lubricación, motor, escáner, baterías y pintura','Carro que entra, pasa por recepción y se parquea','Tiendas de llantas, lubricantes y repuestos con pedido por WhatsApp','Panel: recepción, órdenes, cotizador, hojas de vida, finanzas y base de datos'],
     innova:[['El cliente ve el arreglo','El cambio de pastillas, de amortiguador o de aceite se sigue paso a paso sobre el carro del taller.'],['La llanta a su medida','Rin, ancho, perfil y labrado cambian en 3D y se comparan con la medida actual.'],['El escáner queda en la hoja de vida','Los códigos OBD2 se leen, se explican y se guardan por vehículo.']],
-    caps:[['carvegas','Portada con el local en 3D'],['carvegas-2','Cambio de pastillas paso a paso'],['carvegas-3','Selector de llantas y rines'],['carvegas-4','Tienda de repuestos']],
+    caps:[['carvegas','Portada con el local en 3D'],['carvegas-2','Piezas de la suspensión con contorno luminoso'],['carvegas-3','Caminata dentro del taller'],['carvegas-4','Tienda de llantas y rines']],
     vivo:[['Recorrer el taller','demos/carvegas/index.html'],['Probar el panel del taller','demos/carvegas/index.html#ingreso']]},
   'Duo 45': {
     etapa:1, sigue:['Confirmar los datos pendientes del proyecto','Agregar vistas de los apartamentos','Publicarla en un dominio propio'],

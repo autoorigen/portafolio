@@ -5,19 +5,22 @@ const LABRADOS = [['ciudad', 'Ciudad', 'Canales rectos que evacuan agua y ruedan
 const MEDIDAS = { 13: ['165/70', '175/70', '185/70'], 14: ['175/65', '185/60', '185/70'], 15: ['185/60', '195/55', '195/65'], 16: ['195/55', '205/55', '215/65'], 17: ['215/55', '225/45', '225/65'], 18: ['225/40', '235/45', '235/60'], 19: ['245/40', '235/55', '255/50'] };
 const medir = (m, rin) => { const [a, p] = m.split('/').map(Number), flanco = a * p / 100; return { ancho: a, perfil: p, rin: +rin, flanco, total: rin * 25.4 + 2 * flanco }; };
 
-function crearPiezas(T, R) {
+function crearPiezas(T, R, TX = {}) {
   const P = {}, TAU = Math.PI * 2;
   /* reflejos suaves para metales y pintura */
-  const sala = new T.Scene(); sala.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x4d5562, side: T.BackSide })));
-  for (const [x, y, z, w, h, d, c] of [[0, 5.8, 0, 12, .2, 3, 0xffffff], [0, 5.8, 6, 12, .2, 2, 0xffffff], [-9.8, 2, 0, .2, 4, 12, 0xbcd4ff], [9.8, 1, 3, .2, 3, 8, 0xffe9c4]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(c === 0xffffff ? 5 : 1.6) })); m.position.set(x, y, z); sala.add(m); }
-  const pm = new T.PMREMGenerator(R), env = pm.fromScene(sala, .03).texture; pm.dispose();
+  const sala = new T.Scene(); sala.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x14171c, side: T.BackSide })));
+  for (const [x, y, z, w, h, d, c] of [[0, 5.8, 0, 12, .2, 3, 0xffffff], [0, 5.8, 6, 12, .2, 2, 0xffffff], [-9.8, 2, 0, .2, 4, 12, 0xbcd4ff], [9.8, 1, 3, .2, 3, 8, 0xffe9c4]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(c === 0xffffff ? 9 : 3) })); m.position.set(x, y, z); sala.add(m); }
+  const pm = new T.PMREMGenerator(R), env = pm.fromScene(sala, .02).texture; pm.dispose(); P.env = env;
   const cache = {};
-  const mat = P.mat = (c, r = .6, m = 0, o) => { const k = c + '|' + r + '|' + m; if (o) return new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMap: env, envMapIntensity: m ? .9 : .35, ...o }); return cache[k] ||= new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMap: env, envMapIntensity: m ? .9 : .35 }); };
+  const te = (n, k) => { if (!TX[n]) return null; const t = TX[n].clone(); t.repeat.set(k, k); t.needsUpdate = true; return t; }, REL = { m: te('metal_n', 1.5), mr: te('metal_r', 1.5), f: te('mugre_n', 3), fr: te('mugre_r', 1.5) };
+  /* metal pulido, pieza fundida o plástico, según rugosidad y metal */
+  const mat = P.mat = (c, r = .6, m = 0, o) => { const k = c + '|' + r + '|' + m, nuevo = () => { const q = new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMap: env, envMapIntensity: m > .5 ? 1.25 : .8, ...o }); if (q.map) return q; if (m > .6 && REL.m) { q.normalMap = REL.m; q.normalScale.set(.35, .35); q.roughnessMap = REL.mr; q.roughness = Math.min(1, r * 2.1); } else if (r < .8 && REL.f) { q.normalMap = REL.f; const e = m > .15 ? .9 : .35; q.normalScale.set(e, e); q.roughnessMap = REL.fr; q.roughness = Math.min(1, r * 1.7); } return q; }; return o ? nuevo() : cache[k] ||= nuevo(); };
   const ACERO = () => mat(0xaab1b9, .35, .85), OSCURO = () => mat(0x2b2f35, .55, .5), CAUCHO = () => mat(0x26282b, .92);
   const poner = P.poner = (g, geo, m, x = 0, y = 0, z = 0) => { const k = new T.Mesh(geo, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; g.add(k); return k; };
   const cil = P.cil = (g, r, h, m, x, y, z, r2 = r, n = 28) => poner(g, new T.CylinderGeometry(r, r2, h, n), m, x, y, z);
   const cilZ = (...a) => { const k = cil(...a); k.rotation.x = Math.PI / 2; return k; };
-  const caja = P.caja = (g, w, h, d, m, x, y, z) => poner(g, new T.BoxGeometry(w, h, d), m, x, y, z);
+  const filo = (w, h, d) => { const b = Math.min(.006, Math.min(w, h, d) * .24); if (b < .0008) return new T.BoxGeometry(w, h, d); const s = new T.Shape(), a = w / 2 - b, c = h / 2 - b; s.moveTo(-a, -c); s.lineTo(a, -c); s.lineTo(a, c); s.lineTo(-a, c); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2 }); g.translate(0, 0, -d / 2 + b); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) + p.getZ(i), p.getY(i) + p.getZ(i)); return g; };
+  const caja = P.caja = (g, w, h, d, m, x, y, z) => poner(g, filo(w, h, d), m, x, y, z);
   const grupo = () => new T.Group();
   const extruir = (s, d, b = .003) => { const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 20 }); g.translate(0, 0, -d / 2); return g; };
   const sector = (r1, r2, a, abre) => { const s = new T.Shape(); s.absarc(0, 0, r2, a - abre / 2, a + abre / 2, false); s.absarc(0, 0, r1, a + abre / 2, a - abre / 2, true); return s; };
@@ -34,22 +37,22 @@ function crearPiezas(T, R) {
     if (tipo === 'mixto') { for (const k of [0, 128]) { linea([[k - 20, 128], [k + 44, 170], [k + 108, 128]], 24); linea([[k - 20, 384], [k + 44, 342], [k + 108, 384]], 24); linea([[k + 44, 170], [k + 24, 256], [k + 44, 342]], 22); linea([[k + 108, 128], [k + 108, 0]], 26); linea([[k + 44, 0], [k + 44, 60]], 12); linea([[k + 108, 384], [k + 108, 512]], 26); linea([[k + 44, 512], [k + 44, 452]], 12); linea([[k + 74, 236], [k + 110, 276]], 8); } }
     return texL[tipo] = c;
   }
-  P.rueda = ({ medida = '205/55', rin = 16, diseno = 'estrella', dibujo = 'ciudad', color = 0xb9bfc7, goma = true, aro = true, marca = true } = {}) => {
+  P.rueda = ({ medida = '205/55', rin = 16, diseno = 'estrella', dibujo = 'ciudad', color = 0xb9bfc7, goma = true, aro = true, marca = true, seg = 72 } = {}) => {
     const d = medir(medida, rin), G = grupo(), Rr = d.rin * .0127, Ro = d.total / 2000, W = d.ancho / 1000, h = Ro - Rr; G.userData = d;
     if (goma) {
       const g = G.goma = grupo(); G.add(g);
       const p = [[Rr - .004, -.4], [Rr + h * .12, -.455], [Rr + h * .45, -.515], [Rr + h * .78, -.495], [Ro - h * .07, -.44], [Ro - .001, -.37]]; const v = [...p, ...p.slice().reverse().map(([r, y]) => [r, -y]), [Rr - .004, -.4]].map(([r, y]) => new T.Vector2(r, y * W));
-      const l = poner(g, new T.LatheGeometry(v, 72), mat(0x232527, .9, 0, { side: T.DoubleSide })); l.rotation.x = Math.PI / 2;
+      const l = poner(g, new T.LatheGeometry(v, seg), mat(0x1b1c1e, .82, 0, { side: T.DoubleSide })); l.rotation.x = Math.PI / 2;
       const c = labrado(dibujo), tx = new T.CanvasTexture(c); tx.wrapS = T.RepeatWrapping; tx.repeat.set(Math.round(Ro * TAU / .13), 1); tx.anisotropy = 8;
-      const b = poner(g, new T.CylinderGeometry(Ro + .0015, Ro + .0015, W * .78, 72, 1, true), mat(0x4a4d51, .92, 0, { map: tx, bumpMap: tx, bumpScale: .012 })); b.rotation.x = Math.PI / 2;
+      const b = poner(g, new T.CylinderGeometry(Ro + .0015, Ro + .0015, W * .78, seg, 1, true), mat(0x3b3d40, .9, 0, { map: tx, bumpMap: tx, bumpScale: .016 })); b.rotation.x = Math.PI / 2;
       if (marca) { const k = document.createElement('canvas'); k.width = k.height = 1024; const q = k.getContext('2d'); q.translate(512, 512); q.fillStyle = '#e4e6e8'; q.textAlign = 'center'; q.textBaseline = 'middle'; const rt = (Rr + h * .52) / Ro * 512, tam = Math.min(58, h / Ro * 512 * .42); q.font = `700 ${tam}px Poppins,Arial,sans-serif`;
         const arco = (s, a0) => { const paso = tam * .74 / rt; [...s].forEach((ch, i) => { q.save(); q.rotate(a0 + (i - (s.length - 1) / 2) * paso); q.fillText(ch, 0, -rt); q.restore(); }); }; arco(`${medida} R${rin}`, 0); arco(`${medida} R${rin}`, Math.PI); q.fillRect(-rt - 2, -2, 0, 0);
-        const m = new T.Mesh(new T.CircleGeometry(Ro * .98, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(k), transparent: true, depthWrite: false })); m.geometry.attributes.uv.array.forEach((u, i, a) => a[i] = (u - .5) * .98 + .5); m.position.z = W * .522; g.add(m); }
+        const m = new T.Mesh(new T.CircleGeometry(Ro * .98, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(k), transparent: true, depthWrite: false })); m.geometry.attributes.uv.array.forEach((u, i, a) => a[i] = (u - .5) * .98 + .5); m.position.z = W * .522; m.userData.sinHalo = true; g.add(m); }
     }
     if (aro) {
-      const g = G.aro = grupo(); G.add(g); const M = mat(color, .28, .75, {}), z = W * .3;
+      const g = G.aro = grupo(); G.add(g); const M = mat(color, .24, .8, {}), z = W * .3;
       const v = [[Rr + .008, -.43], [Rr - .004, -.4], [Rr - .012, -.3], [Rr - .03, -.1], [Rr - .03, .1], [Rr - .012, .34], [Rr - .002, .41], [Rr + .009, .44], [Rr + .006, .45], [Rr - .01, .42]].map(([r, y]) => new T.Vector2(r, y * W));
-      const l = poner(g, new T.LatheGeometry(v, 72), mat(color, .3, .75, { side: T.DoubleSide })); l.rotation.x = Math.PI / 2;
+      const l = poner(g, new T.LatheGeometry(v, seg), mat(color, .24, .8, { side: T.DoubleSide })); l.rotation.x = Math.PI / 2;
       const rad = (a1, a2, w1, w2, giro = 0) => { const s = new T.Shape(), r1 = .045, r2 = Rr - .008, c = Math.cos(giro), n = Math.sin(giro); s.moveTo(r1, -w1); s.quadraticCurveTo(r2 * .55, -w1 * .6 + r2 * .1 * n, r2 * c, r2 * n - w2); s.lineTo(r2 * c, r2 * n + w2); s.quadraticCurveTo(r2 * .55, w1 * .6 + r2 * .1 * n, r1, w1); const k = poner(g, extruir(s, .016, .004), M, 0, 0, z); k.rotation.z = a1; };
       if (diseno === 'estrella') for (let i = 0; i < 5; i++) rad(i / 5 * TAU + .314, 0, .032, .024);
       if (diseno === 'multi') for (let i = 0; i < 14; i++) rad(i / 14 * TAU, 0, .009, .008);
@@ -63,9 +66,11 @@ function crearPiezas(T, R) {
   };
 
   /* ---------- frenos y suspensión (rueda delantera derecha, +z hacia afuera) ---------- */
-  P.disco = () => { const g = grupo(); for (const z of [-.009, .009]) cilZ(g, .14, .007, ACERO(), 0, 0, z, .14, 48); cilZ(g, .13, .012, OSCURO(), 0, 0, 0); cilZ(g, .072, .034, mat(0x8b9098, .5, .7), 0, 0, .024); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = i % 2 ? .098 : .12; cilZ(g, .0045, .027, mat(0x15171a, .8), Math.cos(a) * r, Math.sin(a) * r, 0, .0045, 8); } return g; };
+  const torneado = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#999'; g.fillRect(0, 0, 512, 512); for (let i = 254; i > 60; i -= 1) { const v = 120 + Math.random() * 90 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1.4; g.beginPath(); g.arc(256, 256, i, 0, TAU); g.stroke(); } return new T.CanvasTexture(c); })();
+  const DISCO = new T.MeshStandardMaterial({ color: 0xc3c7cb, metalness: .95, roughness: .5, roughnessMap: torneado, bumpMap: torneado, bumpScale: .0006, envMap: env, envMapIntensity: 1.3 });
+  P.disco = () => { const g = grupo(); for (const z of [-.009, .009]) cilZ(g, .14, .007, DISCO, 0, 0, z, .14, 64); cilZ(g, .13, .012, OSCURO(), 0, 0, 0); cilZ(g, .072, .034, mat(0x8b9098, .5, .7), 0, 0, .024); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = i % 2 ? .098 : .12; cilZ(g, .0045, .027, mat(0x15171a, .8), Math.cos(a) * r, Math.sin(a) * r, 0, .0045, 8); } return g; };
   P.pastilla = (esp = .011, vieja = false) => { const g = grupo(); const a = poner(g, extruir(sector(.088, .138, Math.PI, .95), .005, .001), mat(vieja ? 0x5a4a42 : 0x1c4fb0, .6, .3), 0, 0, 0); const b = poner(g, extruir(sector(.09, .135, Math.PI, .86), esp, .001), mat(vieja ? 0x3b3633 : 0x8d8278, .95), 0, 0, -(.0025 + esp / 2)); a.name = 'placa'; b.name = 'material'; return g; };
-  P.mordaza = () => { const g = grupo(), M = mat(0xc22a1e, .4, .25); for (const z of [-.05, .05]) poner(g, extruir(sector(.085, .172, Math.PI, 1.02), .022, .005), M, 0, 0, z); poner(g, extruir(sector(.152, .176, Math.PI, .9), .1, .004), M); for (const a of [-.4, .4]) cilZ(g, .011, .13, ACERO(), -Math.cos(a) * .165, Math.sin(a) * .165, -.01, .011, 6); cilZ(g, .026, .03, OSCURO(), -.122, 0, -.075); return g; };
+  P.mordaza = () => { const g = grupo(), M = mat(0x9c1f17, .42, .3); for (const z of [-.05, .05]) poner(g, extruir(sector(.085, .172, Math.PI, 1.02), .022, .005), M, 0, 0, z); poner(g, extruir(sector(.152, .176, Math.PI, .9), .1, .004), M); for (const a of [-.4, .4]) cilZ(g, .011, .13, ACERO(), -Math.cos(a) * .165, Math.sin(a) * .165, -.01, .011, 6); cilZ(g, .026, .03, OSCURO(), -.122, 0, -.075); return g; };
   P.mangueta = () => { const g = grupo(), M = mat(0x6c737c, .6, .5); cilZ(g, .045, .07, M, 0, 0, -.05); caja(g, .05, .3, .035, M, 0, .02, -.075); caja(g, .13, .04, .03, M, -.07, .02, -.07); cilZ(g, .062, .018, ACERO(), 0, 0, .012); return g; };
   P.amortiguador = () => { const g = grupo(); cil(g, .027, .3, mat(0x20242a, .4, .4), 0, .15, 0); cil(g, .0295, .05, mat(0xffc400, .5), 0, .17, 0); cil(g, .011, .32, mat(0xe4e8ec, .12, .95), 0, .46, 0); cil(g, .068, .012, mat(0x20242a, .4, .4), 0, .285, 0); caja(g, .05, .09, .05, mat(0x20242a, .4, .4), 0, .02, 0); return g; };
   P.espiral = (al = .28, r = .06) => { const p = []; for (let i = 0; i <= 150; i++) { const a = i / 150 * 6 * TAU; p.push(new T.Vector3(Math.cos(a) * r, i / 150 * al, Math.sin(a) * r)); } const g = grupo(); poner(g, new T.TubeGeometry(new T.CatmullRomCurve3(p), 220, .0072, 8), mat(0x2563d6, .35, .3)); return g; };
@@ -105,25 +110,5 @@ function crearPiezas(T, R) {
     const t = a('tapa', .152); caja(t, .252, .02, .172, mat(0x272c33, .45)); for (let i = 0; i < 6; i++) cil(t, .01, .006, mat(0x11151a, .6), -.09 + i * .036, .012, .03);
     const b = a('bornes', .165); cil(b, .0095, .03, ACERO(), -.09, .012, -.05, .011); cil(b, .0085, .03, ACERO(), .09, .012, -.05, .01); caja(b, .04, .003, .034, mat(0xc22a1e, .5), -.09, 0, -.05); caja(b, .04, .003, .034, mat(0x15181d, .5), .09, 0, -.05); return g; };
 
-  /* ---------- carros ---------- */
-  const PERFIL = {
-    sedan: { c: [[-2.12, .42], [-2.16, .62], [-2.1, .9], [-1.9, 1.0], [-1.35, 1.04], [.95, .98], [1.7, .86], [2.06, .74], [2.16, .55], [2.12, .36]], v: [[-1.62, 1.0], [-1.02, 1.4], [-.35, 1.46], [.2, 1.4], [1.0, .97]], t: [[-1.1, 1.385], [-.35, 1.445], [.22, 1.39], [.15, 1.43], [-.35, 1.485], [-1.0, 1.43]] },
-    hatch: { c: [[-1.86, .42], [-1.92, .66], [-1.86, .98], [-1.6, 1.06], [.85, 1.0], [1.5, .9], [1.82, .76], [1.92, .55], [1.88, .36]], v: [[-1.78, 1.04], [-1.42, 1.46], [-.4, 1.54], [.2, 1.46], [.95, .99]], t: [[-1.46, 1.445], [-.4, 1.525], [.22, 1.45], [.15, 1.49], [-.4, 1.565], [-1.4, 1.49]] },
-    suv: { c: [[-2.08, .5], [-2.14, .75], [-2.08, 1.08], [-1.8, 1.16], [.95, 1.12], [1.7, 1.04], [2.04, .9], [2.12, .66], [2.08, .46]], v: [[-1.98, 1.14], [-1.62, 1.6], [-.5, 1.68], [.25, 1.6], [1.0, 1.1]], t: [[-1.66, 1.585], [-.5, 1.665], [.27, 1.59], [.2, 1.63], [-.5, 1.705], [-1.6, 1.64]] }
-  };
-  const geoC = {};
-  const casco = (n, k, ancho, arcos) => geoC[n + k] ||= (() => { const p = PERFIL[n][k], s = new T.Shape(); s.moveTo(...p[0]); if (k === 'c') { s.splineThru(p.slice(1).map(q => new T.Vector2(...q))); for (const x of arcos) { s.lineTo(x + .42, .36); s.absarc(x, .34, .42, .05, Math.PI - .05, false); } } else p.slice(1).forEach(q => s.lineTo(...q)); const g = new T.ExtrudeGeometry(s, { depth: ancho, bevelEnabled: true, bevelSize: .035, bevelThickness: .08, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -ancho / 2); const a = g.attributes.position, h = PERFIL[n].v[0][1]; for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setZ(i, a.getZ(i) * (y > h ? 1 - (y - h) * .42 : 1 - Math.max(0, .55 - y) * .12)); } g.computeVertexNormals(); return g; })();
-  P.auto = (color, tipo = 'sedan') => {
-    const g = grupo(), arcos = tipo === 'hatch' ? [1.18, -1.18] : [1.3, -1.3], pin = mat(color, .34, .12, { envMapIntensity: .4 }), VI = mat(0x10161d, .08, .4), q = PERFIL[tipo], pi = q.c, frente = Math.max(...pi.map(x => x[0])), atras = Math.min(...pi.map(x => x[0])), yF = tipo === 'suv' ? .92 : .74;
-    poner(g, casco(tipo, 'c', 1.56, arcos), pin); poner(g, casco(tipo, 'v', 1.42), VI); poner(g, casco(tipo, 't', 1.4), pin);
-    caja(g, frente - atras - .3, .1, 1.5, mat(0x15181c, .8), 0, .36, 0);
-    for (const z of [-.6, .6]) { const f = caja(g, .1, .12, .36, mat(0xfdf6df, .15, 0, { emissive: 0xfff3cc, emissiveIntensity: .5 }), frente - .06, yF, z); f.rotation.y = z > 0 ? .25 : -.25; const t = caja(g, .08, .14, .36, mat(0xb01f16, .25, 0, { emissive: 0x7a0d08, emissiveIntensity: .5 }), atras + .05, yF + .06, z); t.rotation.y = z > 0 ? -.2 : .2; }
-    caja(g, .06, .16, .74, mat(0x14171b, .5), frente - .01, yF - .1, 0); caja(g, .03, .11, .42, mat(0xffc400, .6), frente + .03, yF - .26, 0); caja(g, .03, .11, .42, mat(0xffc400, .6), atras - .03, yF - .12, 0);
-    for (const z of [-.9, .9]) { caja(g, .13, .1, .16, pin, .72, pi[4][1] + .04, z); for (const x of [-.75, .3]) caja(g, .17, .022, .02, mat(0xc3c9cf, .3, .6), x, pi[4][1] - .13, z > 0 ? .862 : -.862); }
-    const ru = []; for (const x of arcos) for (const z of [-.76, .76]) { const e = grupo(), s = grupo(); e.position.set(x, .33, z); e.add(s); g.add(e); const k = cilZ(s, .33, .22, CAUCHO(), 0, 0, 0, .33, 30), l = z > 0 ? 1 : -1; cilZ(s, .225, .225, mat(0x1b1e22, .7, .3), 0, 0, 0); for (let i = 0; i < 5; i++) { const r = caja(s, .2, .05, .02, mat(0xb9bfc7, .3, .7), 0, 0, l * .11); r.geometry = r.geometry.clone().translate(.1, 0, 0); r.rotation.z = i / 5 * TAU; } cilZ(s, .05, .03, mat(0xb9bfc7, .3, .7), 0, 0, l * .11); const a = poner(s, new T.TorusGeometry(.226, .012, 8, 30), mat(0xb9bfc7, .3, .7), 0, 0, l * .108); ru.push({ e, s, x, z }); }
-    const ca = grupo(); ca.position.set(tipo === 'hatch' ? .92 : .98, pi[4][1] - .03, 0); g.add(ca); const tapa = caja(ca, .98, .035, 1.34, pin, .47, 0, 0); tapa.rotation.z = -.1; ca.visible = false;
-    const hueco = caja(g, .85, .03, 1.2, mat(0x0c0e11, .9), 1.42, pi[4][1] - .085, 0); hueco.rotation.z = -.11; hueco.visible = false;
-    g.userData = { pintura: pin, ruedas: ru, capo: ca, hueco, tipo, din: true, casco: g.children.filter(x => x.isMesh) }; return g;
-  };
   return P;
 }

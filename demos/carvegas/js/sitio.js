@@ -1,17 +1,14 @@
 /* Página pública y navegación entre página y panel */
 {
   const $ = id => document.getElementById(id), elegidos = new Set();
-  const PUBLICO = [['servicios', 'Servicios'], ['tienda', 'Tienda'], ['contacto', 'Cita'], ['ingreso', 'Ingresar']];
+  const PUBLICO = [['inicio', 'Taller'], ['tiendas', 'Tiendas'], ['contacto', 'Cita'], ['ingreso', 'Ingresar']];
 
-  $('lista-servicios').innerHTML = SERVICIOS.map(s => `<article class="serv"><h3>${s.n}</h3>
-    <button type="button" class="btn chico sumar" data-s="${s.id}" aria-pressed="false" aria-label="Agregar ${s.n} a la cita">Agregar</button>
-    <p>${s.d}</p><p class="cuando"><b>Ven si:</b> ${s.c}</p>
-    <button type="button" class="ver" data-z="${s.zona}" aria-label="Ver cómo se hace: ${s.n}">Ver cómo se hace</button></article>`).join('');
+  $('lista-servicios').innerHTML = SERVICIOS.map(s => `<button type="button" data-s="${s.id}" aria-pressed="false">${s.n}</button>`).join('');
 
   function mensaje() {
     const n = $('c-nombre').value.trim(), v = $('c-vehiculo').value.trim(), d = $('c-detalle').value.trim();
     const s = SERVICIOS.filter(x => elegidos.has(x.id)).map(x => x.n);
-    $('c-servicios').textContent = s.length ? 'Servicios: ' + s.join(', ') : 'Aún no has marcado servicios. Puedes escribir solo lo que le pasa.';
+    $('c-servicios').textContent = s.length ? 'Servicios: ' + s.join(', ') : 'Marca lo que necesitas o escribe solo lo que le pasa.';
     const t = ['Hola, quiero pedir una cita en CarVegas.', n && 'Nombre: ' + n, v && 'Vehículo: ' + v, s.length && 'Servicios: ' + s.join(', '), d && 'Detalle: ' + d].filter(Boolean).join('\n');
     $('c-enviar').href = `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`;
   }
@@ -19,22 +16,21 @@
   $('cita').addEventListener('submit', e => e.preventDefault());
   $('lista-servicios').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.z) { window.irAZona && window.irAZona(b.dataset.z); $('inicio').scrollIntoView(); return; }
     const id = b.dataset.s, si = !elegidos.has(id);
     si ? elegidos.add(id) : elegidos.delete(id);
-    b.setAttribute('aria-pressed', si); b.textContent = si ? 'Agregado' : 'Agregar'; mensaje();
+    b.setAttribute('aria-pressed', si); mensaje();
   });
   window.Cita = { sumar(id) { const b = document.querySelector(`[data-s=${id}]`); if (b && !elegidos.has(id)) b.click(); } };
   mensaje(); Tienda.iniciar();
 
   function ruta() {
-    const h = location.hash.slice(1) || 'inicio', interno = Panel.vistas.includes(h) || h === 'ingreso';
-    $('publico').hidden = interno; $('panel').hidden = !interno;
-    const enlaces = interno ? Panel.menu() : PUBLICO;
-    $('nav').innerHTML = enlaces.map(([id, t]) => `<a href="#${id}"${id === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-    if (interno) { Panel.abrir(h); scrollTo(0, 0); }
-    else document.getElementById(h)?.scrollIntoView();
-    $('nav').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    let h = location.hash.slice(1) || 'inicio'; if (h === 'tienda' || h === 'servicios') h = h === 'tienda' ? 'tiendas' : 'inicio'; const interno = Panel.vistas.includes(h) || h === 'ingreso', tienda = Tienda.paginas.includes(h), antes = !$('publico').hidden;
+    if (window.Local && Local.modo() !== 'historia') Local.cerrar();
+    $('publico').hidden = interno || tienda; $('panel').hidden = !interno; $('tienda').hidden = !tienda;
+    $('nav').innerHTML = (interno ? Panel.menu() : PUBLICO).map(([id, t]) => `<a href="#${id}"${id === h || (tienda && id === 'tiendas') ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+    if (interno) { Panel.abrir(h); scrollTo(0, 0); } else if (tienda) { Tienda.abrir(h); scrollTo({ top: 0, behavior: 'instant' }); }
+    else if (h === 'inicio') scrollTo({ top: 0, behavior: antes ? 'smooth' : 'instant' }); else if (h !== 'pedido') { const d = $(h === 'inicio' ? 'c-inicio' : h); d && d.scrollIntoView({ behavior: antes ? 'smooth' : 'instant', block: d.classList.contains('cap') ? 'center' : 'start' }); }
+    window.Historia && Historia.seguir(); $('nav').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   addEventListener('hashchange', ruta);
 
