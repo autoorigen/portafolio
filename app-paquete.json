@@ -1,5 +1,5 @@
 {
- "version": 1798737400,
+ "version": 1798737497,
  "appMinima": 1,
  "archivos": {
   "cotizador/estilo.css": "c9b944347e47b4ce70d2e6caf89f1212a455276b1dda5d72763cfc1d2f2abb12",
@@ -61,7 +61,7 @@
   "demos/carvegas/js/datos.js": "3158a50dec170af5b6616935852d25b8f714803c71847fed208f054dfe6d5147",
   "demos/carvegas/js/ingreso.js": "17aed537683122bf71a82dfb687e251a369d47a83f1a7021f71188e41d3bebc1",
   "demos/carvegas/js/local3d.js": "f976a3c27b8cd6748ba29a936ddcb78a132ff8ea33e47f81e06895dde5a1b943",
-  "demos/carvegas/js/modulos.js": "88f9e27fc78b34c3d4cc076f949beff7505f775d5515cbe86bac43e09ea1f65f",
+  "demos/carvegas/js/modulos.js": "55554a4f883f101e6e7dbac22fc6d5b40b7f2c229ea95fbaf47662e115580c7c",
   "demos/carvegas/js/panel.js": "b719752967c710c5352ab7f5109add8f9aa58163b48cd12cdcc73b62667438a1",
   "demos/carvegas/js/piezas.js": "a0b91725b7cbe7d44b832a06764019f11c978d45ae7a7cdbdf5b68660a84110c",
   "demos/carvegas/js/sitio.js": "c875d5f6ccde3608b3fbad7cb74abe194d443fac2489f0e89709c4aa90db8817",

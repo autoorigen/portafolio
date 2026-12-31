@@ -150,7 +150,7 @@
     if (q.t !== undefined) return mostrar(+q.t); if (q.p !== undefined) return extra.paso(+q.p); if (q.k === 'pieza') return extra.pieza(q.v); if (q.k) return extra.chip(q.k, q.v);
     if (q.a === 'cerrar') return window.irAZona('dentro'); if (q.a === 'cita') { MODULOS[id].cita.forEach(s => Cita.sumar(s)); location.hash = 'contacto'; document.getElementById('contacto').scrollIntoView(); return; } if (q.a === 'tienda') { Tienda.filtrar(id === 'llantas' ? 'Llantas' : MODULOS[id].tienda); document.getElementById('tienda').scrollIntoView(); return; } if (extra && extra[q.a]) extra[q.a](); });
   caja.addEventListener('input', e => { if (e.target.dataset.k && extra && extra.cambio) extra.cambio(e.target.dataset.k, e.target.value); });
-  window.Modulos = { abrir(z) { if (!L) return; desmontar(); id = MODULOS[z] ? z : ''; const p = document.getElementById('inicio'); p.classList.toggle('con-modulo', !!id); caja.hidden = !id; if (id) mostrar(0); else caja.innerHTML = ''; if (id && innerWidth < 900 && p.getBoundingClientRect().top < -40) p.scrollIntoView(); } };
+  window.Modulos = { abrir(z) { if (!L) return; desmontar(); id = MODULOS[z] ? z : ''; const p = document.getElementById('inicio'); p.classList.toggle('con-modulo', !!id); caja.hidden = !id; if (id) mostrar(0); else caja.innerHTML = ''; if (id && innerWidth < 900 && scrollY > 0) scrollTo(0, 0); } };
   const iniciar = () => { L = window.Local; if (!L) return; ({ T, P } = L); L.relojes.push(dt => { let v = false; for (const c of vivos) if (c.tick(dt)) v = true; if (v) L.sombra(); return v; }); armarRueda(); const a = L.autos.pintura; pintar(); };
   window.Local ? iniciar() : document.addEventListener('local-listo', iniciar);
 }
