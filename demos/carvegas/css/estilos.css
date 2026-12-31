@@ -145,3 +145,6 @@ input[type=range]{padding:0;border:0;accent-color:var(--azul)}input[type=color]{
 #p-ir{position:sticky;bottom:14px;z-index:3;justify-self:center;box-shadow:0 4px 16px #0d101455}@media(min-width:1000px){#p-ir{display:none}}
 .prod{animation:sube .5s both}@keyframes sube{from{opacity:0;transform:translateY(14px)}}.contacto .chips button{background:transparent;color:#fff;border-color:#ffffff99}.contacto .chips [aria-pressed=true]{background:var(--amarillo);color:var(--negro);border-color:var(--amarillo)}
 @media(max-width:480px){#nav a{padding:0 8px;font-size:15px}.barra{gap:6px;padding-inline:12px}.marca{font-size:18px}}
+/* mi carro */
+.micarro{padding-block:clamp(44px,7vw,80px)}#f-micarro{display:grid;gap:14px;align-content:start}#f-micarro .btn{justify-self:start}#mc-r{display:grid;gap:12px;align-content:start}#mc-r h3{font-size:34px;color:var(--azul)}.mc-t{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:20px}
+.mc-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:0}.mc-pasos li{height:10px;border-radius:5px;background:#cfd8e6}.mc-pasos .ya{background:var(--azul)}.mc-pasos [aria-current]{background:var(--amarillo)}.t-listo{color:var(--verde)}.t-proceso{color:var(--azul)}

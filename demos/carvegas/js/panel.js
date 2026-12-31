@@ -11,15 +11,16 @@ const Panel = (() => {
   const opciones = (l, v) => l.map(o => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(a)}"${String(a) === String(v ?? '') ? ' selected' : ''}>${esc(b)}</option>`; }).join('');
   const A = Almacen;
 
-  const recVacia = () => ({ placa: '', marca: '', linea: '', anio: '', color: '', km: '', combustible: 'Gasolina', cliente: '', tel: '', motivo: '', entrega: fecha(2), gasolina: '1/2', golpes: '', servicios: [], inventario: [] });
+  const recVacia = () => ({ promo: false, placa: '', marca: '', linea: '', anio: '', color: '', km: '', combustible: 'Gasolina', cliente: '', tel: '', motivo: '', entrega: fecha(2), gasolina: '1/2', golpes: '', servicios: [], inventario: [] });
   const cotVacia = () => ({ id: '', numero: 0, ordenId: '', placa: '', estado: 'borrador', fecha: fecha(), repuestos: [{ desc: '', cant: 1, costo: 0, precio: 0 }], mano: [{ desc: '', valor: 0 }], descuento: 0, iva: 19, nota: '' });
   const movVacio = () => ({ tipo: 'ingreso', categoria: CATEGORIAS.ingreso[0], concepto: '', valor: '', fecha: fecha(), medio: 'Efectivo', ordenId: '' });
+  const PROMOS = [['Cambio de aceite', 'Hola {nombre}, en CarVegas ya va siendo hora del cambio de aceite de tu {vehiculo}. Escríbenos y te separamos el turno.'], ['Alineación', 'Hola {nombre}, trae tu {vehiculo} a CarVegas para alineación y balanceo antes de que se gasten las llantas. ¿Qué día te queda bien?'], ['Revisión de viaje', 'Hola {nombre}, si vas a viajar, en CarVegas revisamos frenos, llantas y niveles de tu {vehiculo}. ¿Te agendamos?']];
   const prodVacio = () => ({ n: '', d: '', cat: 'Llantas', precio: '', existencias: '' });
-  let e = { vista: 'taller', rol: '', orden: '', carro: '', filtro: 'activos', buscar: '', tabla: 'vehiculos', mes: fecha().slice(0, 7), rec: recVacia(), cot: cotVacia(), cotAbierta: false, mov: movVacio(), prod: prodVacio(), esc: { texto: '', rpm: '', temp: '', volt: '', nota: '' }, paso: '', bit: '', tarea: { servicio: 'mecanica', detalle: '' }, ficha: null };
+  let e = { vista: 'taller', rol: '', orden: '', carro: '', filtro: 'activos', buscar: '', tabla: 'vehiculos', mes: fecha().slice(0, 7), rec: recVacia(), cot: cotVacia(), cotAbierta: false, mov: movVacio(), prod: prodVacio(), pro: { filtro: 'todos', texto: PROMOS[0][1] }, esc: { texto: '', rpm: '', temp: '', volt: '', nota: '' }, paso: '', bit: '', tarea: { servicio: 'mecanica', detalle: '' }, ficha: null };
   let mensaje = '', confirmar = '', pendiente = false;
 
-  const PERMISOS = { taller: ['taller', 'recibir', 'cotizador'], admin: ['taller', 'recibir', 'cotizador', 'vehiculos', 'finanzas', 'inventario', 'datos'] };
-  const NOMBRES = { taller: 'Taller', recibir: 'Recibir', cotizador: 'Cotizador', vehiculos: 'Hojas de vida', finanzas: 'Finanzas', inventario: 'Tienda', datos: 'Base de datos' };
+  const PERMISOS = { taller: ['taller', 'recibir', 'cotizador'], admin: ['taller', 'recibir', 'cotizador', 'vehiculos', 'finanzas', 'clientes', 'inventario', 'datos'] };
+  const NOMBRES = { taller: 'Taller', recibir: 'Recibir', cotizador: 'Cotizador', vehiculos: 'Hojas de vida', finanzas: 'Finanzas', clientes: 'Clientes', inventario: 'Tienda', datos: 'Base de datos' };
   const puede = v => (PERMISOS[e.rol] || []).includes(v);
 
   /* ---------- cálculos ---------- */
@@ -65,7 +66,7 @@ const Panel = (() => {
       return `<h2>Recibir vehículo</h2><form data-f="recibir" class="cols">
         <div class="bloque"><h3>Vehículo</h3><div class="campos">${c('placa', 'Placa', 'required autocapitalize="characters" maxlength="7"')}${c('marca', 'Marca', 'required')}${c('linea', 'Línea', 'required')}${c('anio', 'Modelo (año)', 'inputmode="numeric"')}${c('color', 'Color')}${c('km', 'Kilometraje', 'inputmode="numeric"')}
           <label>Combustible<select id="r-comb" data-k="rec.combustible">${opciones(['Gasolina', 'Diésel', 'Gas y gasolina', 'Híbrido', 'Eléctrico'], r.combustible)}</select></label><label>Nivel de tanque<select id="r-gas" data-k="rec.gasolina">${opciones(['Reserva', '1/4', '1/2', '3/4', 'Lleno'], r.gasolina)}</select></label></div><p class="nota" id="r-aviso">Si la placa ya vino antes, los datos se llenan solos.</p></div>
-        <div class="bloque"><h3>Cliente</h3><div class="campos">${c('cliente', 'Nombre', 'required')}${c('tel', 'Celular', 'inputmode="tel"')}</div>
+        <div class="bloque"><h3>Cliente</h3><div class="campos">${c('cliente', 'Nombre', 'required')}${c('tel', 'Celular', 'inputmode="tel"')}</div><div class="checks"><label><input type="checkbox" id="r-promo" data-b="rec.promo"${r.promo ? ' checked' : ''}>Autoriza recibir promociones por WhatsApp</label></div>
           <label>Motivo del ingreso<textarea id="r-motivo" data-k="rec.motivo" rows="3" required>${esc(r.motivo)}</textarea></label>${c('entrega', 'Entrega prometida', 'type="date" required')}</div>
         <div class="bloque"><h3>Servicios solicitados</h3>${chk(SERVICIOS.map(s => [s.id, s.n]), 'servicios')}</div>
         <div class="bloque"><h3>Lo que trae el vehículo</h3>${chk(INVENTARIO.map(i => [i, i]), 'inventario')}<label>Golpes y rayones visibles<textarea id="r-golpes" data-k="rec.golpes" rows="2">${esc(r.golpes)}</textarea></label></div>
@@ -105,6 +106,14 @@ const Panel = (() => {
         <div class="bloque"><h3>Movimientos del mes</h3><ul class="lista">${mes.map(x => `<li><div><b>${esc(x.concepto)}</b><br><span class="nota">${dia(x.fecha)} · ${esc(x.categoria)} · ${esc(x.medio)}</span></div><b style="color:${x.tipo === 'gasto' ? 'var(--rojo)' : 'var(--verde)'}">${x.tipo === 'gasto' ? '−' : '+'}${plata(x.valor)}</b>${borrar('movimientos', x.id)}</li>`).join('') || '<li>Sin movimientos este mes.</li>'}</ul></div>`;
     },
 
+    clientes() {
+      const p = e.pro, os = A.lista('ordenes'), ult = v => os.filter(o => o.placa === v.placa).reduce((m, o) => o.ingreso > m ? o.ingreso : m, ''), F = [['todos', 'Todos'], ['meses', 'Sin venir hace 3 meses'], ['aceite', 'Cambio de aceite'], ['frenos', 'Frenos y suspensión']];
+      const l = A.lista('vehiculos').map(v => ({ v, u: ult(v) })).filter(({ v, u }) => p.filtro === 'todos' || (p.filtro === 'meses' ? !u || u < fecha(-90) : os.some(o => o.placa === v.placa && o.trabajos.some(t => (p.filtro === 'aceite' ? ['lubricacion'] : ['frenos', 'suspension']).includes(t.servicio))))).sort((a, b) => a.v.cliente < b.v.cliente ? -1 : 1);
+      const msj = v => p.texto.replace(/\{nombre\}/g, (v.cliente || '').split(' ')[0]).replace(/\{vehiculo\}/g, `${v.marca} ${v.linea}`.trim()), si = l.filter(x => x.v.promo).length;
+      return `<h2>Clientes y promociones</h2><div class="cols"><div class="bloque"><h3>Mensaje</h3><div class="fila">${PROMOS.map((q, i) => `<button class="btn chico" data-a="promo" data-v="${i}">${q[0]}</button>`).join('')}</div><textarea id="pr-t" data-k="pro.texto" data-r="1" rows="5" aria-label="Mensaje de la promoción">${esc(p.texto)}</textarea><p class="nota">{nombre} y {vehiculo} se cambian solos por los de cada cliente. WhatsApp abre el mensaje listo y tú lo envías.</p></div>
+        <div class="bloque"><h3>${si} de ${l.length} autorizaron recibir promociones</h3><div class="filtros">${F.map(([k, t]) => `<button data-a="pfiltro" data-v="${k}" aria-pressed="${p.filtro === k}">${t}</button>`).join('')}</div><ul class="lista">${l.map(({ v, u }) => `<li><div><b>${esc(v.cliente)}</b> ${placa(v.placa)}<br><span class="nota">${esc(v.marca)} ${esc(v.linea)} · ${u ? 'última visita ' + dia(u) : 'sin visitas'}${v.promoFecha ? ' · promoción enviada ' + dia(v.promoFecha) : ''}</span></div>${v.promo ? `<a class="btn chico azul" target="_blank" rel="noopener" data-a="promo-enviar" data-v="${esc(v.id)}" href="${esc(wa(v.tel, msj(v)))}">Enviar por WhatsApp</a>` : '<span class="nota">No ha autorizado</span>'}</li>`).join('') || '<li>Ningún cliente en este grupo.</li>'}</ul></div></div>`;
+    },
+
     inventario() {
       const l = Productos.lista(true), np = e.prod;
       return `<h2>Tienda</h2><p>Los productos sin precio salen en la página como “Precio por WhatsApp”.</p>${CATEGORIAS_TIENDA.map(c => `<div class="bloque"><h3>${c}</h3><ul class="lista inv">${l.filter(p => p.cat === c).map(p => `<li><div><b>${esc(p.n)}</b><br><span class="nota">${esc(p.d)}</span></div><label>Precio<input id="p-${esc(p.id)}-p" data-pr="${esc(p.id)}" data-c="precio" inputmode="numeric" value="${esc(p.precio || '')}"></label><label>Existencias<input id="p-${esc(p.id)}-e" data-pr="${esc(p.id)}" data-c="existencias" inputmode="numeric" value="${esc(p.existencias)}"></label><div class="checks"><label><input type="checkbox" id="p-${esc(p.id)}-v" data-pr="${esc(p.id)}" data-c="oculto"${p.oculto ? '' : ' checked'}>Visible</label></div></li>`).join('')}</ul></div>`).join('')}
@@ -135,9 +144,9 @@ const Panel = (() => {
 
   function detalle(o) {
     const v = carro(o.placa), total = aprobado(o.id), pago = pagado(o.id), falta = total - pago, s = e.esc;
-    const txt = `Hola ${v.cliente || ''}, te escribimos de CarVegas. Tu ${v.marca} ${v.linea} (${o.placa}) está en: ${ESTADOS[o.estado]}.` + (o.trabajos.length ? '\n' + o.trabajos.map(t => `- ${t.detalle || serv(t.servicio)}: ${{ pendiente: 'pendiente', proceso: 'en proceso', listo: 'listo' }[t.estado]}`).join('\n') : '') + (o.estado < 5 ? `\nEntrega prevista: ${dia(o.entrega)}.` : '');
+    const seg = o.codigo ? `\nMira el avance en la página, en Mi carro, con tu placa y el código ${o.codigo}.` : ''; const txt = `Hola ${v.cliente || ''}, te escribimos de CarVegas. Tu ${v.marca} ${v.linea} (${o.placa}) está en: ${ESTADOS[o.estado]}.` + (o.trabajos.length ? '\n' + o.trabajos.map(t => `- ${t.detalle || serv(t.servicio)}: ${{ pendiente: 'pendiente', proceso: 'en proceso', listo: 'listo' }[t.estado]}`).join('\n') : '') + (o.estado < 5 ? `\nEntrega prevista: ${dia(o.entrega)}.` : '') + seg;
     return `<div><button class="btn chico" data-a="volver">Volver al taller</button></div>
-      <div class="entre"><div class="fila">${placa(o.placa, 'grande')}<div><h2>${esc(v.marca)} ${esc(v.linea)} ${esc(v.anio || '')}</h2><p class="nota">Orden ${o.numero} · ${esc(v.cliente)}${v.tel ? ' · ' + esc(v.tel) : ''}</p></div></div>
+      <div class="entre"><div class="fila">${placa(o.placa, 'grande')}<div><h2>${esc(v.marca)} ${esc(v.linea)} ${esc(v.anio || '')}</h2><p class="nota">Orden ${o.numero} · ${esc(v.cliente)}${v.tel ? ' · ' + esc(v.tel) : ''}${o.codigo ? ' · Código del cliente ' + esc(o.codigo) : ''}</p></div></div>
         <a class="btn amarillo" target="_blank" rel="noopener" href="${esc(wa(v.tel, txt))}">Avisar al cliente</a></div>
       <div class="pasos" role="group" aria-label="Estado">${ESTADOS.map((t, i) => `<button data-a="estado" data-v="${i}" class="${i < o.estado ? 'hecho' : ''}"${i === o.estado ? ' aria-current="step"' : ''}>${t}</button>`).join('')}</div>
       <div class="cols">
@@ -174,7 +183,7 @@ const Panel = (() => {
     return `<div><button class="btn chico" data-a="volver-v">Volver a hojas de vida</button></div><div class="fila">${placa(v.placa, 'grande')}<div><h2>${esc(v.marca)} ${esc(v.linea)} ${esc(v.anio)}</h2><p class="nota">${esc(v.cliente)}${v.tel ? ' · ' + esc(v.tel) : ''}</p></div></div>
       <div class="cifras"><div>Ingresos al taller<b>${os.length}</b></div><div>Kilometraje<b>${num(v.km).toLocaleString('es-CO')}</b></div><div>Pagado en total<b>${plata(inv)}</b></div><div>Códigos OBD2 vistos<b>${cods.length}</b></div></div>
       <div class="cols"><div class="bloque"><h3>Historial</h3><ul class="lista">${os.map(o => `<li><div><b>${dia(o.ingreso)} · ${esc(o.motivo)}</b><br><span class="nota">${num(o.km).toLocaleString('es-CO')} km · ${ESTADOS[o.estado]}<br>${esc(o.trabajos.map(t => t.detalle || serv(t.servicio)).join(', '))}</span>${o.escaneos.some(x => x.codigos.length) ? `<br><span class="codigo">${esc(o.escaneos.flatMap(x => x.codigos).join(' · '))}</span>` : ''}</div><button class="btn chico" data-a="abrir" data-v="${esc(o.id)}">Ver orden</button></li>`).join('') || '<li>Sin ingresos todavía.</li>'}</ul></div>
-      <form class="bloque" data-f="ficha"><h3>Datos del vehículo</h3><div class="campos">${c('marca', 'Marca')}${c('linea', 'Línea')}${c('anio', 'Año')}${c('color', 'Color')}${c('km', 'Kilometraje')}${c('combustible', 'Combustible')}${c('cliente', 'Cliente')}${c('tel', 'Celular')}<label class="todo">Notas<textarea id="f-notas" data-k="ficha.notas" rows="3">${esc(f.notas)}</textarea></label></div><div><button class="btn azul">Guardar cambios</button></div></form></div>`;
+      <form class="bloque" data-f="ficha"><h3>Datos del vehículo</h3><div class="campos">${c('marca', 'Marca')}${c('linea', 'Línea')}${c('anio', 'Año')}${c('color', 'Color')}${c('km', 'Kilometraje')}${c('combustible', 'Combustible')}${c('cliente', 'Cliente')}${c('tel', 'Celular')}<div class="todo checks"><label><input type="checkbox" id="f-promo" data-b="ficha.promo"${f.promo ? ' checked' : ''}>Autoriza promociones por WhatsApp</label></div><label class="todo">Notas<textarea id="f-notas" data-k="ficha.notas" rows="3">${esc(f.notas)}</textarea></label></div><div><button class="btn azul">Guardar cambios</button></div></form></div>`;
   }
 
   /* ---------- pintar ---------- */
@@ -201,6 +210,7 @@ const Panel = (() => {
   app.addEventListener('input', ev => {
     const t = ev.target, k = t.dataset.k;
     if (t.dataset.l) { const l = e.rec[t.dataset.l.split('.')[1]], i = l.indexOf(t.value); t.checked ? i < 0 && l.push(t.value) : i >= 0 && l.splice(i, 1); return; }
+    if (t.dataset.b) { if (t.dataset.b.startsWith('ficha.') && !e.ficha) e.ficha = copia(A.uno('vehiculos', e.carro)); poner(t.dataset.b, t.checked); return; }
     if (!k) return;
     if (k.startsWith('ficha.') && !e.ficha) e.ficha = copia(A.uno('vehiculos', e.carro));
     let val = t.value;
@@ -209,7 +219,7 @@ const Panel = (() => {
     poner(k, val);
     if (k === 'rec.placa') {
       const v = A.uno('vehiculos', val);
-      if (v) { for (const c of ['marca', 'linea', 'anio', 'color', 'combustible', 'cliente', 'tel']) e.rec[c] = v[c] || ''; pintar(); document.getElementById('r-aviso').textContent = `Ya conocemos este vehículo. Último kilometraje: ${num(v.km).toLocaleString('es-CO')}.`; }
+      if (v) { for (const c of ['marca', 'linea', 'anio', 'color', 'combustible', 'cliente', 'tel']) e.rec[c] = v[c] || ''; e.rec.promo = !!v.promo; pintar(); document.getElementById('r-aviso').textContent = `Ya conocemos este vehículo. Último kilometraje: ${num(v.km).toLocaleString('es-CO')}.`; }
     }
     const rep = k.match(/^cot\.repuestos\.(\d+)\.desc$/); if (rep) { const p = Productos.porNombre(val); if (p && +p.precio) { e.cot.repuestos[rep[1]].precio = +p.precio; const c = document.getElementById(`qr${rep[1]}p`); if (c) c.value = p.precio; } }
     if (k === 'cot.ordenId') e.cot.placa = A.uno('ordenes', val)?.placa || '';
@@ -237,8 +247,8 @@ const Panel = (() => {
       const r = e.rec, ant = A.uno('vehiculos', r.placa);
       const abierta = A.lista('ordenes').find(o => o.placa === r.placa && o.estado < 6);
       if (abierta) { decir(`${r.placa} ya está en el taller con la orden ${abierta.numero}. Entrégala antes de abrir otra.`); return pintar(), scrollTo(0, 0); }
-      const v = { ...(ant || { id: r.placa, creado: fecha(), notas: '' }) }; for (const c of ['placa', 'marca', 'linea', 'anio', 'color', 'combustible', 'cliente', 'tel']) v[c] = r[c].trim(); v.km = num(r.km) || (ant ? ant.km : 0);
-      const o = { id: nid('o'), numero: A.siguiente('ordenes'), placa: r.placa, motivo: r.motivo.trim(), estado: 0, ingreso: fecha(), entrega: r.entrega, salida: '', km: v.km, gasolina: r.gasolina, inventario: r.inventario, golpes: r.golpes.trim(), trabajos: r.servicios.map(s => ({ id: nid('t'), servicio: s, detalle: serv(s), estado: 'pendiente' })), escaneos: [], bitacora: [{ fecha: fecha(), texto: 'Vehículo recibido' }] };
+      const v = { ...(ant || { id: r.placa, creado: fecha(), notas: '' }) }; for (const c of ['placa', 'marca', 'linea', 'anio', 'color', 'combustible', 'cliente', 'tel']) v[c] = r[c].trim(); v.promo = !!r.promo; v.km = num(r.km) || (ant ? ant.km : 0);
+      const o = { id: nid('o'), codigo: String(1000 + Math.floor(Math.random() * 9000)), numero: A.siguiente('ordenes'), placa: r.placa, motivo: r.motivo.trim(), estado: 0, ingreso: fecha(), entrega: r.entrega, salida: '', km: v.km, gasolina: r.gasolina, inventario: r.inventario, golpes: r.golpes.trim(), trabajos: r.servicios.map(s => ({ id: nid('t'), servicio: s, detalle: serv(s), estado: 'pendiente' })), escaneos: [], bitacora: [{ fecha: fecha(), texto: 'Vehículo recibido' }] };
       A.guardar('vehiculos', v); A.guardar('ordenes', o); e.rec = recVacia(); e.orden = o.id; decir(`Orden ${o.numero} abierta.`); location.hash = 'taller'; return;
     }
     if (f === 'producto') { const p = e.prod; A.guardar('productos', { id: nid('p'), n: p.n.trim(), d: p.d.trim(), cat: p.cat, precio: Math.max(0, num(p.precio)), existencias: String(p.existencias).trim() === '' ? '' : Math.max(0, num(p.existencias)), oculto: false }); e.prod = prodVacio(); decir('Producto agregado a la tienda.'); }
@@ -273,7 +283,7 @@ const Panel = (() => {
 
   const acciones = {
     rol(v) { e.rol = v; location.hash = 'taller'; },
-    filtro(v) { e.filtro = v; }, tabla(v) { e.tabla = v; }, abrir(v) { e.orden = v; if (e.vista !== 'taller') location.hash = 'taller'; scrollTo(0, 0); }, volver() { e.orden = ''; }, carro(v) { e.carro = v; e.ficha = null; scrollTo(0, 0); }, 'volver-v'() { e.carro = ''; e.ficha = null; },
+    filtro(v) { e.filtro = v; }, tabla(v) { e.tabla = v; }, promo(v) { e.pro.texto = PROMOS[+v][1]; }, pfiltro(v) { e.pro.filtro = v; }, 'promo-enviar'(v) { const x = copia(A.uno('vehiculos', v)); x.promoFecha = fecha(); A.guardar('vehiculos', x); }, abrir(v) { e.orden = v; const o1 = A.uno('ordenes', v); if (o1 && !o1.codigo) A.guardar('ordenes', { ...copia(o1), codigo: String(1000 + Math.floor(Math.random() * 9000)) }); else if (o1) A.publicar(o1, carro(o1.placa)); if (e.vista !== 'taller') location.hash = 'taller'; scrollTo(0, 0); }, volver() { e.orden = ''; }, carro(v) { e.carro = v; e.ficha = null; scrollTo(0, 0); }, 'volver-v'() { e.carro = ''; e.ficha = null; },
     ejemplos() { const d = ejemplos(); COLECCIONES.forEach(c => (d[c] || []).forEach(x => A.guardar(c, x))); },
     'quitar-ej'() { COLECCIONES.forEach(c => A.lista(c).filter(esEjemplo).forEach(x => A.borrar(c, x.id))); decir('Ejemplos quitados.'); },
     estado(v) { const o = copia(A.uno('ordenes', e.orden)); if (o.estado === +v) return; o.estado = +v; o.salida = +v === 6 ? fecha() : ''; anotar(o, 'Pasó a ' + ESTADOS[+v]); A.guardar('ordenes', o); },
@@ -294,7 +304,7 @@ const Panel = (() => {
     csv() { const f = filas(e.tabla), q = x => { let s = String(x ?? ''); if (/^[=+@-]/.test(s) && isNaN(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; bajar(`carvegas-${e.tabla}.csv`, '\ufeff' + [f.cab, ...f.filas.map(r => r.v)].map(r => r.map(q).join(';')).join('\r\n')); },
     respaldo() { bajar(`carvegas-respaldo-${fecha()}.json`, JSON.stringify(A.datos, null, 1)); }
   };
-  app.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (!b) return; const d = b.dataset; if (d.a !== 'pre-borrar' && d.a !== 'borrar') confirmar = ''; acciones[d.a](d.v, d.c); if (d.a === 'cot-enviar') setTimeout(pintar, 400); else pintar(); });
+  app.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (!b) return; const d = b.dataset; if (d.a !== 'pre-borrar' && d.a !== 'borrar') confirmar = ''; acciones[d.a](d.v, d.c); if (d.a === 'cot-enviar' || d.a === 'promo-enviar') setTimeout(pintar, 400); else pintar(); });
 
   return {
     vistas: Object.keys(NOMBRES),

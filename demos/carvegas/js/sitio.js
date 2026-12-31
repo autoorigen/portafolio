@@ -1,7 +1,7 @@
 /* Página pública y navegación entre página y panel */
 {
   const $ = id => document.getElementById(id), elegidos = new Set();
-  const PUBLICO = [['inicio', 'Taller'], ['tiendas', 'Tiendas'], ['contacto', 'Cita'], ['ingreso', 'Ingresar']];
+  const PUBLICO = [['inicio', 'Taller'], ['tiendas', 'Tiendas'], ['mi-carro', 'Mi carro'], ['contacto', 'Cita'], ['ingreso', 'Ingresar']];
 
   $('lista-servicios').innerHTML = SERVICIOS.map(s => `<button type="button" data-s="${s.id}" aria-pressed="false">${s.n}</button>`).join('');
 
@@ -22,6 +22,13 @@
   });
   window.Cita = { sumar(id) { const b = document.querySelector(`[data-s=${id}]`); if (b && !elegidos.has(id)) b.click(); } };
   mensaje(); Tienda.iniciar();
+
+  /* consulta del cliente: placa y código que recibe por WhatsApp */
+  const PASOS_CLIENTE = ESTADOS, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('mc-placa').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('f-micarro').addEventListener('submit', async e => { e.preventDefault(); const p = $('mc-placa').value, c = $('mc-codigo').value.trim(), r = $('mc-r'); if (!p || !c) { r.innerHTML = '<p>Escribe la placa y el código.</p>'; return; } r.innerHTML = '<p>Buscando…</p>'; let d; try { d = await Almacen.consultar(p, c); } catch (x) { r.innerHTML = '<p>No pudimos consultar ahora. Inténtalo en un momento o escríbenos por WhatsApp.</p>'; return; }
+    if (!d) { r.innerHTML = '<p>No encontramos esa placa con ese código. Revisa el mensaje de WhatsApp que te enviamos.</p>'; return; } const li = d.trabajos.filter(t => t.e === 'listo').length, f = d.entrega.split('-').map(Number), cu = new Date(f[0], f[1] - 1, f[2]).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+    r.innerHTML = `<p class="mc-t"><span class="placa grande">${esc(p)}</span> <b>${esc(d.carro)}</b></p><h3>${esc(PASOS_CLIENTE[d.estado])}</h3><ol class="mc-pasos">${PASOS_CLIENTE.map((t, i) => `<li class="${i < d.estado ? 'ya' : ''}"${i === d.estado ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p>${d.estado === 6 ? 'Entregado.' : d.estado === 5 ? 'Ya puedes recogerlo.' : `Entrega prevista: ${cu}.`}${d.trabajos.length ? ` ${li} de ${d.trabajos.length} trabajos terminados.` : ''}</p><ul class="lista">${d.trabajos.map(t => `<li><div>${esc(t.t)}</div><b class="t-${esc(t.e)}">${{ pendiente: 'Pendiente', proceso: 'En proceso', listo: 'Listo' }[t.e] || ''}</b></li>`).join('')}</ul>`; });
 
   function ruta() {
     let h = location.hash.slice(1) || 'inicio'; if (h === 'tienda' || h === 'servicios') h = h === 'tienda' ? 'tiendas' : 'inicio'; const interno = Panel.vistas.includes(h) || h === 'ingreso', tienda = Tienda.paginas.includes(h), antes = !$('publico').hidden;

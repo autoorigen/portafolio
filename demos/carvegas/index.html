@@ -38,6 +38,18 @@
     <a href="#tienda-repuestos"><div data-vitrina="mordaza" aria-hidden="true"></div><h2>Repuestos</h2><p>Frenos, suspensión, baterías y motor</p></a>
   </section>
 
+  <section class="micarro" id="mi-carro">
+    <div class="ancho dos">
+      <form id="f-micarro">
+        <h2>¿Cómo va tu carro?</h2>
+        <p>Escribe tu placa y el código que te enviamos por WhatsApp.</p>
+        <div class="campos"><label>Placa<input id="mc-placa" autocapitalize="characters" maxlength="7" autocomplete="off"></label><label>Código<input id="mc-codigo" inputmode="numeric" maxlength="6" autocomplete="off"></label></div>
+        <button class="btn azul">Ver el avance</button>
+      </form>
+      <div id="mc-r" aria-live="polite"></div>
+    </div>
+  </section>
+
   <section class="foto">
     <img src="img/fachada.jpg" alt="Fachada negra del taller CarVegas con el aviso de contacto azul" loading="lazy">
   </section>

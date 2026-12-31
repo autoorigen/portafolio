@@ -65,8 +65,8 @@ function fecha(dias = 0) { const d = new Date(); d.setDate(d.getDate() + dias); 
 
 /* Ejemplos: se cargan solo si alguien toca el botón. Sus id empiezan por "ej-" o su placa por "EJM". */
 function ejemplos() {
-  const v = (placa, marca, linea, anio, color, km, cliente) => ({ id: placa, placa, marca, linea, anio, color, km, combustible: 'Gasolina', cliente, tel: '', notas: 'Dato de ejemplo', creado: fecha(-60) });
-  const o = (n, placa, motivo, estado, dias, entrega, km, trabajos, extra = {}) => ({ id: 'ej-o' + n, numero: n, placa, motivo, estado, ingreso: fecha(-dias), entrega: fecha(entrega), salida: estado === 6 ? fecha(entrega) : '', km, gasolina: '1/2', inventario: ['Llanta de repuesto', 'Tapetes'], golpes: '', trabajos: trabajos.map(([servicio, detalle, e], i) => ({ id: 't' + i, servicio, detalle, estado: e })), escaneos: [], bitacora: [{ fecha: fecha(-dias), texto: 'Vehículo recibido' }], ...extra });
+  const v = (placa, marca, linea, anio, color, km, cliente) => ({ id: placa, placa, marca, linea, anio, color, km, combustible: 'Gasolina', cliente, tel: '', promo: true, notas: 'Dato de ejemplo', creado: fecha(-60) });
+  const o = (n, placa, motivo, estado, dias, entrega, km, trabajos, extra = {}) => ({ id: 'ej-o' + n, numero: n, placa, motivo, estado, ingreso: fecha(-dias), entrega: fecha(entrega), salida: estado === 6 ? fecha(entrega) : '', codigo: String(4100 + n * 7), km, gasolina: '1/2', inventario: ['Llanta de repuesto', 'Tapetes'], golpes: '', trabajos: trabajos.map(([servicio, detalle, e], i) => ({ id: 't' + i, servicio, detalle, estado: e })), escaneos: [], bitacora: [{ fecha: fecha(-dias), texto: 'Vehículo recibido' }], ...extra });
   const q = (n, ordenId, placa, estado, repuestos, mano) => ({ id: 'ej-c' + n, numero: n, ordenId, placa, estado, fecha: fecha(-2), repuestos, mano, descuento: 0, iva: 19, nota: '' });
   const m = (n, dias, tipo, categoria, concepto, valor, ordenId = '') => ({ id: 'ej-m' + n, fecha: fecha(-dias), tipo, categoria, concepto, valor, medio: 'Transferencia', ordenId });
   return {
