@@ -1,5 +1,5 @@
 {
- "version": 1798737497,
+ "version": 1798740878,
  "appMinima": 1,
  "archivos": {
   "cotizador/estilo.css": "c9b944347e47b4ce70d2e6caf89f1212a455276b1dda5d72763cfc1d2f2abb12",
@@ -7,9 +7,9 @@
   "cotizador/motor.js": "f5999458ebf30d33445e089f58ffd477e0d157801d11f1b823343b5e593e4683",
   "cotizador/propuesta.html": "1770b938aabb7df5d062fde2fac5488ab00f3b4014d7739615645ef8763d2af7",
   "datos/comandos.js": "f4728ee943711ee2beff36e8e7549316695c34828df65b563baeae55246a9b95",
-  "datos/fichas-ver.js": "f270b986112409e1b5736381349996b2088ccf8891c707b7994c971f9b7828c1",
-  "datos/fichas.js": "522f928489148248534cf7d50f4c100ca2b118d45e51069e635105a1538b526c",
-  "datos/modulos.css": "c2bc2e36b8b4b9c037644fa7cc0b0b2b17e2cb747c6010c82687e9741ab6aa20",
+  "datos/fichas-ver.js": "0b81ad5641de0339afb536caeee3588fdc4104ccdcd3116dabd4c2c240103ad8",
+  "datos/fichas.js": "d55e64769d9cab1d449060f0284acbd6791364f6afcea97a1d21959e77ed7867",
+  "datos/modulos.css": "d585b760d6d604ca24f5b1cf8634ea77fd6e4ba8ffe8a977eda063f5d459684e",
   "datos/modulos.js": "9be9c034c1f04c1a74903134e8badc14a48aea8be1d573d0297732f46a84b3b5",
   "datos/precios.js": "7eed8d036ac1c60240b599a4a13b7179d5253c0a6c95006899df9523083e7084",
   "datos/proyectos.js": "c1e27ff0e21d702cd9d536c5176718c688a75a606170867f951957ae18ecf283",
@@ -213,7 +213,7 @@
   "img/tenis-2.webp": "ff43b4ac78e9646bf6662bb0f5d3a7f66179e7726a2e928e54c43c5ed86ac6a4",
   "img/tenis-3.webp": "9a24edd8987094047b6bff01b159facf2a06361967d841a5f3d9a236615c0f50",
   "img/tenis.webp": "9e6f2ba842afd0ff6655af5ebd9d3633cb2b2183a1c0f6c60cb41b646d6c67bd",
-  "index.html": "9dc9cbff6fd93895ca7d16f933910b0b62295569344f8569327148a5cc33ed3c",
+  "index.html": "b0fa488658fb9c9333bd6a784de0452a8d42d90ca15edb1f42becbe4637e7ba8",
   "proyectos/consola-tiida/index.html": "650a830b1720fe7a33b4bf0b18e66c8146f4e428a6e311407eab481d1e25f465",
   "proyectos/gimnasio/app.js": "4d34d91146f01e6a94a68e1022e25f49773804062274409df91e589827050bb8",
   "proyectos/gimnasio/cuerpo.js": "b052e5d00daf7c42907bcee740b08f2b5bfd4c02814181c9dc2714644ab3ad56",
@@ -479,6 +479,10 @@
   "simulaciones/negocios.js": "a2234a56d52a520686a3bc6c6e7dd4c722dc72e2deaf3b2f78692c6b15eadcee",
   "simulaciones/sim.css": "1ea735069461818c18e39667ae85119763cbcefc1ebe819ab38c115d274b3bc7",
   "simulaciones/skins.css": "5d2d5b6c374dfd017f8790cec25ac1d29702a364577b4a2c782c2cd3f728481f",
-  "simulaciones/skins.js": "fe3ba9bc9012ab67cc3b52e438964fbb472eec9d52f629959e7717ee0e170391"
+  "simulaciones/skins.js": "fe3ba9bc9012ab67cc3b52e438964fbb472eec9d52f629959e7717ee0e170391",
+  "videos/duo45.mp4": "ac9bb3bac5b5c23c6c970a27c0b5b7f48c57b38a8f84c7b2523edc0ae77dd77d",
+  "videos/duo45.webp": "7e88917f9dfc7c5937a6f6905781dd2ff18e419463bc519ee783dfadc3b282f2",
+  "videos/tec-store.mp4": "e32c63611d4b9c130ba76f27123e7f52621ba557ff3324b06adf08c3f754b880",
+  "videos/tec-store.webp": "5f61b8d6a12138c42aa10344c08c33004ff2717fff7f311ee265e3d1de8fcb5f"
  }
 }

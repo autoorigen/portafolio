@@ -1,6 +1,7 @@
 // FICHA DE CADA PROYECTO: lo que se despliega al hacer clic. La clave es el nombre exacto en proyectos.js
 // etapa: 0 idea, 1 demo o prueba, 2 en uso o en línea, 3 crecimiento · sigue: los próximos tres pasos
 // contiene: módulos o secciones · innova: [título, explicación] · caps: [imagen, pie] · vivo: lo que se usa dentro de la ficha; el primero se abre solo
+// video (opcional): {t: texto del botón, src: 'videos/x.mp4', poster: 'videos/x.webp', pie: frase corta}; si existe, la ficha abre con el video
 window.FICHAS = {
   'Suave Lirio': {
     etapa:2, sigue:['Corregir textos y nombres de productos','Combos por rutina y por temporada','Reseñas de clientes y venta desde redes'],
@@ -43,6 +44,7 @@ window.FICHAS = {
     contiene:['Recorrido desde el semisótano hasta el piso 12','Catorce apartamentos y un local, con medidas y planos','Parqueaderos de carro y de moto','Filtro por tipo de apartamento','Lista de guardados que se envía por WhatsApp'],
     innova:[['El edificio es el menú','Al tocar un piso, el edificio se abre y muestra sus apartamentos.'],['Se camina por dentro','Al elegir un apartamento se ve solo ese, ampliado. Con doble toque se camina por sus espacios.']],
     caps:[['duo45','Portada con el edificio en 3D'],['duo45-2','Un apartamento abierto, con sus espacios'],['duo45-3','Vista desde adentro']],
+    video:{t:'Ver el video del edificio', src:'videos/duo45.mp4', poster:'videos/duo45.webp', pie:'Recorrido por el edificio y sus apartamentos, en 30 segundos.'},
     vivo:[['Recorrer el edificio','demos/duo45/index.html']]},
   'ABC en casa': {
     etapa:1, sigue:['Base de datos para usar el panel desde cualquier equipo','Código de ingreso real por WhatsApp','Pago de planes en línea'],
@@ -61,6 +63,7 @@ window.FICHAS = {
     contiene:['Vitrina con 23 modelos de iPhone en 3D, incluido uno plegable','Equipos nuevos y usados con filtros por generación','Accesorios, audio y cámaras','Configurador de protectores','Servicio técnico con cotizador, recogida a domicilio y agenda','Demo del panel: revisión, contrato, ventas y finanzas'],
     innova:[['Usados sin sorpresas','Cada equipo muestra batería, 12 pruebas y sus detalles físicos marcados sobre el teléfono.'],['Protector a tu gusto','Se elige vidrio, cobertura y lámina trasera, con foto o texto, y se ve al instante.'],['Teléfono desarmado en 3D','Son 19 piezas; al tocar cada una aparece la reparación que le corresponde.'],['Modelos propios','Los teléfonos se giran arrastrando y cambian de color sin fotos nuevas.']],
     caps:[['tec','Portada'],['tec-4','Teléfono desarmado en 3D'],['tec-3','Configurador de protectores'],['tec-2','Catálogo']],
+    video:{t:'Ver el video de la tienda', src:'videos/tec-store.mp4', poster:'videos/tec-store.webp', pie:'La página explicada en un minuto: equipos, usados, servicio técnico y accesorios.'},
     vivo:[['Recorrer la tienda','proyectos/tec-store/index.html'],['Diseñar un protector','proyectos/tec-store/protector-personalizado.html'],['Desarmar el teléfono','proyectos/tec-store/reparacion.html'],['Probar el panel administrativo','proyectos/tec-store/administracion.html']]},
   'Invitación web de XV años': {
     etapa:2, sigue:['Plantillas para bodas, grados y bautizos','Lista de asistentes en un panel','Editor para que la familia cambie los datos'],

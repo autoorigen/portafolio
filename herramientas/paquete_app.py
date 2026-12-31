@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-CARPETAS = ["datos", "img", "demos", "proyectos", "simulaciones", "cotizador"]
+CARPETAS = ["datos", "img", "demos", "proyectos", "simulaciones", "cotizador", "videos"]
 OMITIR = {".py", ".md"}
 APP_MINIMA = 1  # subir solo si el contenido necesita una versión nueva de la app
 
