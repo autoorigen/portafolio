@@ -1,6 +1,7 @@
 // FICHA DE CADA PROYECTO: lo que se despliega al hacer clic. La clave es el nombre exacto en proyectos.js
 // etapa: 0 idea, 1 demo o prueba, 2 en uso o en línea, 3 crecimiento · sigue: los próximos tres pasos
 // contiene: módulos o secciones · innova: [título, explicación] · caps: [imagen, pie] · vivo: lo que se usa dentro de la ficha; el primero se abre solo
+// video (opcional): {t: texto del botón, src: 'videos/x.mp4', poster: 'videos/x.webp', pie: frase corta}; si existe, la ficha abre con el video
 window.FICHAS = {
   'Suave Lirio': {
     etapa:2, sigue:['Corregir textos y nombres de productos','Combos por rutina y por temporada','Reseñas de clientes y venta desde redes'],

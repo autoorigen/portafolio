@@ -441,7 +441,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
       ${p.img ? `<img src="img/${p.img}.webp" alt="Pantalla de ${esc(p.nombre)}" loading="lazy" width="960" height="600">` : `<div class="sin" aria-hidden="true">${esc(p.nombre)}</div>`}
       <div class="cu"><h3>${esc(p.nombre)}</h3><p class="m">${esc(p.que)}</p>
         <span class="status ${p.estado[0]}">${esc(p.estado[1])}</span>
-        <button type="button" class="ver" aria-haspopup="dialog" aria-label="Ver la ficha de ${esc(p.nombre)}">Ver qué contiene${(window.FICHAS[p.nombre] || {}).vivo ? ' y usarlo' : ''}</button></div>
+        <button type="button" class="ver" aria-haspopup="dialog" aria-label="Ver la ficha de ${esc(p.nombre)}">${(window.FICHAS[p.nombre] || {}).video ? 'Ver el video, qué contiene' : 'Ver qué contiene'}${(window.FICHAS[p.nombre] || {}).vivo ? ' y usarlo' : ''}</button></div>
     </article>`).join('');
   const G = [['todos','Todos'],['web','Páginas y tiendas'],['app','Aplicaciones']];
   filtros.innerHTML = G.map(([g,n]) => `<button type="button" data-g="${g}" aria-pressed="${g === 'todos'}">${n} (${g === 'todos' ? P.length : P.filter(p => p.grupo === g).length})</button>`).join('');
