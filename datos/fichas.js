@@ -32,6 +32,12 @@ window.FICHAS = {
     innova:[['Tienda física en 3D','Se entra por la fachada y la cámara lleva a cada categoría en los dos pisos.'],['Precio que baja solo','El descuento suma todos los colores y tallas del mismo producto.'],['El producto cambia de color','Las ilustraciones se repintan al tocar cada burbuja.']],
     caps:[['carolo-3','Recorrido 3D por los dos pisos'],['carolo','Portada'],['carolo-2','Productos con colores y tallas']],
     vivo:[['Entrar a la tienda 3D','demos/carolo/experiencia-3d/index.html'],['Probar el carrito','demos/carolo/index.html']]},
+  'CarVegas': {
+    etapa:1, sigue:['Usuarios y contraseñas con servidor propio','Medidas y distribución reales del local','Precios y existencias de la tienda'],
+    contiene:['Local en 3D que se abre para ver los puestos','Módulos de alineación y balanceo, llantas y rines, frenos, suspensión, lubricación, motor, escáner, baterías y pintura','Carro que entra, pasa por recepción y se parquea','Tienda de repuestos con pedido por WhatsApp','Panel: recepción, órdenes, cotizador, hojas de vida, finanzas y base de datos'],
+    innova:[['El cliente ve el arreglo','El cambio de pastillas, de amortiguador o de aceite se sigue paso a paso sobre el carro del taller.'],['La llanta a su medida','Rin, ancho, perfil y labrado cambian en 3D y se comparan con la medida actual.'],['El escáner queda en la hoja de vida','Los códigos OBD2 se leen, se explican y se guardan por vehículo.']],
+    caps:[['carvegas','Portada con el local en 3D'],['carvegas-2','Cambio de pastillas paso a paso'],['carvegas-3','Selector de llantas y rines'],['carvegas-4','Tienda de repuestos']],
+    vivo:[['Recorrer el taller','demos/carvegas/index.html'],['Probar el panel del taller','demos/carvegas/index.html#ingreso']]},
   'Duo 45': {
     etapa:1, sigue:['Confirmar los datos pendientes del proyecto','Agregar vistas de los apartamentos','Publicarla en un dominio propio'],
     contiene:['Recorrido desde el semisótano hasta el piso 12','Catorce apartamentos y un local, con medidas y planos','Parqueaderos de carro y de moto','Filtro por tipo de apartamento','Lista de guardados que se envía por WhatsApp'],
