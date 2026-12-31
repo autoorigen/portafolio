@@ -1,7 +1,7 @@
 // FICHA DE CADA PROYECTO: lo que se despliega al hacer clic. La clave es el nombre exacto en proyectos.js
 // etapa: 0 idea, 1 demo o prueba, 2 en uso o en línea, 3 crecimiento · sigue: los próximos tres pasos
 // contiene: módulos o secciones · innova: [título, explicación] · caps: [imagen, pie] · vivo: lo que se usa dentro de la ficha; el primero se abre solo
-// video (opcional): {t: texto del botón, src: 'videos/x.mp4', poster: 'videos/x.webp', pie: frase corta}; si existe, la ficha abre con el video
+// video (opcional): {t: texto del botón, src: 'videos/x.mp4', poster: 'videos/x.webp', pie: frase corta}; si existe, la ficha abre con el video. Para varios, una lista: [{...}, {...}]
 window.FICHAS = {
   'Suave Lirio': {
     etapa:2, sigue:['Corregir textos y nombres de productos','Combos por rutina y por temporada','Reseñas de clientes y venta desde redes'],
@@ -45,7 +45,8 @@ window.FICHAS = {
     contiene:['Recorrido desde el semisótano hasta el piso 12','Catorce apartamentos y un local, con medidas y planos','Parqueaderos de carro y de moto','Filtro por tipo de apartamento','Lista de guardados que se envía por WhatsApp'],
     innova:[['El edificio es el menú','Al tocar un piso, el edificio se abre y muestra sus apartamentos.'],['Se camina por dentro','Al elegir un apartamento se ve solo ese, ampliado. Con doble toque se camina por sus espacios.']],
     caps:[['duo45','Portada con el edificio en 3D'],['duo45-2','Un apartamento abierto, con sus espacios'],['duo45-3','Vista desde adentro']],
-    video:{t:'Ver el video del edificio', src:'videos/duo45.mp4', poster:'videos/duo45.webp', pie:'Recorrido por el edificio y sus apartamentos, en 30 segundos.'},
+    video:[{t:'Ver el video del edificio', src:'videos/duo45.mp4', poster:'videos/duo45.webp', pie:'Recorrido por el edificio y sus apartamentos, en 30 segundos.'},
+      {t:'Ver cómo funciona la página', src:'videos/duo45-como-funciona.mp4', poster:'videos/duo45-como-funciona.webp', pie:'La página paso a paso en el celular, en un minuto: bajar por pisos, elegir, entrar y guardar.'}],
     vivo:[['Recorrer el edificio','demos/duo45/index.html']]},
   'ABC en casa': {
     etapa:1, sigue:['Base de datos para usar el panel desde cualquier equipo','Código de ingreso real por WhatsApp','Pago de planes en línea'],

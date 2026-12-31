@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no">
 <title>Juan Manuel Palacios · Portafolio</title>
-<meta name="claude:search" content="Portafolio personal en azul cobalto con dieciocho páginas, tiendas y aplicaciones. Al hacer clic en cada proyecto se abre una ficha donde se usa la aplicación o una simulación de ella, con su contenido, tecnologías y próximos pasos. Incluye módulos interactivos y un cotizador en pesos colombianos.">
+<meta name="claude:search" content="Portafolio personal en azul cobalto con dieciocho páginas, tiendas y aplicaciones. La portada pasa los proyectos uno por uno y la lista completa va enseguida. Al hacer clic en cada proyecto se abre una ficha con su video, si tiene, y la aplicación o una simulación para usarla. Incluye historia, habilidades, módulos interactivos y un cotizador en pesos colombianos.">
 <meta name="description" content="Portafolio de Juan Manuel Palacios Giraldo: páginas web, tiendas en línea y aplicaciones hechas con apoyo de inteligencia artificial, y cotizador en pesos colombianos.">
 <meta property="og:title" content="Juan Manuel Palacios · Portafolio">
 <meta property="og:description" content="Páginas web, tiendas en línea y aplicaciones con apoyo de IA. Mira los proyectos y cotiza el tuyo.">
@@ -19,7 +19,7 @@
 <style>
 /* VOICE: claro, honesto, de taller técnico; nada inflado.
    IDEA: una hoja de especificaciones de ingeniería: cada proyecto es una ficha técnica con su estado real.
-   PICTURE: una ventana de navegador con una tienda y su checkout, conectada por una ruta de envío a una caja: de la logística al comercio electrónico.
+   PICTURE: las pantallas reales de los proyectos, pasando una por una junto al nombre.
    COLOUR and TYPE: cobalto #1240e0 como franja dominante, blanco, negro, zonas #eef2ff; noche #0a0d18. Space Grotesk 600 + Inter.
    LAYOUT: franja de título, cuadrícula densa de paneles alineados, una columna en móvil. */
 :root{color-scheme:light dark;
@@ -59,8 +59,14 @@ nav a:hover{text-decoration:underline}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid #fff}
 .btn.solid{background:#fff;color:var(--cobalt)}
 .btn.ghost{color:#fff}
-.pic{width:100%;height:auto;display:block}
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero.band{padding-block:clamp(28px,3.6vw,52px)}
+.rollo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:#0b1a66;box-shadow:0 18px 44px rgba(6,16,80,.45)}.rollo::-webkit-scrollbar{display:none}
+.rollo button{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;display:block}
+.rollo button:focus-visible{outline-color:#fff;outline-offset:-5px}
+.rollo img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.rollo span{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;font-size:14px}.rollo b{font:600 19px/1.2 "Space Grotesk",Inter,sans-serif}.rollo i{font-style:normal;white-space:nowrap}
+.pbar{display:flex;align-items:center;gap:8px;margin-top:12px}.pbar button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer}.pbar #p-pau{font-size:12px}.pbar button:focus-visible{outline-color:#fff}.pbar span{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.pase{order:1;margin:4px 0 20px}.hero p:not(.role){order:2;margin-bottom:20px}.hero .btns{order:3;gap:10px}.hero .btn{padding:0 14px;font-size:15px}}
 
 /* Sobre mí */
 .about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
@@ -179,13 +185,13 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 <nav aria-label="Secciones">
   <div class="wrap">
     <strong>Juan Manuel Palacios</strong>
+    <a href="#proyectos"><b>Proyectos</b></a>
     <a href="#sobre-mi">Sobre mí</a>
+    <a href="#trayectoria">Trayectoria</a>
     <a href="#habilidades">Habilidades</a>
-    <a href="#proyectos">Proyectos</a>
     <a href="#modulos">Módulos</a>
     <a href="#comandos">Personalizar</a>
     <a href="#casos">Casos</a>
-    <a href="#trayectoria">Trayectoria</a>
     <a href="cotizador/index.html"><b>Cotizar</b></a>
     <a href="#contacto">Contacto</a>
   </div>
@@ -203,58 +209,23 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
         <a class="btn ghost" href="https://autoorigen.github.io/portafolio/hoja-de-vida.pdf" target="_blank" rel="noopener">Hoja de vida (PDF)</a>
       </div>
     </div>
-    <svg class="pic" viewBox="0 0 560 400" role="img" aria-label="Ilustración: una caja de envío conectada por una ruta a una tienda en línea con su checkout y medios de pago">
-      <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ecff"/></linearGradient>
-        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#a86b32"/></linearGradient>
-        <g id="prod">
-          <rect width="70" height="62" rx="6" fill="#dfe6ff"/>
-          <rect x="8" y="8" width="54" height="30" rx="4" fill="#9fb3ff"/>
-          <rect x="8" y="44" width="38" height="5" rx="2.5" fill="#0b1a66" opacity=".55"/>
-          <rect x="8" y="53" width="22" height="5" rx="2.5" fill="#1240e0"/>
-        </g>
-      </defs>
-      <!-- sombra -->
-      <ellipse cx="330" cy="372" rx="200" ry="14" fill="#0a1f80" opacity=".35"/>
-      <!-- ventana del navegador -->
-      <rect x="150" y="40" width="380" height="320" rx="12" fill="url(#g1)"/>
-      <rect x="150" y="40" width="380" height="34" rx="12" fill="#0b1a66"/>
-      <rect x="150" y="60" width="380" height="14" fill="#0b1a66"/>
-      <circle cx="172" cy="57" r="5" fill="#ff6b6b"/><circle cx="188" cy="57" r="5" fill="#ffd24a"/><circle cx="204" cy="57" r="5" fill="#45d483"/>
-      <rect x="224" y="49" width="200" height="16" rx="8" fill="#22338a"/>
-      <!-- grilla de productos -->
-      <use href="#prod" x="170" y="92"/><use href="#prod" x="250" y="92"/>
-      <use href="#prod" x="170" y="166"/><use href="#prod" x="250" y="166"/>
-      <use href="#prod" x="170" y="240"/><use href="#prod" x="250" y="240"/>
-      <!-- checkout -->
-      <rect x="336" y="92" width="176" height="248" rx="8" fill="#ffffff" stroke="#c7d2fb"/>
-      <rect x="352" y="108" width="80" height="9" rx="4.5" fill="#0b1a66"/>
-      <rect x="352" y="128" width="144" height="7" rx="3.5" fill="#c7d2fb"/>
-      <rect x="352" y="142" width="120" height="7" rx="3.5" fill="#c7d2fb"/>
-      <g font-family="Inter,sans-serif" font-size="12" font-weight="600">
-        <rect x="352" y="164" width="144" height="30" rx="6" fill="#eef2ff" stroke="#1240e0"/>
-        <circle cx="368" cy="179" r="5" fill="#1240e0"/><text x="380" y="183" fill="#0b1a66">Mercado Pago</text>
-        <rect x="352" y="200" width="144" height="30" rx="6" fill="#ffffff" stroke="#c7d2fb"/>
-        <circle cx="368" cy="215" r="5" fill="none" stroke="#7a86b8" stroke-width="1.5"/><text x="380" y="219" fill="#0b1a66">PSE</text>
-        <rect x="352" y="236" width="144" height="30" rx="6" fill="#ffffff" stroke="#c7d2fb"/>
-        <circle cx="368" cy="251" r="5" fill="none" stroke="#7a86b8" stroke-width="1.5"/><text x="380" y="255" fill="#0b1a66">PayPal</text>
-        <rect x="352" y="290" width="144" height="34" rx="6" fill="#1240e0"/>
-        <text x="424" y="311" fill="#ffffff" text-anchor="middle">Pagar</text>
-      </g>
-      <!-- ruta de envío -->
-      <path d="M92 300 C 120 230, 120 170, 168 150" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 7" opacity=".85"/>
-      <!-- caja -->
-      <g transform="translate(30 290)">
-        <polygon points="0,22 62,0 124,22 62,44" fill="#e2ae73"/>
-        <polygon points="0,22 62,44 62,100 0,78" fill="url(#g2)"/>
-        <polygon points="124,22 62,44 62,100 124,78" fill="#8e5a29"/>
-        <polygon points="31,11 93,33 93,48 31,26" fill="#f4d9b4" opacity=".9"/>
-      </g>
-    </svg>
+    <section class="pase" id="pase" aria-roledescription="carrusel" aria-label="Mis proyectos, uno por uno">
+      <div class="rollo" id="rollo" tabindex="-1"></div>
+      <div class="pbar"><button type="button" id="p-ant" aria-label="Proyecto anterior">‹</button><button type="button" id="p-pau" aria-label="Pausar el pase">❚❚</button><button type="button" id="p-sig" aria-label="Proyecto siguiente">›</button><span id="p-num"></span></div>
+    </section>
   </div>
 </header>
 
-<section id="sobre-mi" class="band">
+<section id="proyectos" class="band">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <p class="lead">Haz clic en cualquiera para ver qué contiene, con qué se hizo, qué tiene de innovador y hacia dónde va. Todos se pueden usar ahí mismo.</p>
+    <div class="filtros" id="filtros"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section id="sobre-mi" class="band zone">
   <div class="wrap about">
     <div>
       <h2>De la logística al desarrollo web y las aplicaciones</h2>
@@ -271,6 +242,28 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   </div>
 </section>
 
+<section id="trayectoria" class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Trayectoria</h2>
+      <ol class="timeline">
+        <li><time>2023 – hoy</time><div><b>Administrador · Autoorigen</b><p>Taller automotriz familiar. Lidero su presencia digital: marca, sitio web y plataforma de gestión.</p></div></li>
+        <li><time>2020 – 2023</time><div><b>Administrador · Pentapal</b><p>Administración y operación.</p></div></li>
+        <li><time>2018 – 2020</time><div><b>Asesor comercial · Jhonjacar</b><p>Atención al cliente y proceso de venta.</p></div></li>
+        <li><time>2018</time><div><b>Asistente logístico · Empresa Ucayali</b><p>Práctica en logística.</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Formación</h2>
+      <ol class="timeline">
+        <li><time>Tecnólogo</time><div><b>Logística Empresarial</b><p>SENA</p></div></li>
+        <li><time>Técnico</time><div><b>Logística Empresarial</b><p>CEFIT, en alianza con el SENA</p></div></li>
+        <li><time>Bachiller</time><div><b>Técnico en Logística Empresarial</b><p>Colegio Jomar José Manuel Restrepo Vélez</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
 <section id="habilidades" class="band zone">
   <div class="wrap">
     <h2>Habilidades</h2>
@@ -280,16 +273,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   </div>
 </section>
 
-<section id="proyectos" class="band">
-  <div class="wrap">
-    <h2>Proyectos</h2>
-    <p class="lead">Haz clic en cualquiera para ver qué contiene, con qué se hizo, qué tiene de innovador y hacia dónde va. Todos se pueden usar ahí mismo.</p>
-    <div class="filtros" id="filtros"></div>
-    <div class="cards" id="cards"></div>
-  </div>
-</section>
-
-<section id="modulos" class="band zone">
+<section id="modulos" class="band">
   <div class="wrap">
     <h2>Módulos para armar tu aplicación</h2>
     <p class="lead">Cada uno funciona aquí mismo. Pruébalos con datos de ejemplo y suma a tu cotización los que necesites.</p>
@@ -297,7 +281,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   </div>
 </section>
 
-<section id="comandos" class="band">
+<section id="comandos" class="band zone">
   <div class="wrap">
     <h2>Aplicaciones que cambian con una instrucción</h2>
     <p class="lead">Pruébalo: escribe una orden y mira cómo se actualiza esta tienda de ejemplo.</p>
@@ -315,7 +299,7 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
 
 <section class="band cta"><div class="wrap"><div><h2>¿Cuánto costaría el tuyo?</h2><p>Calcula el valor en un minuto y compáralo con los precios publicados en Colombia.</p></div><a class="btn solid" href="cotizador/index.html">Abrir el cotizador</a></div></section>
 
-<section id="casos" class="band zone">
+<section id="casos" class="band">
   <div class="wrap">
     <h2>Casos de estudio</h2>
     <p class="lead">Cómo investigo, diagnostico y resuelvo. Separo lo implementado de lo investigado y lo pendiente.</p>
@@ -375,28 +359,6 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   </div>
 </section>
 
-<section id="trayectoria" class="band">
-  <div class="wrap cols">
-    <div>
-      <h2>Trayectoria</h2>
-      <ol class="timeline">
-        <li><time>2023 – hoy</time><div><b>Administrador · Autoorigen</b><p>Taller automotriz familiar. Lidero su presencia digital: marca, sitio web y plataforma de gestión.</p></div></li>
-        <li><time>2020 – 2023</time><div><b>Administrador · Pentapal</b><p>Administración y operación.</p></div></li>
-        <li><time>2018 – 2020</time><div><b>Asesor comercial · Jhonjacar</b><p>Atención al cliente y proceso de venta.</p></div></li>
-        <li><time>2018</time><div><b>Asistente logístico · Empresa Ucayali</b><p>Práctica en logística.</p></div></li>
-      </ol>
-    </div>
-    <div>
-      <h2>Formación</h2>
-      <ol class="timeline">
-        <li><time>Tecnólogo</time><div><b>Logística Empresarial</b><p>SENA</p></div></li>
-        <li><time>Técnico</time><div><b>Logística Empresarial</b><p>CEFIT, en alianza con el SENA</p></div></li>
-        <li><time>Bachiller</time><div><b>Técnico en Logística Empresarial</b><p>Colegio Jomar José Manuel Restrepo Vélez</p></div></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
 <section id="contacto" class="band contact">
   <div class="wrap">
     <h2>Contacto</h2>
@@ -448,6 +410,27 @@ footer.site{padding:20px max(5vw,16px);font-size:14px;color:var(--muted)}
   filtros.addEventListener('click', e => { const g = e.target.dataset.g; if (!g) return;
     for (const b of filtros.children) b.setAttribute('aria-pressed', b === e.target);
     for (const c of cards.children) c.hidden = g !== 'todos' && c.dataset.g !== g; });
+  // Pase de proyectos en la portada: avanza solo y se detiene al tocarlo, al pausar o cuando no se ve
+  const rollo = document.getElementById('rollo'), pau = document.getElementById('p-pau'), num = document.getElementById('p-num');
+  const conImg = P.map((p, i) => [p, i]).filter(([p]) => p.img);
+  rollo.innerHTML = conImg.map(([p, i], k) => `<button type="button" data-i="${i}" aria-label="Abrir ${esc(p.nombre)}"${k ? ' tabindex="-1"' : ''}><img src="img/${p.img}.webp" alt="" width="960" height="600"${k > 1 ? ' loading="lazy"' : ''}><span><b>${esc(p.nombre)}</b><i>${(window.FICHAS[p.nombre] || {}).video ? '▶ Con video' : 'Abrir'}</i></span></button>`).join('');
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let va = 0, activo = !quieto, visible = true, encima = false;
+  const pinta = () => { num.textContent = `${va + 1} de ${conImg.length}`; [...rollo.children].forEach((b, k) => { b.tabIndex = k === va ? 0 : -1; b.inert = k !== va; if (k === (va + 1) % conImg.length) b.querySelector('img').loading = 'eager'; }); };
+  const ir = k => { const n = conImg.length, salto = k < 0 || k >= n; va = (k + n) % n; rollo.scrollTo({left: va * rollo.clientWidth, behavior: salto || quieto ? 'instant' : 'smooth'}); pinta(); };
+  const pausa = si => { activo = !si; pau.textContent = si ? '▶' : '❚❚'; pau.setAttribute('aria-label', si ? 'Seguir el pase' : 'Pausar el pase'); };
+  pausa(quieto); pinta();
+  let fin; rollo.addEventListener('scroll', () => { clearTimeout(fin); fin = setTimeout(() => { va = Math.round(rollo.scrollLeft / rollo.clientWidth); pinta(); }, 120); }, {passive: true});
+  rollo.addEventListener('pointerdown', () => pausa(true));
+  rollo.addEventListener('click', e => { const b = e.target.closest('button'); if (b) window.abreFicha(+b.dataset.i, b); });
+  document.getElementById('p-ant').onclick = () => { pausa(true); ir(va - 1); };
+  document.getElementById('p-sig').onclick = () => { pausa(true); ir(va + 1); };
+  pau.onclick = () => pausa(activo);
+  const pase = document.getElementById('pase');
+  pase.addEventListener('mouseenter', () => encima = true); pase.addEventListener('mouseleave', () => encima = false);
+  new IntersectionObserver(([x]) => visible = x.isIntersecting).observe(pase);
+  new ResizeObserver(() => rollo.scrollTo({left: va * rollo.clientWidth, behavior: 'instant'})).observe(rollo);
+  setInterval(() => { if (activo && visible && !encima && !document.hidden && !document.querySelector('dialog[open]') && !rollo.contains(document.activeElement)) ir(va + 1); }, 4000);
   // Vista previa de la consola: se escala al recuadro y se recorre al bajar la página
   const peek = document.getElementById('peek');
   if (peek) {
