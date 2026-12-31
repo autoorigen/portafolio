@@ -1,5 +1,5 @@
 {
- "version": 1798747411,
+ "version": 1798747694,
  "appMinima": 1,
  "archivos": {
   "cotizador/estilo.css": "c9b944347e47b4ce70d2e6caf89f1212a455276b1dda5d72763cfc1d2f2abb12",
@@ -486,7 +486,7 @@
   "simulaciones/sim.css": "1ea735069461818c18e39667ae85119763cbcefc1ebe819ab38c115d274b3bc7",
   "simulaciones/skins.css": "5d2d5b6c374dfd017f8790cec25ac1d29702a364577b4a2c782c2cd3f728481f",
   "simulaciones/skins.js": "fe3ba9bc9012ab67cc3b52e438964fbb472eec9d52f629959e7717ee0e170391",
-  "videos/carvegas.mp4": "b68ab345e2835194d1a34170a053a508ab87fe230337423cfdf117989cd4fd47",
+  "videos/carvegas.mp4": "9e4545a67535997359e6de0308afc6ad1fcdfd2a88b97adb4552c9a6de38c304",
   "videos/carvegas.webp": "6955f1153f7513f1d962a94f62a310d32dfbadbb5e49b7c50ec5e26ac2f75caf",
   "videos/duo45-como-funciona.mp4": "261ca0ce772d833376c3a8f11b6a3d5631009f6679590f53fbf844dc0566887d",
   "videos/duo45-como-funciona.webp": "d3f3b0ca26128cfe160b0c69e3e526ea885d33639f3d50b27934bc8a2478d3a5",
