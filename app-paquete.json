@@ -1,5 +1,5 @@
 {
- "version": 1798747694,
+ "version": 1798772388,
  "appMinima": 1,
  "archivos": {
   "cotizador/estilo.css": "c9b944347e47b4ce70d2e6caf89f1212a455276b1dda5d72763cfc1d2f2abb12",
@@ -8,7 +8,7 @@
   "cotizador/propuesta.html": "1770b938aabb7df5d062fde2fac5488ab00f3b4014d7739615645ef8763d2af7",
   "datos/comandos.js": "f4728ee943711ee2beff36e8e7549316695c34828df65b563baeae55246a9b95",
   "datos/fichas-ver.js": "c4e3afd881781a54cd53fb9bff14425da3889d2c701a45d2e1a444ffb1f6b016",
-  "datos/fichas.js": "d0b54f1f040f004bb4b0a4c5c3e08a787eca9f6218b5c9e1a9ec9660d8d25e97",
+  "datos/fichas.js": "06e6aba2aa16d3041d5ff16954ce13363e504259c0a088430857cdad6bd46613",
   "datos/modulos.css": "d585b760d6d604ca24f5b1cf8634ea77fd6e4ba8ffe8a977eda063f5d459684e",
   "datos/modulos.js": "9be9c034c1f04c1a74903134e8badc14a48aea8be1d573d0297732f46a84b3b5",
   "datos/precios.js": "7eed8d036ac1c60240b599a4a13b7179d5253c0a6c95006899df9523083e7084",
@@ -488,6 +488,8 @@
   "simulaciones/skins.js": "fe3ba9bc9012ab67cc3b52e438964fbb472eec9d52f629959e7717ee0e170391",
   "videos/carvegas.mp4": "9e4545a67535997359e6de0308afc6ad1fcdfd2a88b97adb4552c9a6de38c304",
   "videos/carvegas.webp": "6955f1153f7513f1d962a94f62a310d32dfbadbb5e49b7c50ec5e26ac2f75caf",
+  "videos/copiloto.mp4": "510c1c2c77fffa6c2b774a7f9abeb00870d2eb4f8ac4064a10d81aa223af77c9",
+  "videos/copiloto.webp": "fb289a88c0122ae45ba83e1e0a82350d0905fa2af8817abe57b2a40cefc45e19",
   "videos/duo45-como-funciona.mp4": "261ca0ce772d833376c3a8f11b6a3d5631009f6679590f53fbf844dc0566887d",
   "videos/duo45-como-funciona.webp": "d3f3b0ca26128cfe160b0c69e3e526ea885d33639f3d50b27934bc8a2478d3a5",
   "videos/duo45.mp4": "ac9bb3bac5b5c23c6c970a27c0b5b7f48c57b38a8f84c7b2523edc0ae77dd77d",

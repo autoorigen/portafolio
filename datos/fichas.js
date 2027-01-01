@@ -94,6 +94,7 @@ window.FICHAS = {
     contiene:['Lectura de la oferta en pantalla','Meta por hora y hora de fin de turno','Precio del galón y consumo','Manómetros del carro por OBD2','Sesiones del carro con y sin carrera','Carpeta de carreras para revisar cada una','Cuatro skins: Retro neón digital, Origami ninja, Metalúrgica y Glasses Colors'],
     innova:[['Decide con números','Muestra si conviene tomar o rechazar según la meta y el tiempo que queda de turno.'],['Une carro y trabajo','El consumo sale del propio vehículo.'],['Cambia de piel sin detenerse','La skin cambia colores, letras, botones, agujas y burbuja sin cortar la conexión con el carro ni la carrera. Agregar otra es crear un archivo, sin tocar las pantallas.']],
     caps:[['copiloto-skins','Simulación de las cuatro skins'],['copiloto-sim','Simulación de los manómetros'],['copiloto','Pantalla real: estado de los lectores']],
+    video:{t:'Ver cómo funciona Copiloto', src:'videos/copiloto.mp4', poster:'videos/copiloto.webp', pie:'Aki, Neo y Copi explican la app con voz en casi tres minutos: manómetros, ofertas, gasolina y ajustes. Los datos son de ejemplo.'},
     vivo:[['Usar la app y cambiar de skin','simulaciones/index.html#copiloto']]},
   'Panel Madre': {
     etapa:2, sigue:['Fecha y próxima acción por proyecto','Avisos al celular','Análisis con IA de cada avance'],
